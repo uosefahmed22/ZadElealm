@@ -97,8 +97,7 @@ public sealed class ResendConfirmationEmailCommandHandlerTests
         var urls = Options.Create(new AppUrlOptions { BaseUrl = "https://example.test" });
         return new ResendConfirmationEmailCommandHandler(
             userManager,
-            emailService,
-            new ConfirmationLinkFactory(urls));
+            new ConfirmationEmailSender(userManager, emailService, new ConfirmationLinkFactory(urls)));
     }
 
     private static UserManager<AppUser> CreateUserManager()

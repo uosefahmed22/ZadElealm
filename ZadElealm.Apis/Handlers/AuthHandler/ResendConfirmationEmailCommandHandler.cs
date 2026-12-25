@@ -13,19 +13,16 @@ namespace ZadElealm.Apis.Handlers.Auth
     public class ResendConfirmationEmailCommandHandler : BaseCommandHandler<ResendConfirmationEmailCommand, ApiResponse>
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly ISendEmailService _sendEmailService;
+        private readonly ConfirmationEmailSender _confirmationEmail;
         private readonly EmailRateLimiter _rateLimiter;
-        private readonly ConfirmationLinkFactory _confirmationLinks;
 
         public ResendConfirmationEmailCommandHandler(
             UserManager<AppUser> userManager,
-            ISendEmailService sendEmailService,
-            ConfirmationLinkFactory confirmationLinks)
+            ConfirmationEmailSender confirmationEmail)
         {
             _userManager = userManager;
-            _sendEmailService = sendEmailService;
+            _confirmationEmail = confirmationEmail;
             _rateLimiter = new EmailRateLimiter();
-            _confirmationLinks = confirmationLinks;
         }
 
         public override async Task<ApiResponse> Handle(ResendConfirmationEmailCommand request, CancellationToken cancellationToken)
@@ -55,17 +52,11 @@ namespace ZadElealm.Apis.Handlers.Auth
                 return new ApiResponse(429, waitMessage);
             }
 
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var callbackUrl = _confirmationLinks.Create(token, user.Id);
-
-            var emailResult = await _sendEmailService.SendEmailAsync(new EmailMessage
-            {
-                To = user.Email,
-                Subject = "تأكيد البريد الإلكتروني",
-                Body = AccountEmailTemplates.ConfirmationReminder(user.DisplayName, callbackUrl)
-            }, cancellationToken);
-
-            if (emailResult.StatusCode != 200)
+            var emailSent = await _confirmationEmail.SendAsync(
+                user,
+                AccountEmailTemplates.ConfirmationReminder,
+                cancellationToken);
+            if (!emailSent)
             {
                 return new ApiResponse(503, "تعذر إرسال رسالة التأكيد حاليًا، حاول مرة أخرى لاحقًا");
             }

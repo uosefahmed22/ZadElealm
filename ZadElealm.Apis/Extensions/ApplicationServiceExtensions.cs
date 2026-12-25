@@ -163,6 +163,8 @@ namespace ZadElealm.Apis.Extentions
 
             services.Configure<AppUrlOptions>(configuration);
             services.AddSingleton<ConfirmationLinkFactory>();
+            services.AddScoped<ConfirmationEmailSender>();
+            services.AddScoped<StudentAccountCreator>();
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
             services.Configure<RateLimitOptions>(configuration.GetSection("RateLimit"));

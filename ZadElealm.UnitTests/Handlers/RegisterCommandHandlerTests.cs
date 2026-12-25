@@ -123,7 +123,9 @@ public sealed class RegisterCommandHandlerTests
     private RegisterCommandHandler CreateHandler()
         => new(
             _userManager.Object,
-            _roleManager.Object,
-            _emailService.Object,
-            new ConfirmationLinkFactory(Options.Create(new AppUrlOptions())));
+            new StudentAccountCreator(_userManager.Object, _roleManager.Object),
+            new ConfirmationEmailSender(
+                _userManager.Object,
+                _emailService.Object,
+                new ConfirmationLinkFactory(Options.Create(new AppUrlOptions()))));
 }
