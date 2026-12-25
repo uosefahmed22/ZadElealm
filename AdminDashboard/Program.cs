@@ -84,6 +84,11 @@ public class Program
         app.MapControllerRoute(
             name: "default",
             pattern: "{controller=Admin}/{action=Login}/{id?}");
+        // "/Home" or "/Course" alone opens that section's list. Mapped second, so generated links stay the same.
+        app.MapControllerRoute(
+            name: "section",
+            pattern: "{controller}",
+            defaults: new { action = "Index" });
 
         await app.RunAsync();
     }
