@@ -24,7 +24,7 @@ namespace ZadElealm.Apis.Handlers.Notification
         {
             var spec = new UserNotificationSpecification(request.UserId);
             var notifications = await _unitOfWork.Repository<UserNotification>()
-                .GetAllWithSpecNoTrackingAsync(spec);
+                .GetAllWithSpecNoTrackingAsync(spec, cancellationToken);
 
             var response = new NotificationsResponse
             {

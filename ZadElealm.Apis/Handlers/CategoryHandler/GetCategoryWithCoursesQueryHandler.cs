@@ -30,7 +30,7 @@ namespace ZadElealm.Apis.Handlers.Category
             var cacheKey = CatalogCache.GetCoursesKey(request.SpecParams);
             var cachedPage = await _cache.GetOrCreateAsync(
                 cacheKey,
-                async _ => await LoadCatalogPageAsync(request.SpecParams),
+                async token => await LoadCatalogPageAsync(request.SpecParams, token),
                 CatalogCache.CoursesOptions,
                 [CatalogCache.CatalogTag, CatalogCache.CoursesTag],
                 cancellationToken);
@@ -59,17 +59,19 @@ namespace ZadElealm.Apis.Handlers.Category
             );
         }
 
-        private async Task<CourseCatalogCacheEntry> LoadCatalogPageAsync(CourseSpecParams specParams)
+        private async Task<CourseCatalogCacheEntry> LoadCatalogPageAsync(
+            CourseSpecParams specParams,
+            CancellationToken cancellationToken)
         {
             var countSpec = new CategoryWithCoursesSpecification(specParams, true);
-            var totalItems = await _unitOfWork.Repository<Core.Models.Course>().CountAsync(countSpec);
+            var totalItems = await _unitOfWork.Repository<Core.Models.Course>().CountAsync(countSpec, cancellationToken);
 
             IReadOnlyList<CourseDto> coursesDto = [];
             if (totalItems > 0)
             {
                 var spec = new CategoryWithCoursesSpecification(specParams);
                 var courses = await _unitOfWork.Repository<Core.Models.Course>()
-                    .GetAllWithSpecNoTrackingAsync(spec);
+                    .GetAllWithSpecNoTrackingAsync(spec, cancellationToken);
 
                 coursesDto = courses.ToDtos();
             }

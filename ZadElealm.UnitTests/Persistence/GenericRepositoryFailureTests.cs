@@ -48,15 +48,30 @@ public sealed class GenericRepositoryFailureTests
         await Assert.ThrowsAsync<ObjectDisposedException>(() => repository.AddAsync(new Category()));
     }
 
+    [Fact]
+    public async Task ACancelledRead_IsNotReportedAsAFailure()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await using var context = CreateContext();
+        var repository = new GenericRepository<Category>(context);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => repository.GetAllWithNoTrackingAsync(cancellation.Token));
+    }
+
     private static ISpecification<Category> AnySpecification()
         => new BaseSpecification<Category>(category => category.Id == 1);
 
     private static GenericRepository<Category> CreateBrokenRepository()
     {
-        var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase($"broken-{Guid.NewGuid()}")
-            .Options);
+        var context = CreateContext();
         context.Dispose();
         return new GenericRepository<Category>(context);
     }
+
+    private static AppDbContext CreateContext()
+        => new(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase($"repository-{Guid.NewGuid()}")
+            .Options);
 }

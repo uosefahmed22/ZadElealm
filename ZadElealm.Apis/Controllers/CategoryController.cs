@@ -21,19 +21,19 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse>> GetCategories()
+        public async Task<ActionResult<ApiResponse>> GetCategories(CancellationToken cancellationToken)
         {
             var query = new GetCategoriesQuery();
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }
 
         [HttpGet("get-courses-by-category")]
-        public async Task<ActionResult<PaginatedResponse<CourseDto>>>GetCoursesByCategory([FromQuery] CourseSpecParams specParams)
+        public async Task<ActionResult<PaginatedResponse<CourseDto>>>GetCoursesByCategory([FromQuery] CourseSpecParams specParams, CancellationToken cancellationToken)
         {
             var query = new GetCategoryWithCoursesQuery(specParams);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
             return Respond(response);
         }
     }

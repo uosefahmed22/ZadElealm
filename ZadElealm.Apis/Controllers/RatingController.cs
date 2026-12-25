@@ -42,13 +42,13 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet("can-rate/{courseId}")]
-        public async Task<ActionResult<ApiResponse>> CanRate(int courseId)
+        public async Task<ActionResult<ApiResponse>> CanRate(int courseId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return UserNotFound();
 
-            var canRate = await _mediator.Send(new GetUserAddRateingBeforeQuery(courseId, user.Id));
+            var canRate = await _mediator.Send(new GetUserAddRateingBeforeQuery(courseId, user.Id), cancellationToken);
             return Ok(new ApiDataResponse(200, canRate));
         }
     }

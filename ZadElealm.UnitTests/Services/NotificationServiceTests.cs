@@ -13,7 +13,7 @@ public class NotificationServiceTests
     public async Task AddNotification_QueuesEntityWithoutSaving()
     {
         var repository = new Mock<IGenericRepository<Notification>>();
-        repository.Setup(r => r.AddAsync(It.IsAny<Notification>()))
+        repository.Setup(r => r.AddAsync(It.IsAny<Notification>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(u => u.Repository<Notification>()).Returns(repository.Object);
@@ -27,8 +27,8 @@ public class NotificationServiceTests
             });
 
         Assert.Equal(200, result.StatusCode);
-        repository.Verify(r => r.AddAsync(It.IsAny<Notification>()), Times.Once);
-        unitOfWork.Verify(u => u.Complete(), Times.Never);
+        repository.Verify(r => r.AddAsync(It.IsAny<Notification>(), It.IsAny<CancellationToken>()), Times.Once);
+        unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -41,6 +41,6 @@ public class NotificationServiceTests
 
         Assert.Equal(400, result.StatusCode);
         unitOfWork.Verify(u => u.Repository<Notification>(), Times.Never);
-        unitOfWork.Verify(u => u.Complete(), Times.Never);
+        unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Never);
     }
 }

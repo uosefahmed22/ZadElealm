@@ -74,14 +74,14 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet("user-add-rateing-before/{courseId}")]
-        public async Task<ActionResult<ApiResponse>> GetUserAddRateingBefore(int courseId)
+        public async Task<ActionResult<ApiResponse>> GetUserAddRateingBefore(int courseId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return UserNotFound();
 
             var query = new GetUserAddRateingBeforeQuery(courseId, user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
             return Ok(response);
         }
     }

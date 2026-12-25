@@ -21,7 +21,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
         {
             var spec = new TopRankedUsersSpecification(request.Skip, request.Take);
             var topUsers = await _unitOfWork.Repository<UserRank>()
-                .GetAllWithSpecNoTrackingAsync(spec);
+                .GetAllWithSpecNoTrackingAsync(spec, cancellationToken);
 
             return topUsers.ToDtos();
         }

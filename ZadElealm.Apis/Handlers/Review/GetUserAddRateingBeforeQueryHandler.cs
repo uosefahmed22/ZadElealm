@@ -19,7 +19,7 @@ namespace ZadElealm.Apis.Handlers.Review
         {
             var spec = new RatingSpecification(request.UserId, request.CourseId);
             var rating = await _unitOfWork.Repository<Core.Models.Rating>()
-                .GetEntityWithSpecNoTrackingAsync(spec);
+                .GetEntityWithSpecNoTrackingAsync(spec, cancellationToken);
 
             if (rating != null)
                 return false;

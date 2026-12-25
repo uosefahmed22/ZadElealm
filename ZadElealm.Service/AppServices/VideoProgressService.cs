@@ -30,14 +30,11 @@ namespace ZadElealm.Service.AppServices
             _videoProgressReadRepository = videoProgressReadRepository;
         }
 
-        public async Task<ApiDataResponse> UpdateProgressAsync(string userId, int videoId, TimeSpan watchedDuration)
-            => await UpdateProgressAsync(userId, videoId, watchedDuration, CancellationToken.None);
-
         public async Task<ApiDataResponse> UpdateProgressAsync(
             string userId,
             int videoId,
             TimeSpan watchedDuration,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(userId) || videoId <= 0)
                 return new ApiDataResponse(400, null, "بيانات المستخدم أو الفيديو غير صالحة");
@@ -93,13 +90,11 @@ namespace ZadElealm.Service.AppServices
             await _unitOfWork.Complete(cancellationToken);
             return new ApiDataResponse(200, progress, "تم تحديث التقدم بنجاح");
         }
-        public async Task<ApiDataResponse> GetCourseProgressAsync(string userId, int courseId)
-            => await GetCourseProgressAsync(userId, courseId, CancellationToken.None);
 
         public async Task<ApiDataResponse> GetCourseProgressAsync(
             string userId,
             int courseId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(userId) || courseId <= 0)
                 return new ApiDataResponse(400, null, "بيانات المستخدم أو الدورة غير صالحة");
@@ -133,16 +128,11 @@ namespace ZadElealm.Service.AppServices
             };
             return new ApiDataResponse(200, courseProgress, "تم استرجاع تقدم الدورة بنجاح");
         }
-        public async Task<bool> CheckCourseCompletionEligibilityAsync(string userId, int courseId)
-            => await CheckCourseCompletionEligibilityAsync(
-                userId,
-                courseId,
-                CancellationToken.None);
 
         public async Task<bool> CheckCourseCompletionEligibilityAsync(
             string userId,
             int courseId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken = default)
         {
             var progressResponse = await GetCourseProgressAsync(userId, courseId, cancellationToken);
 
@@ -153,13 +143,11 @@ namespace ZadElealm.Service.AppServices
             return courseProgress != null &&
                 CourseCompletionPolicy.IsEligibleForAssessment(courseProgress.OverallProgress);
         }
-        public async Task<ApiDataResponse> GetVideoProgressAsync(string userId, int videoId)
-            => await GetVideoProgressAsync(userId, videoId, CancellationToken.None);
 
         public async Task<ApiDataResponse> GetVideoProgressAsync(
             string userId,
             int videoId,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(userId) || videoId <= 0)
                 return new ApiDataResponse(400, null, "بيانات المستخدم أو الفيديو غير صالحة");

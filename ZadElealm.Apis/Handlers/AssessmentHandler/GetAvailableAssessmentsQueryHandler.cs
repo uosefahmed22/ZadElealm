@@ -16,5 +16,5 @@ public sealed class GetAvailableAssessmentsQueryHandler : BaseQueryHandler<GetAv
     public override async Task<ApiResponse> Handle(
         GetAvailableAssessmentsQuery request,
         CancellationToken cancellationToken)
-        => await _assessmentService.GetAvailableAssessmentsAsync(request.UserId);
+        => await _assessmentService.GetAvailableAssessmentsAsync(request.UserId, cancellationToken);
 }

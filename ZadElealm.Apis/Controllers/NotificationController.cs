@@ -29,14 +29,14 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse>> GetNotifications()
+        public async Task<ActionResult<ApiResponse>> GetNotifications(CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return UserNotFound();
 
             var query = new GetUserNotificationsQuery(user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }

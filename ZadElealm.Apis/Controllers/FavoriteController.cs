@@ -29,7 +29,7 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse>> GetFavorites()
+        public async Task<ActionResult<ApiResponse>> GetFavorites(CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(CurrentUserEmail))
                 return Unauthorized(new ApiResponse(401, "المستخد غير موجود"));
@@ -39,7 +39,7 @@ namespace ZadElealm.Apis.Controllers
                 return UserNotFound();
 
             var query = new GetFavoriteCoursesQuery(user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }

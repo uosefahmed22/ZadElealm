@@ -29,11 +29,11 @@ public class UserRankCalculatorTests
         unitOfWork.Setup(u => u.Repository<Certificate>()).Returns(certificateRepository.Object);
         unitOfWork.Setup(u => u.Repository<UserRank>()).Returns(rankRepository.Object);
         progressRepository
-            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Progress>>()))
+            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(progresses);
-        certificateRepository.Setup(r => r.CountAsync(It.IsAny<ISpecification<Certificate>>()))
+        certificateRepository.Setup(r => r.CountAsync(It.IsAny<ISpecification<Certificate>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(2);
-        rankRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<UserRank>>()))
+        rankRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<UserRank>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(rank);
 
         var points = await new UserRankCalculator(unitOfWork.Object).CalculatePoints("user-1");
@@ -46,8 +46,8 @@ public class UserRankCalculatorTests
         Assert.Equal(80, rank.AverageQuizScore);
         Assert.NotEqual(default, rank.LastUpdated);
         certificateRepository.Verify(
-            r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Certificate>>()), Times.Never);
-        unitOfWork.Verify(u => u.Complete(), Times.Once);
+            r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Certificate>>(), It.IsAny<CancellationToken>()), Times.Never);
+        unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -63,14 +63,14 @@ public class UserRankCalculatorTests
         unitOfWork.Setup(u => u.Repository<Certificate>()).Returns(certificateRepository.Object);
         unitOfWork.Setup(u => u.Repository<UserRank>()).Returns(rankRepository.Object);
         progressRepository
-            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Progress>>()))
+            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        certificateRepository.Setup(r => r.CountAsync(It.IsAny<ISpecification<Certificate>>()))
+        certificateRepository.Setup(r => r.CountAsync(It.IsAny<ISpecification<Certificate>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
-        rankRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<UserRank>>()))
+        rankRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<UserRank>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((UserRank?)null);
-        rankRepository.Setup(r => r.AddAsync(It.IsAny<UserRank>()))
-            .Callback<UserRank>(rank => createdRank = rank)
+        rankRepository.Setup(r => r.AddAsync(It.IsAny<UserRank>(), It.IsAny<CancellationToken>()))
+            .Callback<UserRank, CancellationToken>((rank, _) => createdRank = rank)
             .Returns(Task.CompletedTask);
 
         var points = await new UserRankCalculator(unitOfWork.Object).CalculatePoints("new-user");
@@ -83,8 +83,8 @@ public class UserRankCalculatorTests
         Assert.Equal(0, createdRank.CertificatesCount);
         Assert.Equal(0, createdRank.AverageQuizScore);
         Assert.NotEqual(default, createdRank.LastUpdated);
-        rankRepository.Verify(r => r.AddAsync(It.IsAny<UserRank>()), Times.Once);
+        rankRepository.Verify(r => r.AddAsync(It.IsAny<UserRank>(), It.IsAny<CancellationToken>()), Times.Once);
         rankRepository.Verify(r => r.Update(It.IsAny<UserRank>()), Times.Never);
-        unitOfWork.Verify(u => u.Complete(), Times.Once);
+        unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Once);
     }
 }

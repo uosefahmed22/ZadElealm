@@ -30,7 +30,7 @@ namespace ZadElealm.Apis.Controllers
         }
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("{quizId}")]
-        public async Task<ActionResult<ApiResponse>> GetQuiz(int quizId)
+        public async Task<ActionResult<ApiResponse>> GetQuiz(int quizId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
@@ -38,7 +38,7 @@ namespace ZadElealm.Apis.Controllers
                 return UserNotFound();
             }
             var query = new GetQuizQuery(quizId, user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }

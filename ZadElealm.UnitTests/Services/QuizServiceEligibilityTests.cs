@@ -63,11 +63,11 @@ namespace ZadElealm.UnitTests.Services
 
         private void SetupSubmissionDependencies(Quiz quiz, Progress? existingProgress = null)
         {
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(quiz);
-            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>()))
+            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(existingProgress!);
-            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, quiz.CourseId))
+            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, quiz.CourseId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
         }
 
@@ -80,7 +80,7 @@ namespace ZadElealm.UnitTests.Services
             var result = await CreateService().SubmitQuizAsync(UserId, submission);
 
             Assert.Equal(400, result.StatusCode);
-            _quizRepository.Verify(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()), Times.Never);
+            _quizRepository.Verify(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -92,13 +92,13 @@ namespace ZadElealm.UnitTests.Services
             var result = await CreateService().SubmitQuizAsync(UserId, submission);
 
             Assert.Equal(400, result.StatusCode);
-            _quizRepository.Verify(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()), Times.Never);
+            _quizRepository.Verify(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
         public async Task SubmitQuiz_WhenQuizNotFound_Returns404()
         {
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Quiz)null!);
 
             var result = await CreateService().SubmitQuizAsync(UserId, BuildSubmission());
@@ -115,18 +115,18 @@ namespace ZadElealm.UnitTests.Services
                 BuildQuestion(10)
             };
 
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(quiz);
-            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>()))
+            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Progress)null!);
-            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId))
+            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(false);
 
             var result = await CreateService().SubmitQuizAsync(UserId, BuildSubmission());
 
             Assert.Equal(403, result.StatusCode);
-            _unitOfWork.Verify(u => u.Complete(), Times.Never);
-            _unitOfWork.Verify(u => u.BeginTransactionAsync(), Times.Never);
+            _unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Never);
+            _unitOfWork.Verify(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -138,7 +138,7 @@ namespace ZadElealm.UnitTests.Services
                 CourseId = CourseId,
                 Questions = new List<Question> { BuildQuestion(10) }
             };
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(quiz);
             var submission = BuildSubmission();
             submission.StudentAnswers[0].ChoiceId = 999;
@@ -146,8 +146,8 @@ namespace ZadElealm.UnitTests.Services
             var result = await CreateService().SubmitQuizAsync(UserId, submission);
 
             Assert.Equal(400, result.StatusCode);
-            _progressRepository.Verify(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>()), Times.Never);
-            _videoProgressService.Verify(v => v.CheckCourseCompletionEligibilityAsync(It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+            _progressRepository.Verify(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()), Times.Never);
+            _videoProgressService.Verify(v => v.CheckCourseCompletionEligibilityAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -160,16 +160,16 @@ namespace ZadElealm.UnitTests.Services
                 Questions = new List<Question> { BuildQuestion(10) }
             };
             var progress = new Progress { IsCompleted = true, Score = 100 };
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(quiz);
-            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>()))
+            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(progress);
 
             var result = await CreateService().SubmitQuizAsync(UserId, BuildSubmission());
 
             Assert.Equal(400, result.StatusCode);
-            _videoProgressService.Verify(v => v.CheckCourseCompletionEligibilityAsync(It.IsAny<string>(), It.IsAny<int>()), Times.Never);
-            _unitOfWork.Verify(u => u.BeginTransactionAsync(), Times.Never);
+            _videoProgressService.Verify(v => v.CheckCourseCompletionEligibilityAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+            _unitOfWork.Verify(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -181,11 +181,11 @@ namespace ZadElealm.UnitTests.Services
                 BuildQuestion(10)
             };
 
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(quiz);
-            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>()))
+            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Progress)null!);
-            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId))
+            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
             _certificateService.Setup(c => c.GenerateAndSaveCertificate(UserId, 1))
                 .ReturnsAsync(new ApiDataResponse(200, new Certificate()));
@@ -194,8 +194,8 @@ namespace ZadElealm.UnitTests.Services
 
             Progress? savedProgress = null;
             _progressRepository
-                .Setup(r => r.AddAsync(It.IsAny<Progress>()))
-                .Callback<Progress>(p =>
+                .Setup(r => r.AddAsync(It.IsAny<Progress>(), It.IsAny<CancellationToken>()))
+                .Callback<Progress, CancellationToken>((p, _) =>
                 {
                     p.Id = 99;
                     p.CreatedAt = DateTime.UtcNow;
@@ -208,11 +208,11 @@ namespace ZadElealm.UnitTests.Services
             Assert.Equal(200, result.StatusCode);
             Assert.NotNull(savedProgress);
             Assert.True(savedProgress!.IsCompleted);
-            _unitOfWork.Verify(u => u.BeginTransactionAsync(), Times.Once);
-            _unitOfWork.Verify(u => u.CommitTransactionAsync(), Times.Once);
-            _unitOfWork.Verify(u => u.Complete(), Times.Exactly(2));
-            _quizRepository.Verify(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()), Times.Once);
-            _quizRepository.Verify(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Quiz>>()), Times.Never);
+            _unitOfWork.Verify(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
+            _unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
+            _unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Exactly(2));
+            _quizRepository.Verify(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()), Times.Once);
+            _quizRepository.Verify(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -226,11 +226,11 @@ namespace ZadElealm.UnitTests.Services
                 BuildQuestion(12, 999)
             };
 
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(quiz);
-            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>()))
+            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Progress)null!);
-            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId))
+            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
 
             var result = await CreateService().SubmitQuizAsync(UserId, BuildSubmission());
@@ -238,8 +238,8 @@ namespace ZadElealm.UnitTests.Services
             Assert.Equal(200, result.StatusCode);
             _certificateService.Verify(c => c.GenerateAndSaveCertificate(UserId, 1), Times.Never);
             _notificationService.Verify(n => n.SendNotificationAsync(It.IsAny<NotificationServiceDto>()), Times.Never);
-            _unitOfWork.Verify(u => u.Complete(), Times.Once);
-            _unitOfWork.Verify(u => u.CommitTransactionAsync(), Times.Once);
+            _unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Once);
+            _unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -262,11 +262,11 @@ namespace ZadElealm.UnitTests.Services
                 CreatedAt = DateTime.UtcNow.AddDays(-1)
             };
 
-            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>()))
+            _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(quiz);
-            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>()))
+            _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(existingProgress);
-            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId))
+            _videoProgressService.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, CourseId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
             _certificateService.Setup(c => c.GenerateAndSaveCertificate(UserId, 1))
                 .ReturnsAsync(new ApiDataResponse(200, new Certificate()));
@@ -298,10 +298,10 @@ namespace ZadElealm.UnitTests.Services
             var result = await CreateService().SubmitQuizAsync(UserId, BuildSubmission());
 
             Assert.Equal(500, result.StatusCode);
-            _unitOfWork.Verify(u => u.RollbackTransactionAsync(), Times.Once);
-            _unitOfWork.Verify(u => u.CommitTransactionAsync(), Times.Never);
+            _unitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
+            _unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
             _notificationService.Verify(n => n.SendNotificationAsync(It.IsAny<NotificationServiceDto>()), Times.Never);
-            _certificateRepository.Verify(r => r.AddAsync(It.IsAny<Certificate>()), Times.Never);
+            _certificateRepository.Verify(r => r.AddAsync(It.IsAny<Certificate>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -321,7 +321,7 @@ namespace ZadElealm.UnitTests.Services
             var result = await CreateService().SubmitQuizAsync(UserId, BuildSubmission());
 
             Assert.Equal(500, result.StatusCode);
-            _unitOfWork.Verify(u => u.RollbackTransactionAsync(), Times.Once);
+            _unitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
             _notificationService.Verify(n => n.SendNotificationAsync(It.IsAny<NotificationServiceDto>()), Times.Never);
         }
 
@@ -354,9 +354,9 @@ namespace ZadElealm.UnitTests.Services
 
                 Assert.Equal(500, result.StatusCode);
                 Assert.False(File.Exists(certificatePath));
-                _unitOfWork.Verify(u => u.RollbackTransactionAsync(), Times.Once);
-                _unitOfWork.Verify(u => u.CommitTransactionAsync(), Times.Never);
-                _certificateRepository.Verify(r => r.AddAsync(It.IsAny<Certificate>()), Times.Never);
+                _unitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
+                _unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
+                _certificateRepository.Verify(r => r.AddAsync(It.IsAny<Certificate>(), It.IsAny<CancellationToken>()), Times.Never);
             }
             finally
             {
@@ -376,23 +376,23 @@ namespace ZadElealm.UnitTests.Services
                 Questions = new List<Question> { BuildQuestion(10, 999) }
             };
             SetupSubmissionDependencies(quiz);
-            _unitOfWork.Setup(u => u.Complete()).ThrowsAsync(new InvalidOperationException("save failed"));
+            _unitOfWork.Setup(u => u.Complete(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("save failed"));
 
             var result = await CreateService().SubmitQuizAsync(UserId, BuildSubmission());
 
             Assert.Equal(500, result.StatusCode);
-            _unitOfWork.Verify(u => u.RollbackTransactionAsync(), Times.Once);
-            _unitOfWork.Verify(u => u.CommitTransactionAsync(), Times.Never);
+            _unitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
+            _unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
         public async Task CreateQuiz_WithTwoQuestions_SavesOnlyTwice()
         {
             Quiz? addedQuiz = null;
-            _quizRepository.Setup(r => r.AddAsync(It.IsAny<Quiz>()))
-                .Callback<Quiz>(quiz => addedQuiz = quiz)
+            _quizRepository.Setup(r => r.AddAsync(It.IsAny<Quiz>(), It.IsAny<CancellationToken>()))
+                .Callback<Quiz, CancellationToken>((quiz, _) => addedQuiz = quiz)
                 .Returns(Task.CompletedTask);
-            _unitOfWork.SetupSequence(u => u.Complete())
+            _unitOfWork.SetupSequence(u => u.Complete(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
                     var nextId = 10;
@@ -440,8 +440,8 @@ namespace ZadElealm.UnitTests.Services
             Assert.NotNull(addedQuiz);
             Assert.Equal(addedQuiz!.Questions[0].Choices[1].Id, addedQuiz.Questions[0].CorrectChoiceId);
             Assert.Equal(addedQuiz.Questions[1].Choices[0].Id, addedQuiz.Questions[1].CorrectChoiceId);
-            _unitOfWork.Verify(u => u.Complete(), Times.Exactly(2));
-            _unitOfWork.Verify(u => u.CommitTransactionAsync(), Times.Once);
+            _unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Exactly(2));
+            _unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -469,8 +469,8 @@ namespace ZadElealm.UnitTests.Services
             var result = await CreateService().CreateQuizAsync(dto);
 
             Assert.Equal(400, result.StatusCode);
-            _unitOfWork.Verify(u => u.BeginTransactionAsync(), Times.Never);
-            _quizRepository.Verify(r => r.AddAsync(It.IsAny<Quiz>()), Times.Never);
+            _unitOfWork.Verify(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
+            _quizRepository.Verify(r => r.AddAsync(It.IsAny<Quiz>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -498,7 +498,7 @@ namespace ZadElealm.UnitTests.Services
             var result = await CreateService().CreateQuizAsync(dto);
 
             Assert.Equal(400, result.StatusCode);
-            _unitOfWork.Verify(u => u.BeginTransactionAsync(), Times.Never);
+            _unitOfWork.Verify(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -522,13 +522,13 @@ namespace ZadElealm.UnitTests.Services
                     }
                 }
             };
-            _unitOfWork.Setup(u => u.Complete()).ThrowsAsync(new InvalidOperationException("save failed"));
+            _unitOfWork.Setup(u => u.Complete(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("save failed"));
 
             var result = await CreateService().CreateQuizAsync(dto);
 
             Assert.Equal(500, result.StatusCode);
-            _unitOfWork.Verify(u => u.RollbackTransactionAsync(), Times.Once);
-            _unitOfWork.Verify(u => u.CommitTransactionAsync(), Times.Never);
+            _unitOfWork.Verify(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>()), Times.Once);
+            _unitOfWork.Verify(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
     }
 }

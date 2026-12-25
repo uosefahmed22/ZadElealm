@@ -58,7 +58,7 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse>> GetEnrolledCourses()
+        public async Task<ActionResult<ApiResponse>> GetEnrolledCourses(CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
 
@@ -66,7 +66,7 @@ namespace ZadElealm.Apis.Controllers
                 return UserNotFound();
 
             var query = new GetEnrolledCoursesQuery(user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }

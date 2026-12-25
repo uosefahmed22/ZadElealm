@@ -31,14 +31,14 @@ namespace ZadElealm.Apis.Controllers
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [ProducesResponseType(typeof(UserRankDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<UserRankDto>> GetUserRank()
+        public async Task<ActionResult<UserRankDto>> GetUserRank(CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return UserNotFound();
 
             var query = new GetUserRankQuery { UserId = user.Id };
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
 
             return Respond(result);
         }
@@ -70,10 +70,11 @@ namespace ZadElealm.Apis.Controllers
         [HttpGet("top")]
         [ProducesResponseType(typeof(List<UserRankDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<List<UserRankDto>>> GetTopRankedUsers(
-            [FromQuery, Range(1, 100)] int take = 10)
+            [FromQuery, Range(1, 100)] int take = 10,
+            CancellationToken cancellationToken = default)
         {
             var query = new GetTopRankedUsersQuery { Take = take };
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
             return Ok(result);
         }
 
@@ -112,22 +113,23 @@ namespace ZadElealm.Apis.Controllers
         [ProducesResponseType(typeof(List<UserRankDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<List<UserRankDto>>> GetLeaderboard(
             [FromQuery, Range(1, 1_000_000)] int page = 1,
-            [FromQuery, Range(1, 100)] int pageSize = 10)
+            [FromQuery, Range(1, 100)] int pageSize = 10,
+            CancellationToken cancellationToken = default)
         {
             var query = new GetTopRankedUsersQuery
             {
                 Skip = (page - 1) * pageSize,
                 Take = pageSize
             };
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
             return Ok(result);
         }
 
         [HttpGet("stats")]
         [ProducesResponseType(typeof(Dictionary<UserRankEnum, int>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<Dictionary<UserRankEnum, int>>> GetRankStats()
+        public async Task<ActionResult<Dictionary<UserRankEnum, int>>> GetRankStats(CancellationToken cancellationToken)
         {
-            var stats = await _mediator.Send(new GetRankStatsQuery());
+            var stats = await _mediator.Send(new GetRankStatsQuery(), cancellationToken);
             return Ok(stats);
         }
     }

@@ -45,7 +45,7 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet("course/{courseId}")]
-        public async Task<ActionResult<CourseProgressDto>> GetCourseProgress(int courseId)
+        public async Task<ActionResult<CourseProgressDto>> GetCourseProgress(int courseId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
@@ -59,14 +59,14 @@ namespace ZadElealm.Apis.Controllers
                 CourseId = courseId
             };
 
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
             return result.StatusCode == StatusCodes.Status200OK
                 ? Ok(result.Data)
                 : Respond(result);
         }
 
         [HttpGet("check-eligibility/{courseId}")]
-        public async Task<ActionResult<EligibilityResponse>> CheckQuizEligibility(int courseId)
+        public async Task<ActionResult<EligibilityResponse>> CheckQuizEligibility(int courseId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
@@ -80,14 +80,14 @@ namespace ZadElealm.Apis.Controllers
                 CourseId = courseId
             };
 
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
             return result.StatusCode == StatusCodes.Status200OK
                 ? Ok(result.Data)
                 : Respond(result);
         }
 
         [HttpGet("video/{videoId}")]
-        public async Task<ActionResult<VideoProgressDto>> GetVideoProgress(int videoId)
+        public async Task<ActionResult<VideoProgressDto>> GetVideoProgress(int videoId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
@@ -101,7 +101,7 @@ namespace ZadElealm.Apis.Controllers
                 VideoId = videoId
             };
 
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
 
             return result.StatusCode == StatusCodes.Status200OK
                 ? Ok(result.Data)

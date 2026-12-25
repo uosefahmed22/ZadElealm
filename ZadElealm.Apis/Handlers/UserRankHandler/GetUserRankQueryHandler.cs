@@ -21,7 +21,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
         {
             var spec = new UserRankWithUserSpecification(request.UserId);
             var userRank = await _unitOfWork.Repository<UserRank>()
-                .GetEntityWithSpecNoTrackingAsync(spec);
+                .GetEntityWithSpecNoTrackingAsync(spec, cancellationToken);
 
             if (userRank == null)
             {

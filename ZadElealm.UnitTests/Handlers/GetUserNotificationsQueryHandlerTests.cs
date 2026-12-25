@@ -32,12 +32,12 @@ public class GetUserNotificationsQueryHandlerTests
 
         var repository = new Mock<IGenericRepository<UserNotification>>();
         repository
-            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<UserNotification>>()))
+            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<UserNotification>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(userNotifications);
 
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(u => u.Repository<UserNotification>()).Returns(repository.Object);
-        unitOfWork.Setup(u => u.Complete()).ReturnsAsync(1);
+        unitOfWork.Setup(u => u.Complete(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var handler = new GetUserNotificationsQueryHandler(unitOfWork.Object);
 
@@ -55,7 +55,7 @@ public class GetUserNotificationsQueryHandlerTests
         Assert.Equal(1, response.TotalCount);
 
         Assert.False(userNotification.IsRead);
-        unitOfWork.Verify(u => u.Complete(), Times.Never);
+        unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class GetUserNotificationsQueryHandlerTests
     {
         var repository = new Mock<IGenericRepository<UserNotification>>();
         repository
-            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<UserNotification>>()))
+            .Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<UserNotification>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(u => u.Repository<UserNotification>()).Returns(repository.Object);

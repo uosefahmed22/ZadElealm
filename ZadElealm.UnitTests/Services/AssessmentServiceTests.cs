@@ -31,15 +31,15 @@ public class AssessmentServiceTests
         _unitOfWork.Setup(u => u.Repository<Assessment>()).Returns(_assessmentRepository.Object);
         _unitOfWork.Setup(u => u.Repository<AssessmentProgress>()).Returns(_progressRepository.Object);
         _unitOfWork.Setup(u => u.Repository<Certificate>()).Returns(_certificateRepository.Object);
-        _unitOfWork.Setup(u => u.Complete()).Callback(() => _calls.Add("save")).ReturnsAsync(1);
-        _unitOfWork.Setup(u => u.BeginTransactionAsync()).Callback(() => _calls.Add("begin")).Returns(Task.CompletedTask);
-        _unitOfWork.Setup(u => u.CommitTransactionAsync()).Callback(() => _calls.Add("commit")).Returns(Task.CompletedTask);
-        _unitOfWork.Setup(u => u.RollbackTransactionAsync()).Callback(() => _calls.Add("rollback")).Returns(Task.CompletedTask);
-        _progressRepository.Setup(r => r.AddAsync(It.IsAny<AssessmentProgress>()))
+        _unitOfWork.Setup(u => u.Complete(It.IsAny<CancellationToken>())).Callback(() => _calls.Add("save")).ReturnsAsync(1);
+        _unitOfWork.Setup(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>())).Callback(() => _calls.Add("begin")).Returns(Task.CompletedTask);
+        _unitOfWork.Setup(u => u.CommitTransactionAsync(It.IsAny<CancellationToken>())).Callback(() => _calls.Add("commit")).Returns(Task.CompletedTask);
+        _unitOfWork.Setup(u => u.RollbackTransactionAsync(It.IsAny<CancellationToken>())).Callback(() => _calls.Add("rollback")).Returns(Task.CompletedTask);
+        _progressRepository.Setup(r => r.AddAsync(It.IsAny<AssessmentProgress>(), It.IsAny<CancellationToken>()))
             .Callback(() => _calls.Add("add-progress")).Returns(Task.CompletedTask);
         _progressRepository.Setup(r => r.Update(It.IsAny<AssessmentProgress>()))
             .Callback(() => _calls.Add("update-progress"));
-        _certificateRepository.Setup(r => r.AddAsync(It.IsAny<Certificate>()))
+        _certificateRepository.Setup(r => r.AddAsync(It.IsAny<Certificate>(), It.IsAny<CancellationToken>()))
             .Callback(() => _calls.Add("add-certificate")).Returns(Task.CompletedTask);
         _files.Setup(f => f.DeletePrivateFileIfExists(It.IsAny<string?>()))
             .Callback<string?>(name => _calls.Add($"delete-file:{name}"));
@@ -115,8 +115,8 @@ public class AssessmentServiceTests
             .ReturnsAsync(new HashSet<int> { CategoryId });
         Given(BuildAssessment(Form(3), Form(1), Form(2)));
         AssessmentProgress? added = null;
-        _progressRepository.Setup(r => r.AddAsync(It.IsAny<AssessmentProgress>()))
-            .Callback<AssessmentProgress>(progress => added = progress).Returns(Task.CompletedTask);
+        _progressRepository.Setup(r => r.AddAsync(It.IsAny<AssessmentProgress>(), It.IsAny<CancellationToken>()))
+            .Callback<AssessmentProgress, CancellationToken>((progress, _) => added = progress).Returns(Task.CompletedTask);
 
         await Service().GetAssessmentAsync(userId, AssessmentId);
 
@@ -145,8 +145,8 @@ public class AssessmentServiceTests
     {
         Given(BuildAssessment(Form(1)));
         AssessmentProgress? added = null;
-        _progressRepository.Setup(r => r.AddAsync(It.IsAny<AssessmentProgress>()))
-            .Callback<AssessmentProgress>(progress => { added = progress; _calls.Add("add-progress"); })
+        _progressRepository.Setup(r => r.AddAsync(It.IsAny<AssessmentProgress>(), It.IsAny<CancellationToken>()))
+            .Callback<AssessmentProgress, CancellationToken>((progress, _) => { added = progress; _calls.Add("add-progress"); })
             .Returns(Task.CompletedTask);
 
         var dto = Data<AssessmentDto>(await Service().GetAssessmentAsync(UserId, AssessmentId));
@@ -361,9 +361,9 @@ public class AssessmentServiceTests
         var opened = BuildAssessment(Form(1));
         opened.Id = 8;
         opened.CategoryId = CategoryId + 1;
-        _assessmentRepository.Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Assessment>>()))
+        _assessmentRepository.Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<Assessment>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([submitted, opened]);
-        _progressRepository.Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<AssessmentProgress>>()))
+        _progressRepository.Setup(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<AssessmentProgress>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([
                 new AssessmentProgress { AssessmentId = 7, Score = 70, IsCompleted = true, AttemptSubmittedAtUtc = DateTime.UtcNow },
                 new AssessmentProgress { AssessmentId = 8, Score = 0 }]);
@@ -394,9 +394,9 @@ public class AssessmentServiceTests
 
     private void Given(Assessment assessment, AssessmentProgress? progress = null)
     {
-        _assessmentRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Assessment>>()))
+        _assessmentRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Assessment>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(assessment);
-        _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<AssessmentProgress>>()))
+        _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<AssessmentProgress>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(progress!);
     }
 

@@ -32,14 +32,14 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet("user")]
-        public async Task<ActionResult<ApiResponse>> GetUserCertificates()
+        public async Task<ActionResult<ApiResponse>> GetUserCertificates(CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return Unauthorized(new ApiResponse(401));
 
             var query = new GetUserCertificatesQuery(user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }

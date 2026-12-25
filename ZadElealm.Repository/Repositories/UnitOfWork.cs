@@ -29,33 +29,23 @@ namespace ZadElealm.Repository.Repositories
             }
             return _reposatories[typeof(TEntity)] as IGenericRepository<TEntity>;
         }
-        public Task<int> Complete()
-        => _dbContext.SaveChangesAsync();
-        public Task<int> Complete(CancellationToken cancellationToken)
-        => _dbContext.SaveChangesAsync(cancellationToken);
+        public Task<int> Complete(CancellationToken cancellationToken = default)
+            => _dbContext.SaveChangesAsync(cancellationToken);
+
         public ValueTask DisposeAsync()
-       => _dbContext.DisposeAsync();
-        public async Task BeginTransactionAsync()
-        {
-            await _dbContext.Database.BeginTransactionAsync();
-        }
-        public async Task BeginTransactionAsync(CancellationToken cancellationToken)
+            => _dbContext.DisposeAsync();
+
+        public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
         {
             await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         }
-        public async Task CommitTransactionAsync()
-        {
-            await _dbContext.Database.CommitTransactionAsync();
-        }
-        public async Task CommitTransactionAsync(CancellationToken cancellationToken)
+
+        public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
         {
             await _dbContext.Database.CommitTransactionAsync(cancellationToken);
         }
-        public async Task RollbackTransactionAsync()
-        {
-            await _dbContext.Database.RollbackTransactionAsync();
-        }
-        public async Task RollbackTransactionAsync(CancellationToken cancellationToken)
+
+        public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
         {
             await _dbContext.Database.RollbackTransactionAsync(cancellationToken);
         }

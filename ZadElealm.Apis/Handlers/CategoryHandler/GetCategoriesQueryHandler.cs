@@ -24,10 +24,10 @@ namespace ZadElealm.Apis.Handlers.Category
         {
             var mappedCategories = await _cache.GetOrCreateAsync(
                 CatalogCache.CategoriesKey,
-                async _ =>
+                async token =>
                 {
                     var categories = await _unitOfWork.Repository<ZadElealm.Core.Models.Category>()
-                        .GetAllWithNoTrackingAsync();
+                        .GetAllWithNoTrackingAsync(token);
                     return categories.ToDtos();
                 },
                 CatalogCache.CategoriesOptions,

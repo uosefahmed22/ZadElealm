@@ -24,14 +24,14 @@ namespace ZadElealm.Apis.Controllers
             _currentUser = currentUser;
         }
         [HttpGet("{courseId}")]
-        public async Task<IActionResult> GetCourseWithAllData(int courseId)
+        public async Task<IActionResult> GetCourseWithAllData(int courseId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return UserNotFound();
 
             var query = new GetCourseWithAllDataQuery(courseId, user.Id);
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
 
             return Respond(result);
         }

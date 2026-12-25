@@ -21,7 +21,7 @@ namespace ZadElealm.Apis.Handlers.CertificateHandler
         {
             var spec = new CertificateByUserAndQuizSpecification(request.UserId);
             var certificates = await _unitOfWork.Repository<Core.Models.Certificate>()
-                .GetAllWithSpecNoTrackingAsync(spec);
+                .GetAllWithSpecNoTrackingAsync(spec, cancellationToken);
 
             var certificateDtos = certificates.ToDtos();
 

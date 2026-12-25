@@ -28,7 +28,7 @@ namespace ZadElealm.Apis.Handlers.Course
         {
             var spec = new CourseWithAllDataSpecification(request.CourseId);
             var course = await _unitOfWork.Repository<Core.Models.Course>()
-                .GetEntityWithSpecNoTrackingAsync(spec);
+                .GetEntityWithSpecNoTrackingAsync(spec, cancellationToken);
 
             if (course == null)
                 return new ApiResponse(404, "الدورة غير موجودة");
@@ -54,7 +54,7 @@ namespace ZadElealm.Apis.Handlers.Course
             {
                 var specvideoProgress = new VideoProgressWithCourseAndUserSpecification(request.UserId, request.CourseId);
                 var videoProgress = await _unitOfWork.Repository<VideoProgress>()
-                    .GetAllWithSpecNoTrackingAsync(specvideoProgress);
+                    .GetAllWithSpecNoTrackingAsync(specvideoProgress, cancellationToken);
 
                 var progressByVideoId = videoProgress.ToDictionary(progress => progress.VideoId);
                 foreach (var video in mappedCourse.Videos)

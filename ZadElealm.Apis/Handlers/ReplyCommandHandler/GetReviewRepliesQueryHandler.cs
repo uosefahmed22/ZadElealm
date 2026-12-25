@@ -21,14 +21,14 @@ namespace ZadElealm.Apis.Handlers.ReplyCommandHandler
         public async override Task<ApiResponse> Handle(GetReviewRepliesQuery request, CancellationToken cancellationToken)
         {
             var review = await _unitOfWork.Repository<Core.Models.Review>()
-                .GetEntityWithNoTrackingAsync(request.ReviewId);
+                .GetEntityWithNoTrackingAsync(request.ReviewId, cancellationToken);
 
             if (review == null)
                 return new ApiResponse(404, "المراجعة غير موجودة");
 
             var spec = new RepliesWithUserSpecification(request.ReviewId);
             var replies = await _unitOfWork.Repository<Reply>()
-                .GetAllWithSpecNoTrackingAsync(spec);
+                .GetAllWithSpecNoTrackingAsync(spec, cancellationToken);
 
             var repliesDto = replies.ToDtos(request.UserId);
 

@@ -26,7 +26,7 @@ namespace ZadElealm.Apis.Handlers.FavoriteHandlers
         {
             var spec = new FavoriteSpecification(request.UserId);
             var favoriteCourses = await _unitOfWork.Repository<Favorite>()
-                .GetAllWithSpecNoTrackingAsync(spec);
+                .GetAllWithSpecNoTrackingAsync(spec, cancellationToken);
 
             var mappedCourses = favoriteCourses.Select(e => e.Course).ToDtos();
 

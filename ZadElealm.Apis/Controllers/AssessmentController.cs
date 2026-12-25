@@ -23,14 +23,14 @@ public sealed class AssessmentController : ApiBaseController
     }
 
     [HttpGet]
-    public async Task<ActionResult<ApiResponse>> GetAvailable()
+    public async Task<ActionResult<ApiResponse>> GetAvailable(CancellationToken cancellationToken)
     {
         var user = await _currentUser.FindAsync(User);
         if (user == null)
             return UserNotFound();
 
         var query = new GetAvailableAssessmentsQuery(user.Id);
-        var response = await _mediator.Send(query);
+        var response = await _mediator.Send(query, cancellationToken);
 
         return Respond(response);
     }

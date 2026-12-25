@@ -28,13 +28,13 @@ public class QuizServiceResultTests
         _unitOfWork.Setup(u => u.Repository<Quiz>()).Returns(_quizRepository.Object);
         _unitOfWork.Setup(u => u.Repository<Progress>()).Returns(_progressRepository.Object);
         _unitOfWork.Setup(u => u.Repository<Certificate>()).Returns(_certificateRepository.Object);
-        _videoProgress.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, 5)).ReturnsAsync(true);
+        _videoProgress.Setup(v => v.CheckCourseCompletionEligibilityAsync(UserId, 5, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _certificates.Setup(c => c.GenerateAndSaveCertificate(UserId, 1))
             .Callback(() => _calls.Add("certificate"))
             .ReturnsAsync(new ApiDataResponse(200, new Certificate { PdfUrl = "c.pdf" }));
         _notifications.Setup(n => n.SendNotificationAsync(It.IsAny<NotificationServiceDto>()))
             .Callback(() => _calls.Add("notify")).ReturnsAsync(new ApiDataResponse(200, null, "ok"));
-        _certificateRepository.Setup(r => r.AddAsync(It.IsAny<Certificate>()))
+        _certificateRepository.Setup(r => r.AddAsync(It.IsAny<Certificate>(), It.IsAny<CancellationToken>()))
             .Callback(() => _calls.Add("add-certificate")).Returns(Task.CompletedTask);
         GivenQuiz(BuildQuiz(5));
     }
@@ -48,7 +48,7 @@ public class QuizServiceResultTests
         var answers = Enumerable.Range(1, correct).Select(id => (id, id * 10 + 1))
             .Append((correct + 1, (correct + 1) * 10 + 2)).ToArray();
         var earlier = new Progress { Score = 50, CreatedAt = new DateTime(2025, 1, 2) };
-        _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>())).ReturnsAsync(earlier);
+        _progressRepository.Setup(r => r.GetEntityWithSpecAsync(It.IsAny<ISpecification<Progress>>(), It.IsAny<CancellationToken>())).ReturnsAsync(earlier);
 
         var response = await Submit(answers);
 
@@ -148,7 +148,7 @@ public class QuizServiceResultTests
         });
 
     private void GivenQuiz(Quiz quiz)
-        => _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>())).ReturnsAsync(quiz);
+        => _quizRepository.Setup(r => r.GetEntityWithSpecNoTrackingAsync(It.IsAny<ISpecification<Quiz>>(), It.IsAny<CancellationToken>())).ReturnsAsync(quiz);
 
     // Question n has choices n1 (correct) and n2.
     private static Quiz BuildQuiz(int questions) => new()

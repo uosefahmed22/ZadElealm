@@ -31,16 +31,18 @@ public sealed class AssessmentService : IAssessmentService
         _certificateFileStorage = certificateFileStorage;
     }
 
-    public async Task<ApiDataResponse> GetAvailableAssessmentsAsync(string userId)
+    public async Task<ApiDataResponse> GetAvailableAssessmentsAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(userId))
             return new ApiDataResponse(400, null, "بيانات المستخدم غير صالحة");
 
         var assessments = await _unitOfWork.Repository<Assessment>()
-            .GetAllWithSpecNoTrackingAsync(new ActiveAssessmentsSpecification());
+            .GetAllWithSpecNoTrackingAsync(new ActiveAssessmentsSpecification(), cancellationToken);
         var progresses = await _unitOfWork.Repository<AssessmentProgress>()
-            .GetAllWithSpecNoTrackingAsync(new AssessmentProgressSpecification(userId));
-        var eligibleCategoryIds = await GetEligibleCategoryIdsAsync(userId);
+            .GetAllWithSpecNoTrackingAsync(new AssessmentProgressSpecification(userId), cancellationToken);
+        var eligibleCategoryIds = await GetEligibleCategoryIdsAsync(userId, cancellationToken);
         var progressByAssessment = progresses.ToDictionary(x => x.AssessmentId);
 
         var result = assessments.Select(assessment =>
@@ -305,10 +307,12 @@ public sealed class AssessmentService : IAssessmentService
             : (assessment, null);
     }
 
-    private async Task<HashSet<int>> GetEligibleCategoryIdsAsync(string userId)
+    private async Task<HashSet<int>> GetEligibleCategoryIdsAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
     {
         var categoryIds = await _enrollmentReadRepository
-            .GetCompletedCourseCategoryIdsAsync(userId);
+            .GetCompletedCourseCategoryIdsAsync(userId, cancellationToken);
         return categoryIds.ToHashSet();
     }
 

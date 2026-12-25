@@ -56,14 +56,14 @@ namespace ZadElealm.Apis.Controllers
 
         [HttpGet("{reviewId}/replies")]
         [HttpGet("review/{reviewId}")]
-        public async Task<ActionResult<ApiResponse>> GetReplies(int reviewId)
+        public async Task<ActionResult<ApiResponse>> GetReplies(int reviewId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return UserNotFound();
 
             var query = new GetReviewRepliesQuery(reviewId, user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }
