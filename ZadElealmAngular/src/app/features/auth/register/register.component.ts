@@ -1,27 +1,29 @@
-import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { finalize, startWith } from 'rxjs';
+import { startWith } from 'rxjs';
 
-import { normalizeApiError } from '../../../core/api/api-error.utils';
 import { AuthApiService } from '../../../core/auth/auth-api.service';
+import { ActionState } from '../../../core/requests/action-state';
 import { arabicNameValidator } from '../../../shared/validators/arabic-name.validator';
 
 @Component({
   selector: 'app-register',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authApi = inject(AuthApiService);
   private readonly router = inject(Router);
+  // Leaving the page must not cancel a request the visitor already sent.
+  private readonly submission = new ActionState({ outlivesOwner: true });
 
   readonly hidePassword = signal(true);
-  readonly isSubmitting = signal(false);
+  readonly isSubmitting = this.submission.isPending;
   readonly successMessage = signal('');
   readonly serverMessage = signal('');
   readonly serverErrors = signal<string[]>([]);
@@ -53,26 +55,21 @@ export class RegisterComponent {
       return;
     }
 
-    this.isSubmitting.set(true);
     this.serverMessage.set('');
     this.serverErrors.set([]);
 
-    this.authApi
-      .register(this.form.getRawValue())
-      .pipe(finalize(() => this.isSubmitting.set(false)))
-      .subscribe({
-        next: (response) => {
-          this.successMessage.set(response.message ?? 'تم إنشاء الحساب بنجاح.');
-          void this.router.navigate(['/confirm-email'], {
-            queryParams: { email: this.form.controls.email.value, registered: true },
-          });
-        },
-        error: (error: unknown) => {
-          const normalized = normalizeApiError(error);
-          this.serverMessage.set(normalized.message);
-          this.serverErrors.set(normalized.errors);
-        },
-      });
+    this.submission.run('submit', this.authApi.register(this.form.getRawValue()), {
+      success: (response) => {
+        this.successMessage.set(response.message ?? 'تم إنشاء الحساب بنجاح.');
+        void this.router.navigate(['/confirm-email'], {
+          queryParams: { email: this.form.controls.email.value, registered: true },
+        });
+      },
+      failure: (error) => {
+        this.serverMessage.set(error.message);
+        this.serverErrors.set(error.errors);
+      },
+    });
   }
 
   togglePasswordVisibility(): void {

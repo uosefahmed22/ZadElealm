@@ -1,18 +1,17 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
 
-import { normalizeApiError } from '../../../core/api/api-error.utils';
 import { AuthApiService } from '../../../core/auth/auth-api.service';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
+import { ActionState } from '../../../core/requests/action-state';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
@@ -20,9 +19,11 @@ export class LoginComponent {
   private readonly session = inject(AuthSessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  // Leaving the page must not cancel a request the visitor already sent.
+  private readonly submission = new ActionState({ outlivesOwner: true });
 
   readonly hidePassword = signal(true);
-  readonly isSubmitting = signal(false);
+  readonly isSubmitting = this.submission.isPending;
   readonly successMessage = signal(this.initialSuccessMessage());
   readonly serverMessage = signal('');
   readonly serverErrors = signal<string[]>([]);
@@ -39,30 +40,23 @@ export class LoginComponent {
       return;
     }
 
-    this.isSubmitting.set(true);
     this.serverMessage.set('');
     this.serverErrors.set([]);
     this.needsEmailConfirmation.set(false);
 
-    this.authApi
-      .login(this.form.getRawValue())
-      .pipe(finalize(() => this.isSubmitting.set(false)))
-      .subscribe({
-        next: (response) => {
-          this.session.setSession(response.data);
-          this.successMessage.set('تم تسجيل الدخول بنجاح.');
-          const returnUrl = this.router.parseUrl(this.getSafeReturnUrl());
-          void this.router.navigateByUrl(returnUrl);
-        },
-        error: (error: unknown) => {
-          const normalized = normalizeApiError(error);
-          this.serverMessage.set(normalized.message);
-          this.serverErrors.set(normalized.errors);
-          this.needsEmailConfirmation.set(
-            normalized.status === 401 && normalized.message.includes('تأكيد'),
-          );
-        },
-      });
+    this.submission.run('submit', this.authApi.login(this.form.getRawValue()), {
+      success: (response) => {
+        this.session.setSession(response.data);
+        this.successMessage.set('تم تسجيل الدخول بنجاح.');
+        const returnUrl = this.router.parseUrl(this.getSafeReturnUrl());
+        void this.router.navigateByUrl(returnUrl);
+      },
+      failure: (error) => {
+        this.serverMessage.set(error.message);
+        this.serverErrors.set(error.errors);
+        this.needsEmailConfirmation.set(error.status === 401 && error.message.includes('تأكيد'));
+      },
+    });
   }
 
   private getSafeReturnUrl(): string {

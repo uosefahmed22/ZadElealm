@@ -1,29 +1,30 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
 
-import { normalizeApiError } from '../../../core/api/api-error.utils';
 import { AuthApiService } from '../../../core/auth/auth-api.service';
+import { ActionState } from '../../../core/requests/action-state';
 import { passwordMatchValidator } from '../../../shared/validators/password-match.validator';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResetPasswordComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authApi = inject(AuthApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  // Leaving the page must not cancel a request the visitor already sent.
+  private readonly submission = new ActionState({ outlivesOwner: true });
 
   readonly email = signal(this.route.snapshot.queryParamMap.get('email') ?? '');
   readonly hidePassword = signal(true);
   readonly hideConfirmPassword = signal(true);
-  readonly isSubmitting = signal(false);
+  readonly isSubmitting = this.submission.isPending;
   readonly successMessage = signal('');
   readonly serverMessage = signal('');
 
@@ -42,21 +43,17 @@ export class ResetPasswordComponent {
       return;
     }
 
-    this.isSubmitting.set(true);
     this.serverMessage.set('');
 
-    this.authApi
-      .resetPassword(this.form.getRawValue())
-      .pipe(finalize(() => this.isSubmitting.set(false)))
-      .subscribe({
-        next: (response) => {
-          this.successMessage.set(response.message ?? 'تم تغيير كلمة المرور بنجاح.');
-          void this.router.navigate(['/login']);
-        },
-        error: (error: unknown) => {
-          this.serverMessage.set(normalizeApiError(error).message);
-        },
-      });
+    this.submission.run('submit', this.authApi.resetPassword(this.form.getRawValue()), {
+      success: (response) => {
+        this.successMessage.set(response.message ?? 'تم تغيير كلمة المرور بنجاح.');
+        void this.router.navigate(['/login']);
+      },
+      failure: (error) => {
+        this.serverMessage.set(error.message);
+      },
+    });
   }
 
   get confirmPasswordMessage(): string {

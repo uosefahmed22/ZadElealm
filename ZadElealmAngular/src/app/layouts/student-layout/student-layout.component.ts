@@ -1,4 +1,12 @@
-import { Component, DestroyRef, HostListener, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  HostListener,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -23,6 +31,7 @@ import { NotificationPanelComponent } from './parts/notification-panel.component
   providers: [NotificationStateService],
   templateUrl: './student-layout.component.html',
   styleUrl: './student-layout.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentLayoutComponent implements OnInit {
   private readonly authFacade = inject(AuthFacadeService);
