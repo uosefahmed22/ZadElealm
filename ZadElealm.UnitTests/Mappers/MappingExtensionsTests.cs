@@ -174,6 +174,18 @@ public class MappingExtensionsTests
         Assert.DoesNotContain("Certificate", dto.Description);
     }
 
+    [Fact]
+    public void CertificateToDto_KeepsTheHonoursTitle()
+    {
+        var certificate = new Certificate
+        {
+            Name = "شهادة تقدير اختبار الفقه",
+            Quiz = new Quiz { Name = "اختبار الفقه" }
+        };
+
+        Assert.Equal("شهادة تقدير اختبار الفقه", certificate.ToDto().Name);
+    }
+
     // ─── 5. Report mapping (enum/string conversions) ─────────────────────────
 
     [Fact]

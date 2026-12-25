@@ -19,4 +19,10 @@
 		<ProjectReference Include="..\ZadElealm.Core\ZadElealm.Core.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<EmbeddedResource Include="Documents\CertificateArtwork.svg" LogicalName="CertificateArtwork.svg" />
+		<EmbeddedResource Include="Documents\Fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Documents\Fonts\*OFL.txt" LogicalName="%(Filename)%(Extension)" />
+	</ItemGroup>
+
 </Project>

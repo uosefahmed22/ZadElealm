@@ -1,5 +1,6 @@
 using ZadElealm.Core.Models;
 using ZadElealm.Core.ServiceDto;
+using ZadElealm.Service.Documents;
 
 namespace ZadElealm.Apis.Mappers
 {
@@ -10,11 +11,14 @@ namespace ZadElealm.Apis.Mappers
             ArgumentNullException.ThrowIfNull(entity);
 
             var assessmentName = entity.Assessment?.Name ?? entity.Quiz?.Name ?? "الاختبار";
+            var title = entity.Name?.StartsWith(CertificateDocument.HonourTitle, StringComparison.Ordinal) == true
+                ? CertificateDocument.HonourTitle
+                : CertificateDocument.PassTitle;
 
             return new CertificateDto
             {
                 Id = entity.Id,
-                Name = $"شهادة اجتياز {assessmentName}",
+                Name = $"{title} {assessmentName}",
                 Description = ToArabicDescription(entity.Description, assessmentName),
                 PdfUrl = $"/api/Certificate/{entity.Id}/file",
                 CompletedDate = entity.CreatedAt,

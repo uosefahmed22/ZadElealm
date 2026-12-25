@@ -32,12 +32,19 @@
     @for (certificate of certificates(); track certificate.id) {
       <article class="certificate-card">
         <div class="certificate-preview">
-          <span class="certificate-seal" aria-hidden="true">✓</span>
-          <img src="assets/brand/logo-full.svg" alt="زاد تعلم" width="150" height="45" />
-          <span class="certificate-label">شهادة إتمام</span>
-          <h2>{{ certificate.userName }}</h2>
-          <p>{{ certificate.quizName }}</p>
-          <small>{{ formatArabicDate(certificate.completedDate) }}</small>
+          <img
+            [src]="
+              isHonourCertificate(certificate)
+                ? 'assets/brand/certificate-blank-honour.svg'
+                : 'assets/brand/certificate-blank-pass.svg'
+            "
+            alt=""
+            width="1000"
+            height="1414"
+          />
+          <span class="certificate-label">{{ certificateTitle(certificate) }}</span>
+          <strong class="certificate-name">{{ certificate.userName }}</strong>
+          <span class="certificate-quiz">{{ certificate.quizName }}</span>
         </div>
         <div class="certificate-body">
           <span class="eyebrow">{{ certificateTitle(certificate) }}</span>

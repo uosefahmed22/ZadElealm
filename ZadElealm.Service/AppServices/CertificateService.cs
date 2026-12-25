@@ -52,8 +52,8 @@ public class CertificateService : ICertificateService
 
         var certificate = new Certificate
         {
-            Name = $"شهادة اجتياز {quiz.Name}",
-            Description = $"شهادة اجتياز {quiz.Name} بدرجة {ZadElealm.Core.Localization.ArabicNumerals.Format(progress.Score)}٪",
+            Name = $"{CertificateDocument.TitleFor(progress.Score)} {quiz.Name}",
+            Description = $"{CertificateDocument.TitleFor(progress.Score)} {quiz.Name} بدرجة {ZadElealm.Core.Localization.ArabicNumerals.Format(progress.Score)}٪",
             PdfUrl = fileName,
             UserId = userId,
             QuizId = quizId,
@@ -90,8 +90,8 @@ public class CertificateService : ICertificateService
 
         var certificate = new Certificate
         {
-            Name = $"شهادة اجتياز {assessmentName}",
-            Description = $"شهادة اجتياز {assessmentName} بدرجة {ZadElealm.Core.Localization.ArabicNumerals.Format(progress.Score)}٪",
+            Name = $"{CertificateDocument.TitleFor(progress.Score)} {assessmentName}",
+            Description = $"{CertificateDocument.TitleFor(progress.Score)} {assessmentName} بدرجة {ZadElealm.Core.Localization.ArabicNumerals.Format(progress.Score)}٪",
             PdfUrl = fileName,
             UserId = userId,
             AssessmentId = assessmentId,
@@ -132,15 +132,13 @@ public class CertificateService : ICertificateService
 
         var fileName = $"certificate_{certificateReference.ToLowerInvariant()}.pdf";
         var filePath = _certificateFileStorage.GetPrivateFilePath(fileName);
-        var logoPath = _certificateFileStorage.GetLogoFilePath();
 
         var model = new CertificateDocumentModel(
             studentName,
             assessmentName,
             score,
             issuedAtUtc,
-            certificateReference,
-            logoPath);
+            certificateReference);
 
         new CertificateDocument(model).GeneratePdf(filePath);
 

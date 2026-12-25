@@ -20,6 +20,7 @@ import { AchievementBadgeComponent } from '../../shared/components/achievement-b
 import { CourseCardComponent } from '../../shared/components/course-card/course-card.component';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 import { ArabicDatePipe } from '../../shared/pipes/arabic-date.pipe';
+import { certificateTitle } from '../certificates/certificate-title.util';
 import { StudentHomeStateService } from './student-home-state.service';
 
 @Component({
@@ -46,6 +47,7 @@ export class StudentHomeComponent implements OnInit {
   readonly enrolledCourses = this.state.enrolledCourses;
   readonly visibleEnrolledCourses = computed(() => this.enrolledCourses().slice(0, 3));
   readonly certificates = this.state.certificates;
+  readonly certificateTitle = certificateTitle;
   readonly favoriteCourses = this.state.favoriteCourses;
   readonly achievementDashboard = this.achievementState.dashboard;
   readonly achievementError = this.achievementState.errorMessage;

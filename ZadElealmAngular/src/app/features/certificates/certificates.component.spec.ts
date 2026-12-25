@@ -51,6 +51,21 @@ describe('CertificatesComponent', () => {
     expect(fixture.nativeElement.querySelector('a[href*="certificates"]')).toBeNull();
   });
 
+  it('shows the honours title and artwork for an honours certificate', () => {
+    assessmentApi.getCertificates.mockReturnValue(
+      of({
+        statusCode: 200,
+        data: [{ ...certificate(), name: 'شهادة تقدير اختبار التجويد' }],
+      }),
+    );
+    const fixture = TestBed.createComponent(CertificatesComponent);
+    fixture.detectChanges();
+    const preview = fixture.nativeElement.querySelector('.certificate-preview') as HTMLElement;
+
+    expect(preview.textContent).toContain('شهادة تقدير');
+    expect(preview.querySelector('img')?.getAttribute('src')).toContain('certificate-blank-honour');
+  });
+
   it('requests the protected PDF as a blob and opens only its local object URL', () => {
     const replace = vi.fn();
     const viewer = {

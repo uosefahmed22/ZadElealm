@@ -20,7 +20,9 @@
 }
 
 .certificate-document {
+  inline-size: min(100%, 27rem);
   margin: 0;
+  justify-self: center;
 }
 
 .certificate-document img {
@@ -39,12 +41,12 @@
 
 @media (min-width: $bp-tablet) {
   .certificate-layout {
-    grid-template-columns: 4fr 6fr;
+    grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (min-width: $bp-desktop) {
   .certificate-layout {
-    grid-template-columns: 4fr 6fr;
+    grid-template-columns: 1fr 1fr;
   }
 }

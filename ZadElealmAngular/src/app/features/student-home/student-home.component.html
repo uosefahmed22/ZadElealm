@@ -282,7 +282,7 @@
               </svg>
             </span>
             <div class="achievement-copy">
-              <span>شهادة اجتياز</span>
+              <span>{{ certificateTitle(certificate) }}</span>
               <h3>{{ certificate.quizName }}</h3>
               <time [attr.datetime]="certificate.completedDate">
                 {{ certificate.completedDate | arabicDate }}

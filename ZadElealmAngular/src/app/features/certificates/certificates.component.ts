@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { CertificateDto } from '../../core/assessments/assessment.models';
 import { formatArabicDate } from '../../core/i18n/arabic-number-format.util';
+import { certificateTitle, isHonourCertificate } from './certificate-title.util';
 import { CertificatesStateService } from './certificates-state.service';
 
 @Component({
@@ -34,9 +35,8 @@ export class CertificatesComponent implements OnInit {
     return formatArabicDate(value);
   }
 
-  certificateTitle(_certificate: CertificateDto): string {
-    return 'شهادة اجتياز';
-  }
+  readonly certificateTitle = certificateTitle;
+  readonly isHonourCertificate = isHonourCertificate;
 
   certificateDescription(certificate: CertificateDto): string {
     const description = certificate.description.trim();
