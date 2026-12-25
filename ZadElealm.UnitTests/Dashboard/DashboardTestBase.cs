@@ -3,7 +3,11 @@ using Xunit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.DependencyInjection;
+using MediatR;
 using AdminDashboard.Options;
+using ZadElealm.Core.Repositories;
+using ZadElealm.Repository.Repositories;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Repository.Data.Datbases;
@@ -54,6 +58,15 @@ namespace ZadElealm.UnitTests.Dashboard
             };
             return Mock.Of<IOptionsSnapshot<AdminSettings>>(snapshot => snapshot.Value == settings);
         }
+
+        // The real handlers over the in-memory database, so controller tests cover the whole request path.
+        protected IMediator CreateMediator()
+            => new ServiceCollection()
+                .AddSingleton(DbContext)
+                .AddSingleton<IUnitOfWork>(new UnitOfWork(DbContext))
+                .AddMediatR(configuration => configuration.RegisterServicesFromAssemblyContaining<AdminSettings>())
+                .BuildServiceProvider()
+                .GetRequiredService<IMediator>();
 
         public void Dispose() => DbContext.Dispose();
     }
