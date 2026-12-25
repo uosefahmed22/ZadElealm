@@ -1,5 +1,6 @@
 ﻿using AdminDashboard.Models;
 using AdminDashboard.Queries.UserQuery;
+using AdminDashboard.Services;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +21,7 @@ namespace AdminDashboard.Handlers.UserHandler
 
         public async Task<UserRolesViewModel?> Handle(GetUserForEditQuery request, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByIdAsync(request.UserId ?? string.Empty);
+            var user = await _userManager.FindByIdIncludingInactiveAsync(request.UserId, cancellationToken);
             if (user == null)
                 return null;
 

@@ -166,6 +166,26 @@ public sealed class PrimaryAdminAccessTests : DashboardTestBase
             await CreateController<UserController>(CreateServices(), CookieClaims("primary@test.com")).Edit(id!));
 
     [Fact]
+    public async Task UserEdit_CanReactivateADeactivatedAccount()
+    {
+        var services = CreateServices();
+        await CreateAdminAsync(services, "account", "second@test.com");
+        DbContext.Users.Single().IsDeleted = true;
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+        var controller = CreateController<UserController>(services, CookieClaims("primary@test.com"));
+
+        var form = Assert.IsType<UserRolesViewModel>(Assert.IsType<ViewResult>(await controller.Edit("account")).Model);
+        Assert.True(form.IsDeleted);
+        form.IsDeleted = false;
+        Assert.IsType<RedirectToActionResult>(await controller.Edit(form));
+
+        DbContext.ChangeTracker.Clear();
+        Assert.False(DbContext.Users.Single().IsDeleted);
+        Assert.Equal(1, DbContext.UserRoles.Count());
+    }
+
+    [Fact]
     public async Task UserEdit_WhenTheFormIsIncomplete_SavesNothingAndShowsTheRolesAgain()
     {
         var services = CreateServices();
