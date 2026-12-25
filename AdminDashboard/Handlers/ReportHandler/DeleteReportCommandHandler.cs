@@ -1,11 +1,10 @@
-﻿using AdminDashboard.Commands;
-using AdminDashboard.Commands.ReportCommand;
+﻿using AdminDashboard.Commands.ReportCommand;
 using MediatR;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 
-namespace AdminDashboard.Handlers.ReportHanlder
+namespace AdminDashboard.Handlers.ReportHandler
 {
     public class DeleteReportCommandHandler : IRequestHandler<DeleteReportCommand, ApiDataResponse>
     {

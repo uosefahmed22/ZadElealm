@@ -1,5 +1,5 @@
 using AdminDashboard.Handlers.CourseHandler;
-using AdminDashboard.Quires.CourseQuery;
+using AdminDashboard.Queries.CourseQuery;
 using ZadElealm.Core.Models;
 using Xunit;
 

@@ -1,6 +1,4 @@
-﻿using AdminDashboard.Commands;
-using ZadElealm.Core.Errors;
-using ZadElealm.Apis.Handlers;
+﻿using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
@@ -10,7 +8,7 @@ using MediatR;
 using AdminDashboard.Commands.ReportCommand;
 using System.Text.Encodings.Web;
 
-namespace AdminDashboard.Handlers.ReportHanlder
+namespace AdminDashboard.Handlers.ReportHandler
 {
     public class HandleReportCommandHandler : IRequestHandler<HandleReportCommand, ApiDataResponse>
     {

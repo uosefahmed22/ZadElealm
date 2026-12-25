@@ -1,9 +1,8 @@
 using AdminDashboard.Dto;
 using AdminDashboard.Models;
-using AdminDashboard.Quires.CourseQuery;
+using AdminDashboard.Queries.CourseQuery;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using ZadElealm.Apis.Dtos.DtosCategory;
 using ZadElealm.Repository.Data.Datbases;
 
 namespace AdminDashboard.Handlers.CourseHandler;
@@ -72,7 +71,7 @@ public sealed class GetAllCoursesQueryHandler
                 rating = course.rating,
                 Image = course.ImageUrl,
                 CreatedAt = course.CreatedAt,
-                Category = new CategoryResponseDto
+                Category = new DashboardCategoryDto
                 {
                     Id = course.Category.Id,
                     Name = course.Category.Name,

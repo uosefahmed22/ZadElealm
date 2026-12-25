@@ -1,7 +1,7 @@
 ﻿using AdminDashboard.Models;
 using MediatR;
 
-namespace AdminDashboard.Quires.UserQuery
+namespace AdminDashboard.Queries.UserQuery
 {
     public class GetAllUsersQuery : IRequest<IEnumerable<UserViewModel>>
     {

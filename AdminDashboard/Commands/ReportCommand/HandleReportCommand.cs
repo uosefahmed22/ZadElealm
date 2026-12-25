@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using ZadElealm.Apis.Commands;
 using ZadElealm.Core.Errors;
 
 namespace AdminDashboard.Commands.ReportCommand

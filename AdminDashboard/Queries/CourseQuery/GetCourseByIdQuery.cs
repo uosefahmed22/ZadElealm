@@ -1,7 +1,7 @@
 ﻿using AdminDashboard.Dto;
 using MediatR;
 
-namespace AdminDashboard.Quires.CourseQuery
+namespace AdminDashboard.Queries.CourseQuery
 {
     public class GetCourseByIdQuery : IRequest<DashboardCourseDto>
     {

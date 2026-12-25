@@ -1,5 +1,5 @@
 using AdminDashboard.Handlers.UserHandler;
-using AdminDashboard.Quires.UserQuery;
+using AdminDashboard.Queries.UserQuery;
 using Microsoft.AspNetCore.Identity;
 using ZadElealm.Core.Models.Identity;
 using Xunit;

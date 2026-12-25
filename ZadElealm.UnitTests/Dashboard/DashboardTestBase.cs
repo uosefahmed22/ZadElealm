@@ -2,7 +2,19 @@ using Moq;
 using Xunit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System.Security.Claims;
+using AdminDashboard.Extensions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using AdminDashboard.Options;
+using ZadElealm.Core.Repositories;
+using ZadElealm.Core.Service;
+using ZadElealm.Repository.Repositories;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Repository.Data.Datbases;
@@ -44,15 +56,51 @@ namespace ZadElealm.UnitTests.Dashboard
         private static AppUser Clone(AppUser source, bool emailConfirmed)
             => new AppUser { Id = source.Id, Email = source.Email, EmailConfirmed = false };
 
-        protected static IConfiguration BuildConfiguration(int maxAdminCount = 10)
+        protected static IOptionsSnapshot<AdminSettings> BuildAdminSettings(int maxAdminCount = 10)
         {
-            return new ConfigurationBuilder()
+            var settings = new AdminSettings
+            {
+                PrimaryAdminEmail = "primary@test.com",
+                MaxAdminCount = maxAdminCount
+            };
+            return Mock.Of<IOptionsSnapshot<AdminSettings>>(snapshot => snapshot.Value == settings);
+        }
+
+        // The dashboard's own registrations over the in-memory database, so controller tests cover the
+        // whole request path and the wiring. Nothing here reaches SQL Server or an external service.
+        protected IServiceProvider CreateServices(Action<IServiceCollection>? configureServices = null)
+        {
+            var configuration = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["AdminSettings:PrimaryAdminEmail"] = "primary@test.com",
-                    ["AdminSettings:MaxAdminCount"] = maxAdminCount.ToString()
+                    ["ConnectionStrings:DefaultConnection"] = "Server=unused.invalid",
+                    ["CloudinarySetting:CloudName"] = "test"
                 })
                 .Build();
+            var services = new ServiceCollection()
+                .AddLogging()
+                .AddSingleton<IConfiguration>(configuration)
+                .ConfigureApplicationServices(configuration);
+            services.RemoveAll<AppDbContext>();
+            services.AddSingleton(DbContext);
+            services.AddSingleton<IUnitOfWork>(new UnitOfWork(DbContext));
+            services.RemoveAll<ISendEmailService>();
+            services.RemoveAll<IImageService>();
+            configureServices?.Invoke(services);
+            return services.BuildServiceProvider();
+        }
+
+        protected static TController CreateController<TController>(IServiceProvider services, params Claim[] claims)
+            where TController : Controller
+        {
+            var controller = ActivatorUtilities.CreateInstance<TController>(services);
+            var identity = claims.Length == 0 ? new ClaimsIdentity() : new ClaimsIdentity(claims, "Cookies");
+            var httpContext = new DefaultHttpContext { RequestServices = services, User = new ClaimsPrincipal(identity) };
+            controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
+            controller.TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>());
+            controller.Url = Mock.Of<IUrlHelper>();
+            return controller;
         }
 
         public void Dispose() => DbContext.Dispose();

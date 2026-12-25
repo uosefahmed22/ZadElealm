@@ -1,5 +1,5 @@
 using AdminDashboard.Commands.AdminCommand;
-using AdminDashboard.Handlers.AuthHandler;
+using AdminDashboard.Handlers.AdminHandler;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;

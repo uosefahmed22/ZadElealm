@@ -1,15 +1,9 @@
 using AdminDashboard.Commands.CategoryCommand;
 using AdminDashboard.Dto;
-using AdminDashboard.Quires;
-using AdminDashboard.Quires.CategoryQuery;
+using AdminDashboard.Queries.CategoryQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
-using ZadElealm.Apis.Dtos;
-using ZadElealm.Core.Models;
-using ZadElealm.Core.Repositories;
-using ZadElealm.Core.Service;
 
 namespace AdminDashboard.Controllers
 {
@@ -59,16 +53,7 @@ namespace AdminDashboard.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var query = new GetCategoryByIdQuery { Id = id };
-            var category = await _mediator.Send(query);
-
-            var categoryDto = new CreateCategoryDto
-            {
-                Id = category.Id,
-                Name = category.Name,
-                Description = category.Description,
-            };
-
-            return View(categoryDto);
+            return View(await _mediator.Send(query));
         }
 
         [HttpPost]

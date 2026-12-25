@@ -1,11 +1,13 @@
-﻿using AdminDashboard.Quires.CategoryQuery;
+﻿using AdminDashboard.Dto;
+using AdminDashboard.Mappers;
+using AdminDashboard.Queries.CategoryQuery;
 using MediatR;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 
 namespace AdminDashboard.Handlers.CategoryHandler
 {
-    public class GetCategoryByIdQueryHandler : IRequestHandler<GetCategoryByIdQuery, Category>
+    public class GetCategoryByIdQueryHandler : IRequestHandler<GetCategoryByIdQuery, CreateCategoryDto>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -14,9 +16,10 @@ namespace AdminDashboard.Handlers.CategoryHandler
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Category> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
+        public async Task<CreateCategoryDto> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
         {
-            return await _unitOfWork.Repository<Category>().GetEntityAsync(request.Id);
+            var category = await _unitOfWork.Repository<Category>().GetEntityWithNoTrackingAsync(request.Id);
+            return category.ToFormDto();
         }
     }
 }

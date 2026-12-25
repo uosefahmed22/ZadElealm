@@ -61,36 +61,6 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        function previewImage(event) {
-            var preview = document.getElementById('preview');
-            var previewDiv = document.getElementById('imagePreview');
-            var file = event.target.files[0];
-            var reader = new FileReader();
-
-            reader.onload = function() {
-                preview.src = reader.result;
-                previewDiv.classList.remove('d-none');
-            }
-
-            if (file) {
-                reader.readAsDataURL(file);
-            }
-        }
-
-        // Form validation
-        (function () {
-            'use strict';
-            var forms = document.querySelectorAll('.needs-validation');
-            Array.prototype.slice.call(forms).forEach(function (form) {
-                form.addEventListener('submit', function (event) {
-                    if (!form.checkValidity()) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                    }
-                    form.classList.add('was-validated');
-                }, false);
-            });
-        })();
-    </script>
+    <script src="~/js/pages/category-image-preview.js" asp-append-version="true"></script>
+    <script src="~/js/pages/form-validation.js" asp-append-version="true"></script>
 }

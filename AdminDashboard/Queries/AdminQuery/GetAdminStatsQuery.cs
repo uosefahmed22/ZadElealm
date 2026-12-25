@@ -1,8 +1,7 @@
-﻿using AdminDashboard.Commands;
-using AdminDashboard.Dto;
+﻿using AdminDashboard.Dto;
 using MediatR;
 
-namespace AdminDashboard.Quires.AdminQuery
+namespace AdminDashboard.Queries.AdminQuery
 {
     public record GetAdminStatsQuery : IRequest<AdminStatsResult>;
 

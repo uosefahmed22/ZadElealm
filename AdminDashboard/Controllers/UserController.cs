@@ -1,16 +1,10 @@
 ﻿using AdminDashboard.Commands.UserCommand;
 using AdminDashboard.Models;
-using AdminDashboard.Quires.UserQuery;
+using AdminDashboard.Queries.UserQuery;
+using AdminDashboard.Services;
 using MediatR;
-using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Security.Claims;
-using AdminDashboard.Helpers;
-using ZadElealm.Core.Models.Identity;
 
 namespace AdminDashboard.Controllers
 {
@@ -18,12 +12,12 @@ namespace AdminDashboard.Controllers
     public class UserController : Controller
     {
         private readonly IMediator _mediator;
-        private readonly string _primaryAdminEmail;
+        private readonly PrimaryAdminPolicy _primaryAdmin;
 
-        public UserController(IMediator mediator, IOptions<AdminSettings> adminSettings)
+        public UserController(IMediator mediator, PrimaryAdminPolicy primaryAdmin)
         {
             _mediator = mediator;
-            _primaryAdminEmail = adminSettings.Value.PrimaryAdminEmail;
+            _primaryAdmin = primaryAdmin;
         }
         public async Task<IActionResult> Index()
         {
@@ -38,7 +32,7 @@ namespace AdminDashboard.Controllers
 
         public async Task<IActionResult> Edit(string id)
         {
-            if (!IsPrimaryAdmin())
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return RedirectToAction("AccessDenied", "Admin");
 
             var query = new GetUserForEditQuery { UserId = id };
@@ -49,7 +43,7 @@ namespace AdminDashboard.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(UserRolesViewModel model)
         {
-            if (!IsPrimaryAdmin())
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return RedirectToAction("AccessDenied", "Admin");
 
             var command = new UpdateUserRolesCommand { Model = model };
@@ -77,12 +71,5 @@ namespace AdminDashboard.Controllers
             var users = await _mediator.Send(new GetAllUsersQuery());
             return View("Index", users);
         }
-
-        private bool IsPrimaryAdmin()
-            => !string.IsNullOrWhiteSpace(_primaryAdminEmail) &&
-               string.Equals(
-                   User.FindFirstValue(ClaimTypes.Email),
-                   _primaryAdminEmail,
-                   StringComparison.OrdinalIgnoreCase);
     }
 }

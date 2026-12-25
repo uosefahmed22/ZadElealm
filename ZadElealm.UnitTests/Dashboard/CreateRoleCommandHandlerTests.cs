@@ -19,8 +19,8 @@ namespace ZadElealm.UnitTests.Dashboard
         {
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com" }, emailConfirmed: false);
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
-                CreateRoleManager(), userManager, BuildConfiguration());
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
+                CreateRoleManager(), userManager, BuildAdminSettings());
 
             var result = await handler.Handle(
                 new AdminDashboard.Commands.RoleCommand.CreateRoleCommand { Name = "Instructor" },
@@ -37,8 +37,8 @@ namespace ZadElealm.UnitTests.Dashboard
 
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com", EmailConfirmed = true });
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
-                CreateRoleManager(), userManager, BuildConfiguration(maxAdminCount: 1));
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
+                CreateRoleManager(), userManager, BuildAdminSettings(maxAdminCount: 1));
 
             var result = await handler.Handle(
                 new AdminDashboard.Commands.RoleCommand.CreateRoleCommand { Name = "AnotherRole" },
@@ -56,8 +56,8 @@ namespace ZadElealm.UnitTests.Dashboard
 
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com", EmailConfirmed = true });
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
-                CreateRoleManager(), userManager, BuildConfiguration(maxAdminCount: 10));
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
+                CreateRoleManager(), userManager, BuildAdminSettings(maxAdminCount: 10));
 
             var result = await handler.Handle(
                 new AdminDashboard.Commands.RoleCommand.CreateRoleCommand { Name = "Instructor" },
@@ -72,8 +72,8 @@ namespace ZadElealm.UnitTests.Dashboard
         {
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com", EmailConfirmed = true });
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
-                CreateRoleManager(), userManager, BuildConfiguration(maxAdminCount: 10));
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
+                CreateRoleManager(), userManager, BuildAdminSettings(maxAdminCount: 10));
 
             var result = await handler.Handle(
                 new AdminDashboard.Commands.RoleCommand.CreateRoleCommand { Name = "Instructor" },

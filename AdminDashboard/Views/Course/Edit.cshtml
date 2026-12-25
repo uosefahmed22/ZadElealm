@@ -66,12 +66,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        document.getElementById('courseImageInput')?.addEventListener('change', event => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const preview = document.getElementById('courseImagePreview');
-            preview.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="معاينة الصورة الجديدة" />`;
-        });
-    </script>
+    <script src="~/js/pages/course-image-preview.js" asp-append-version="true"></script>
 }

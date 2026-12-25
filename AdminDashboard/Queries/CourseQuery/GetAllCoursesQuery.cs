@@ -1,7 +1,7 @@
 using AdminDashboard.Models;
 using MediatR;
 
-namespace AdminDashboard.Quires.CourseQuery;
+namespace AdminDashboard.Queries.CourseQuery;
 
 public sealed class GetAllCoursesQuery : IRequest<CourseIndexViewModel>
 {

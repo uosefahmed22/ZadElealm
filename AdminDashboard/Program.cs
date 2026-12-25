@@ -1,10 +1,10 @@
-using AdminDashboard.Extentions;
+using AdminDashboard.Extensions;
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
-using AdminDashboard.Helpers;
+using AdminDashboard.Options;
 using AdminDashboard.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;

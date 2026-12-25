@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using AdminDashboard.Helpers;
+using AdminDashboard.Options;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using ZadElealm.Core.Models.Identity;
