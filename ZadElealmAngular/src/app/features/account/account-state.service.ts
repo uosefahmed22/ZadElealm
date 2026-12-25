@@ -31,16 +31,18 @@ export class AccountStateService {
   readonly errorMessage = signal('');
   readonly errorAction = signal<AccountAction | null>(null);
 
+  /** Fills the forms the first time only, so a later refresh never replaces unsaved changes. */
   load(options: { silent?: boolean } = {}): void {
     this.loading.run(
       this.accountApi.getProfile(),
       ({ data }) => {
+        if (!this.profile()) {
+          this.forms.profile.setValue({
+            displayName: data.displayName,
+            phoneNumber: data.phoneNumber ?? '',
+          });
+        }
         this.profile.set(data);
-        this.forms.profile.setValue({
-          displayName: data.displayName,
-          phoneNumber: data.phoneNumber ?? '',
-        });
-        this.forms.email.controls.newEmail.setValue('');
         this.imageError.set(false);
       },
       options,

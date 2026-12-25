@@ -13,7 +13,8 @@ export class AccountFormsService {
       '',
       [
         Validators.required,
-        Validators.minLength(2),
+        // Two characters once trimmed, which is how the name is sent.
+        Validators.pattern(/^\s*\S.*\S\s*$/),
         Validators.maxLength(100),
         arabicNameValidator(),
       ],
