@@ -112,7 +112,7 @@ namespace ZadElealm.Apis.Extensions
         private static void ConfigureCors(IServiceCollection services, IConfiguration configuration)
         {
             var allowedOrigins = configuration.GetSection("CorsSettings:AllowedOrigins").Get<string[]>()
-                ?? new[] { "https://zad-elealm.netlify.app" };
+                ?? new[] { "https://zad-elealm.netlify.app", "https://zadelealm-zadelealmangular.vercel.app" };
 
             services.AddCors(options =>
             {

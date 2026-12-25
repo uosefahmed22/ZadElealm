@@ -101,7 +101,7 @@ public sealed class AccountConfirmationTests : IClassFixture<ZadElealmApiFactory
 
         var confirm = await client.GetAsync(path);
         Assert.Equal(HttpStatusCode.Redirect, confirm.StatusCode);
-        Assert.Equal("https://zad-elealm.netlify.app/login", confirm.Headers.Location?.ToString());
+        Assert.Equal("https://zadelealm-zadelealmangular.vercel.app/login", confirm.Headers.Location?.ToString());
 
         var repeated = await client.GetAsync(path);
         Assert.Equal(HttpStatusCode.BadRequest, repeated.StatusCode);

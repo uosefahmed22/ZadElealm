@@ -44,8 +44,7 @@ namespace ZadElealm.IntegrationTests
             builder.UseSetting("CloudinarySetting:CloudName", "integration-test-cloud");
             builder.UseSetting("CloudinarySetting:ApiKey", "integration-test-key");
             builder.UseSetting("CloudinarySetting:ApiSecret", "integration-test-secret");
-            builder.UseSetting("CorsSettings:AllowedOrigins:0", "https://zad-elealm.netlify.app");
-            builder.UseSetting("CorsSettings:AllowedOrigins:1", "http://localhost:4200");
+            builder.UseSetting("CorsSettings:AllowedOrigins:2", "http://localhost:4200");
             builder.UseSetting("RateLimit:MaxRequests", "10000");
             builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "Warning");
 

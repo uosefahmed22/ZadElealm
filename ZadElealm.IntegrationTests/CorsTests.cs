@@ -18,18 +18,20 @@ namespace ZadElealm.IntegrationTests
             });
         }
 
-        [Fact]
-        public async Task PreflightRequest_FromConfiguredOrigin_ReturnsNoContentWithCorsHeaders()
+        [Theory]
+        [InlineData("https://zad-elealm.netlify.app")]
+        [InlineData("https://zadelealm-zadelealmangular.vercel.app")]
+        public async Task PreflightRequest_FromConfiguredOrigin_ReturnsNoContentWithCorsHeaders(string origin)
         {
             var request = new HttpRequestMessage(HttpMethod.Options, "/api/Account/login");
-            request.Headers.Add("Origin", "https://zad-elealm.netlify.app");
+            request.Headers.Add("Origin", origin);
             request.Headers.Add("Access-Control-Request-Method", "POST");
             request.Headers.Add("Access-Control-Request-Headers", "Content-Type");
 
             var response = await _client.SendAsync(request);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-            Assert.Contains("https://zad-elealm.netlify.app", response.Headers.GetValues("Access-Control-Allow-Origin"));
+            Assert.Contains(origin, response.Headers.GetValues("Access-Control-Allow-Origin"));
             Assert.Contains("POST", response.Headers.GetValues("Access-Control-Allow-Methods"));
         }
 

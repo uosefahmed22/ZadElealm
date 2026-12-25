@@ -6,5 +6,5 @@ namespace ZadElealm.Core.Options;
 public sealed class AppUrlOptions
 {
     public string BaseUrl { get; set; } = "https://zadelealm.runasp.net";
-    public string FrontendBaseUrl { get; set; } = "https://zad-elealm.netlify.app";
+    public string FrontendBaseUrl { get; set; } = "https://zadelealm-zadelealmangular.vercel.app";
 }
