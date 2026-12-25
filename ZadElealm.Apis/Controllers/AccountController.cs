@@ -209,8 +209,8 @@ namespace ZadElealm.Apis.Controllers
         [HttpGet("confirm-email")]
         public async Task<IActionResult> ConfirmEmail(string userId, string token)
         {
-            var query = new ConfirmEmailQuery(userId, token);
-            var response = await _mediator.Send(query);
+            var command = new ConfirmEmailCommand(userId, token);
+            var response = await _mediator.Send(command);
 
             if (response.StatusCode == 200 && response.Message != null)
                 return Redirect(response.Message);

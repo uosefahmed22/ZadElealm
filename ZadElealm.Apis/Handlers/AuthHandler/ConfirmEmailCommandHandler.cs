@@ -3,23 +3,23 @@ using Microsoft.Extensions.Options;
 using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Errors;
-using ZadElealm.Apis.Quaries.Auth;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Options;
 
 namespace ZadElealm.Apis.Handlers.AuthHandler
 {
-    public class ConfirmEmailQueryHandler : BaseQueryHandler<ConfirmEmailQuery, ApiResponse>
+    public class ConfirmEmailCommandHandler : BaseCommandHandler<ConfirmEmailCommand, ApiResponse>
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly AppUrlOptions _urls;
 
-        public ConfirmEmailQueryHandler(UserManager<AppUser> userManager, IOptions<AppUrlOptions> urls)
+        public ConfirmEmailCommandHandler(UserManager<AppUser> userManager, IOptions<AppUrlOptions> urls)
         {
             _userManager = userManager;
             _urls = urls.Value;
         }
-        public override async Task<ApiResponse> Handle(ConfirmEmailQuery request, CancellationToken cancellationToken)
+        public override async Task<ApiResponse> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
         {
 
             var user = await _userManager.FindByIdAsync(request.UserId);

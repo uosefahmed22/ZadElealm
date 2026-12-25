@@ -74,14 +74,14 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpGet("{notificationId}")]
-        public async Task<ActionResult<ApiResponse>> GetNotificationById(int notificationId)
+        public async Task<ActionResult<ApiResponse>> GetNotificationById(int notificationId, CancellationToken cancellationToken)
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return UserNotFound();
 
             var query = new GetNotificationByIdQuery(user.Id, notificationId);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
             return Respond(response);
         }

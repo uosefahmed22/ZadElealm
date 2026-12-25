@@ -1,5 +1,5 @@
 using ZadElealm.Apis.Dtos;
-using ZadElealm.Apis.Quaries.UserRankquery;
+using ZadElealm.Apis.Commands.UserRankCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Policies;
@@ -9,13 +9,13 @@ using ZadElealm.Core.Specifications.UserRank;
 
 namespace ZadElealm.Apis.Handlers.UserRankHandler
 {
-    public sealed class GetRankDashboardQueryHandler
-        : BaseQueryHandler<GetRankDashboardQuery, ApiDataResponse>
+    public sealed class RefreshRankDashboardCommandHandler
+        : BaseCommandHandler<RefreshRankDashboardCommand, ApiDataResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserRankCalculator _rankCalculator;
 
-        public GetRankDashboardQueryHandler(
+        public RefreshRankDashboardCommandHandler(
             IUnitOfWork unitOfWork,
             IUserRankCalculator rankCalculator)
         {
@@ -24,7 +24,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
         }
 
         public override async Task<ApiDataResponse> Handle(
-            GetRankDashboardQuery request,
+            RefreshRankDashboardCommand request,
             CancellationToken cancellationToken)
         {
             await _rankCalculator.CalculatePoints(request.UserId);

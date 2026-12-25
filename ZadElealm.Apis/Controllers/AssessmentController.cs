@@ -42,8 +42,8 @@ public sealed class AssessmentController : ApiBaseController
         if (user == null)
             return UserNotFound();
 
-        var query = new GetAssessmentQuery(user.Id, assessmentId);
-        var response = await _mediator.Send(query);
+        var command = new StartAssessmentCommand(user.Id, assessmentId);
+        var response = await _mediator.Send(command);
 
         return Respond(response);
     }

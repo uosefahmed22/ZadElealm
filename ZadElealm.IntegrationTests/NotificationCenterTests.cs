@@ -94,6 +94,28 @@ public sealed class NotificationCenterTests : IClassFixture<ZadElealmApiFactory>
             (await client.DeleteAsync("/api/Notification/1")).StatusCode);
     }
 
+    [Fact]
+    public async Task ReadingOneNotification_LeavesItUnreadUntilTheStudentMarksIt()
+    {
+        using var student = CreateAuthenticatedClient("user@test.com");
+        var id = await AddNotificationAsync("user@test.com", "إشعار للقراءة فقط");
+
+        Assert.False(await ReadStateAsync(student, id));
+        Assert.False(await ReadStateAsync(student, id));
+
+        await student.PostAsync($"/api/Notification/mark-as-read/{id}", null);
+        Assert.True(await ReadStateAsync(student, id));
+        await student.DeleteAsync($"/api/Notification/{id}");
+    }
+
+    private static async Task<bool> ReadStateAsync(HttpClient client, int id)
+    {
+        var response = await client.GetAsync($"/api/Notification/{id}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return document.RootElement.GetProperty("data").GetProperty("isRead").GetBoolean();
+    }
+
     private HttpClient CreateAuthenticatedClient(string email)
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions

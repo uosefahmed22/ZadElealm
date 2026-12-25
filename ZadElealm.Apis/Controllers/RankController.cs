@@ -54,7 +54,7 @@ namespace ZadElealm.Apis.Controllers
             if (user == null)
                 return UserNotFound();
 
-            var result = await _mediator.Send(new GetRankDashboardQuery
+            var result = await _mediator.Send(new RefreshRankDashboardCommand
             {
                 UserId = user.Id,
                 Take = take
