@@ -1,4 +1,5 @@
 ﻿using AdminDashboard.Commands.UserCommand;
+using AdminDashboard.Services;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using ZadElealm.Core.Errors;
@@ -17,7 +18,7 @@ namespace AdminDashboard.Handlers.UserHandler
 
         public async Task<ApiResponse> Handle(UpdateUserRolesCommand request, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByIdAsync(request.Model.UserId);
+            var user = await _userManager.FindByIdIncludingInactiveAsync(request.Model.UserId, cancellationToken);
             if (user == null)
                 return new ApiResponse(404, "User not found");
 

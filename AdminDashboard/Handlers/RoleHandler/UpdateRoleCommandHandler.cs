@@ -24,11 +24,15 @@ namespace AdminDashboard.Handlers.RoleHandler
             if (roleToUpdate == null)
                 return new ApiResponse(400, "الدور غير موجود!");
 
+            // The pages check these names, so renaming "Admin" would lock every admin out.
+            if (roleToUpdate.Name == "Admin" || roleToUpdate.Name == "User")
+                return new ApiResponse(400, "لا يمكن تعديل هذا الدور!");
+
             roleToUpdate.Name = request.Name;
             var ApiResponse = await _roleManager.UpdateAsync(roleToUpdate);
 
             return ApiResponse.Succeeded
-                ? new ApiResponse(400, "تم تحديث الدور بنجاح.")
+                ? new ApiResponse(200, "تم تحديث الدور بنجاح.")
                 : new ApiResponse(400, "حدث خطأ أثناء تحديث الدور.");
         }
     }

@@ -53,7 +53,8 @@ namespace AdminDashboard.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var query = new GetCategoryByIdQuery { Id = id };
-            return View(await _mediator.Send(query));
+            var category = await _mediator.Send(query);
+            return category == null ? NotFound() : View(category);
         }
 
         [HttpPost]

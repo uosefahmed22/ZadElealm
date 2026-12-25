@@ -35,9 +35,7 @@ namespace AdminDashboard.Controllers
             if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return RedirectToAction("AccessDenied", "Admin");
 
-            var query = new GetUserForEditQuery { UserId = id };
-            var viewModel = await _mediator.Send(query);
-            return View(viewModel);
+            return await EditFormAsync(id);
         }
 
         [HttpPost]
@@ -45,6 +43,9 @@ namespace AdminDashboard.Controllers
         {
             if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return RedirectToAction("AccessDenied", "Admin");
+
+            if (!ModelState.IsValid)
+                return await EditFormAsync(model.UserId);
 
             var command = new UpdateUserRolesCommand { Model = model };
             var result = await _mediator.Send(command);
@@ -56,6 +57,13 @@ namespace AdminDashboard.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // Loads the stored user again, so an incomplete form still shows every role. What was typed is kept.
+        private async Task<IActionResult> EditFormAsync(string id)
+        {
+            var user = await _mediator.Send(new GetUserForEditQuery { UserId = id });
+            return user == null ? NotFound() : View(nameof(Edit), user);
         }
 
         [HttpPost]

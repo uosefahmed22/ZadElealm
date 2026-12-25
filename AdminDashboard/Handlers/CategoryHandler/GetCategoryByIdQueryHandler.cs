@@ -7,7 +7,7 @@ using ZadElealm.Core.Repositories;
 
 namespace AdminDashboard.Handlers.CategoryHandler
 {
-    public class GetCategoryByIdQueryHandler : IRequestHandler<GetCategoryByIdQuery, CreateCategoryDto>
+    public class GetCategoryByIdQueryHandler : IRequestHandler<GetCategoryByIdQuery, CreateCategoryDto?>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -16,10 +16,10 @@ namespace AdminDashboard.Handlers.CategoryHandler
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CreateCategoryDto> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
+        public async Task<CreateCategoryDto?> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
         {
             var category = await _unitOfWork.Repository<Category>().GetEntityWithNoTrackingAsync(request.Id);
-            return category.ToFormDto();
+            return category?.ToFormDto();
         }
     }
 }

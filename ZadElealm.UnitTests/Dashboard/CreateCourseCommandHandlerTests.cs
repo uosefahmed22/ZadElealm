@@ -5,6 +5,7 @@ using AdminDashboard.Models;
 using AdminDashboard.Options;
 using AdminDashboard.Services.YouTube;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
@@ -156,7 +157,7 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
 
         var response = await HandleAsync();
 
-        AssertFailure(response, 404, "Failed to retrieve playlist details from YouTube");
+        AssertFailure(response, 404, "تعذر الحصول على بيانات قائمة التشغيل من يوتيوب.");
         Assert.Equal([PlaylistCall, PlaylistCall, PlaylistCall], _youTube.Calls);
     }
 
@@ -168,7 +169,7 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
 
         var response = await HandleAsync();
 
-        AssertFailure(response, 404, "Failed to retrieve playlist details from YouTube");
+        AssertFailure(response, 404, "تعذر الحصول على بيانات قائمة التشغيل من يوتيوب.");
         Assert.Equal([PlaylistCall], _youTube.Calls);
     }
 
@@ -179,7 +180,7 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
         SetupPlaylist();
         _youTube.Json(FirstPageCall, """{"items":[]}""");
 
-        AssertFailure(await HandleAsync(), 404, "No videos found in the playlist");
+        AssertFailure(await HandleAsync(), 404, "لا توجد فيديوهات في قائمة التشغيل.");
     }
 
     [Theory]
@@ -189,22 +190,23 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
     {
         await SeedCategoryAsync();
 
-        AssertFailure(await HandleAsync(url), 400, "Invalid playlist URL format");
+        AssertFailure(await HandleAsync(url), 400, "رابط قائمة التشغيل غير صحيح.");
         Assert.Empty(_youTube.Calls);
     }
 
     [Fact]
     public async Task Handle_WhenCategoryIsMissing_DoesNotCallYouTube()
     {
-        AssertFailure(await HandleAsync(), 404, "Category not found");
+        AssertFailure(await HandleAsync(), 404, "التصنيف المختار غير موجود.");
         Assert.Empty(_youTube.Calls);
     }
 
-    // The failure text lands in Data, not Message. That is today's behavior and is reported separately.
-    private void AssertFailure(ZadElealm.Core.Errors.ApiDataResponse response, int statusCode, string data)
+    // The page shows Message, so the reason has to be there.
+    private void AssertFailure(ZadElealm.Core.Errors.ApiDataResponse response, int statusCode, string message)
     {
         Assert.Equal(statusCode, response.StatusCode);
-        Assert.Equal(data, response.Data);
+        Assert.Equal(message, response.Message);
+        Assert.Null(response.Data);
         Assert.Empty(DbContext.Courses);
     }
 
@@ -228,7 +230,8 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
             new YouTubePlaylistClient(
                 new HttpClient(_youTube),
                 Mock.Of<IOptionsSnapshot<YouTubeOptions>>(options =>
-                    options.Value == new YouTubeOptions { ApiKey = "test-key" })));
+                    options.Value == new YouTubeOptions { ApiKey = "test-key" })),
+            NullLogger<CreateCourseCommandHandler>.Instance);
 
     private async Task SeedCategoryAsync()
     {

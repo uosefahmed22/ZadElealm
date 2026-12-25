@@ -25,6 +25,22 @@ public sealed class DashboardViewScriptTests
             where !match.Groups[1].Value.Contains('@')
             select view.Name);
 
+    [Theory]
+    [InlineData("togglePassword(", "~/js/pages/password-toggle.js")]
+    [InlineData("previewImage(", "~/js/pages/category-image-preview.js")]
+    public void ViewsThatCallAScriptFunction_LoadItsFile(string call, string file)
+    {
+        var callers = Views().Where(view => view.Html.Contains(call)).ToList();
+
+        Assert.NotEmpty(callers);
+        Assert.All(callers, view => Assert.Contains(file, view.Html));
+    }
+
+    // The report page called SweetAlert, which no page loads, so its delete button did nothing.
+    [Fact]
+    public void Views_DoNotCallALibraryThatIsNotLoaded()
+        => Assert.DoesNotContain(Views(), view => view.Html.Contains("Swal."));
+
     private static IEnumerable<(string Name, string Html)> Views()
         => Directory.EnumerateFiles(Path.Combine(DashboardRoot, "Views"), "*.cshtml", SearchOption.AllDirectories)
             .Select(path => (Path.GetRelativePath(DashboardRoot, path), File.ReadAllText(path)));
