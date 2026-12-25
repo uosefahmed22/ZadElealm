@@ -31,10 +31,9 @@ public sealed class CategoryControllerTests : DashboardTestBase
         Assert.Null(form.ImageUrl);
     }
 
-    // Today a wrong id ends on the error page rather than a 404. Pinned as is and reported separately.
     [Fact]
-    public async Task Edit_WhenMissing_Throws()
-        => await Assert.ThrowsAnyAsync<Exception>(() => CreateController<CategoryController>(CreateServices()).Edit(99));
+    public async Task Edit_WhenMissing_ReturnsNotFound()
+        => Assert.IsType<NotFoundResult>(await CreateController<CategoryController>(CreateServices()).Edit(99));
 
     private async Task SeedAsync()
     {
