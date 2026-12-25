@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
-import { Subscription, debounceTime, distinctUntilChanged, tap } from 'rxjs';
+import { Subscription, debounceTime, filter, tap } from 'rxjs';
 
 import { CatalogApiService } from '../../core/catalog/catalog-api.service';
 import {
@@ -22,6 +22,7 @@ export class CourseCatalogStateService {
   private readonly catalogApi = inject(CatalogApiService);
   private readonly destroyRef = inject(DestroyRef);
   private coursesRequest?: Subscription;
+  private appliedSearch = '';
 
   readonly loading = new LoadState();
   readonly categories = signal<CategoryDto[]>([]);
@@ -39,8 +40,12 @@ export class CourseCatalogStateService {
     sort: 'date-desc',
   });
 
+  private readonly categoryId = toSignal(this.filterForm.controls.categoryId.valueChanges, {
+    initialValue: 0,
+  });
+
   readonly selectedCategory = computed(() => {
-    const categoryId = this.filterForm.controls.categoryId.value;
+    const categoryId = this.categoryId();
     return this.categories().find((category) => category.id === categoryId) ?? null;
   });
 
@@ -56,7 +61,7 @@ export class CourseCatalogStateService {
   });
 
   selectCategory(categoryId: number): void {
-    this.filterForm.patchValue({ categoryId, sort: 'date-desc' }, { emitEvent: false });
+    this.filterForm.patchValue({ categoryId, sort: 'date-desc' });
   }
 
   loadCategories(): void {
@@ -88,31 +93,32 @@ export class CourseCatalogStateService {
     });
   }
 
+  /** Skips a search that is already on screen, such as the empty one left by a reset. */
   searchWhileTyping(): void {
     this.filterForm.controls.search.valueChanges
       .pipe(
         debounceTime(searchDelayMs),
-        distinctUntilChanged(),
+        filter((search) => search !== this.appliedSearch),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.applyFilters());
   }
 
   applyFilters(): void {
+    this.appliedSearch = this.filterForm.controls.search.value;
     this.pageNumber.set(1);
     this.loadCourses();
   }
 
+  /** Clears the filters inside the chosen category. */
   resetFilters(): void {
-    const categoryId = this.filterForm.controls.categoryId.value;
-    this.filterForm.reset({
-      search: '',
-      categoryId,
-      author: '',
-      language: '',
-      minRating: 0,
-      sort: 'date-desc',
-    });
+    this.filterForm.reset({ categoryId: this.filterForm.controls.categoryId.value });
+    this.applyFilters();
+  }
+
+  /** Clears the filters and the category. */
+  showAllCourses(): void {
+    this.filterForm.reset();
     this.applyFilters();
   }
 

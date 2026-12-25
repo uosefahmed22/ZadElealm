@@ -19,7 +19,10 @@ export class CoursePlaybackService implements OnDestroy {
   private readonly learningApi = inject(LearningApiService);
   private readonly youtube = inject(YoutubePlayerService);
   private playerHost?: HTMLElement;
+  /** Set once the player is ready; before that it cannot be asked for the time. */
   private player?: YoutubePlayerHandle;
+  /** Every player on the page, ready or not, so none is left behind. */
+  private readonly openPlayers = new Set<YoutubePlayerHandle>();
   private progressTimer?: number;
   private destroyed = false;
 
@@ -30,7 +33,7 @@ export class CoursePlaybackService implements OnDestroy {
     this.flushProgress();
     this.destroyed = true;
     this.stopTracking();
-    this.player?.destroy();
+    this.closePlayers();
   }
 
   attachHost(host: HTMLElement): void {
@@ -70,8 +73,7 @@ export class CoursePlaybackService implements OnDestroy {
 
   retry(): void {
     this.playerError.set('');
-    this.player?.destroy();
-    this.player = undefined;
+    this.closePlayers();
     this.initializePlayer();
   }
 
@@ -122,11 +124,13 @@ export class CoursePlaybackService implements OnDestroy {
     this.youtube
       .createPlayer(this.playerHost, videoId, {
         onReady: ({ target }) => {
+          if (this.destroyed) return;
           this.player = target;
           const watchedSeconds = timeSpanToSeconds(this.courseState.activeVideo()?.watchedDuration);
           if (watchedSeconds > 0) target.loadVideoById(videoId, watchedSeconds);
         },
         onStateChange: ({ data, target }) => {
+          if (this.destroyed) return;
           this.player = target;
           if (data === YOUTUBE_PLAYER_STATE.playing) this.startTracking();
           if (data === YOUTUBE_PLAYER_STATE.paused || data === YOUTUBE_PLAYER_STATE.ended) {
@@ -139,7 +143,17 @@ export class CoursePlaybackService implements OnDestroy {
           this.playerError.set('تعذر تحميل الفيديو');
         },
       })
+      .then((player) => {
+        if (this.destroyed) player.destroy();
+        else this.openPlayers.add(player);
+      })
       .catch(() => this.playerError.set('تعذر تحميل الفيديو'));
+  }
+
+  private closePlayers(): void {
+    this.openPlayers.forEach((player) => player.destroy());
+    this.openPlayers.clear();
+    this.player = undefined;
   }
 
   private startTracking(): void {

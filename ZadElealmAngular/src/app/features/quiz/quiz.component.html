@@ -44,7 +44,7 @@
     </div>
   </header>
 
-  <form class="questions" (ngSubmit)="submit()">
+  <form class="questions" (submit)="$event.preventDefault(); submit()">
     @for (question of currentQuiz.questions; track question.id; let index = $index) {
       <fieldset class="question-card">
         <legend><span>السؤال {{ index + 1 | arabicNumber }}</span>{{ question.text }}</legend>

@@ -1,7 +1,5 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Injectable, inject, signal } from '@angular/core';
 
-import { normalizeApiError } from '../../../core/api/api-error.utils';
 import { ActionState } from '../../../core/requests/action-state';
 import { ReplyApiService } from '../../../core/reviews/reply-api.service';
 import { CourseReplyDto } from '../../../core/reviews/review.models';
@@ -14,16 +12,15 @@ export class ReviewRepliesStateService {
   private readonly courseState = inject(CourseDetailsStateService);
   private readonly feedback = inject(CourseFeedbackStateService);
   private readonly replyApi = inject(ReplyApiService);
-  private readonly destroyRef = inject(DestroyRef);
 
-  /** Keyed by review id; the other two actions are keyed by reply id. */
+  /** Loading and publishing are keyed by review id, the other two actions by reply id. */
+  readonly loading = new ActionState<number>();
   readonly publishing = new ActionState<number>();
   readonly like = new ActionState<number>();
   readonly deletion = new ActionState<number>();
   readonly expandedReviewIds = signal<ReadonlySet<number>>(new Set<number>());
   readonly repliesByReview = signal<Record<number, CourseReplyDto[]>>({});
   readonly replyDrafts = signal<Record<number, string>>({});
-  readonly loadingRepliesId = signal<number | null>(null);
   readonly confirmingReplyId = signal<number | null>(null);
 
   toggleReplies(reviewId: number): void {
@@ -92,19 +89,10 @@ export class ReviewRepliesStateService {
   }
 
   private loadReplies(reviewId: number): void {
-    this.loadingRepliesId.set(reviewId);
-    this.replyApi
-      .getReplies(reviewId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          this.loadingRepliesId.set(null);
-          this.repliesByReview.update((replies) => ({ ...replies, [reviewId]: response.data }));
-        },
-        error: (error: unknown) => {
-          this.loadingRepliesId.set(null);
-          this.feedback.message.set(normalizeApiError(error).message);
-        },
-      });
+    this.loading.run(reviewId, this.replyApi.getReplies(reviewId), {
+      success: (response) =>
+        this.repliesByReview.update((replies) => ({ ...replies, [reviewId]: response.data })),
+      failure: (error) => this.feedback.message.set(error.message),
+    });
   }
 }

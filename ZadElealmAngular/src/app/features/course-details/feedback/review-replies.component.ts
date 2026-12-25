@@ -20,7 +20,7 @@ export class ReviewRepliesComponent {
 
   readonly replies = computed(() => this.state.repliesByReview()[this.reviewId()] ?? []);
   readonly draft = computed(() => this.state.replyDrafts()[this.reviewId()] ?? '');
-  readonly isLoading = computed(() => this.state.loadingRepliesId() === this.reviewId());
+  readonly isLoading = computed(() => this.state.loading.isPendingFor(this.reviewId()));
   readonly isPublishing = computed(() => this.state.publishing.isPendingFor(this.reviewId()));
   readonly confirmingReplyId = this.state.confirmingReplyId;
   readonly likingIds = this.state.like.pendingKeys;

@@ -55,7 +55,13 @@
     <img src="assets/icons/book-open.svg" alt="" width="44" height="44" />
     <h2>لا توجد دورات في هذا التصنيف حاليًا</h2>
     <p>اختر تصنيفًا آخر أو اعرض كل الدورات المتاحة.</p>
-    <a class="button button-primary" routerLink="/app/courses/catalog">عرض كل الدورات</a>
+    <a
+      class="button button-primary"
+      routerLink="/app/courses/catalog"
+      replaceUrl
+      (click)="showAllCourses()"
+      >عرض كل الدورات</a
+    >
   </section>
 } @else {
   <div class="courses-grid">
