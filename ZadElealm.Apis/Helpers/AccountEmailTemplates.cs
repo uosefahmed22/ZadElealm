@@ -49,20 +49,20 @@ public static class AccountEmailTemplates
             introduction,
             $"""
             <div style="margin:28px 0;text-align:center">
-              <a href="{Encode(actionUrl)}" style="display:inline-block;padding:14px 28px;border-radius:8px;background:#164f43;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">{Encode(actionText)}</a>
+              <a href="{Encode(actionUrl)}" style="display:inline-block;padding:14px 28px;border-radius:8px;background:#1c483d;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">{Encode(actionText)}</a>
             </div>
             {SecurityNotice(securityMessage)}
             """);
 
     private static string BuildOtpBlock(string otp) => $"""
-        <div dir="ltr" style="margin:26px auto;padding:18px 24px;border:2px solid #c79a3b;border-radius:10px;background:#fffaf0;color:#123c34;font-family:Arial,sans-serif;font-size:32px;font-weight:700;letter-spacing:8px;text-align:center">{Encode(ZadElealm.Core.Localization.ArabicNumerals.Localize(otp))}</div>
+        <div dir="ltr" style="margin:26px auto;padding:18px 24px;border:2px solid #f4d55c;border-radius:10px;background:#fffdf9;color:#1c483d;font-family:Arial,sans-serif;font-size:32px;font-weight:700;letter-spacing:8px;text-align:center">{Encode(ZadElealm.Core.Localization.ArabicNumerals.Localize(otp))}</div>
         """;
 
     private static string Paragraph(string text) =>
-        $"<p style=\"margin:18px 0 0;color:#53645f;font-size:15px;line-height:1.9\">{Encode(text)}</p>";
+        $"<p style=\"margin:18px 0 0;color:#4b5d52;font-size:15px;line-height:1.9\">{Encode(text)}</p>";
 
     private static string SecurityNotice(string text) => $"""
-        <div style="margin-top:24px;padding:14px 16px;border-right:4px solid #c79a3b;background:#fff8e8;color:#5e5134;font-size:14px;line-height:1.8">{Encode(text)}</div>
+        <div style="margin-top:24px;padding:14px 16px;border-right:4px solid #f4d55c;background:#fcf3cf;color:#5c4a12;font-size:14px;line-height:1.8">{Encode(text)}</div>
         """;
 
     private static string BuildLayout(string title, string introduction, string content) => $"""
@@ -73,23 +73,23 @@ public static class AccountEmailTemplates
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <title>{Encode(title)}</title>
           </head>
-          <body dir="rtl" style="margin:0;padding:0;background:#f4efe3;color:#17211d;font-family:Tahoma,Arial,sans-serif">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4efe3">
+          <body dir="rtl" style="margin:0;padding:0;background:#f5f1e9;color:#10302a;font-family:Tahoma,Arial,sans-serif">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f1e9">
               <tr>
                 <td align="center" style="padding:28px 14px">
-                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;border:1px solid #d5cbb8;border-radius:12px;background:#ffffff;overflow:hidden;text-align:right">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;border:1px solid #d0cdc1;border-radius:12px;background:#fffdf9;overflow:hidden;text-align:right">
                     <tr>
-                      <td style="padding:20px 28px;background:#123c34;color:#ffffff;font-size:20px;font-weight:700">زاد تعلم</td>
+                      <td style="padding:20px 28px;background:#1c483d;color:#ffffff;font-size:20px;font-weight:700">زاد تعلم</td>
                     </tr>
                     <tr>
                       <td style="padding:32px 28px">
-                        <h1 style="margin:0 0 16px;color:#123c34;font-size:25px;line-height:1.5">{Encode(title)}</h1>
-                        <p style="margin:0;color:#53645f;font-size:16px;line-height:1.9">{introduction}</p>
+                        <h1 style="margin:0 0 16px;color:#1c483d;font-size:25px;line-height:1.5">{Encode(title)}</h1>
+                        <p style="margin:0;color:#4b5d52;font-size:16px;line-height:1.9">{introduction}</p>
                         {content}
                       </td>
                     </tr>
                     <tr>
-                      <td style="padding:16px 28px;border-top:1px solid #e6dfd1;color:#7a7469;font-size:12px;text-align:center">رسالة آلية من منصة زاد تعلم، يرجى عدم الرد عليها.</td>
+                      <td style="padding:16px 28px;border-top:1px solid #e5e2da;color:#5a6a5e;font-size:12px;text-align:center">رسالة آلية من منصة زاد تعلم، يرجى عدم الرد عليها.</td>
                     </tr>
                   </table>
                 </td>

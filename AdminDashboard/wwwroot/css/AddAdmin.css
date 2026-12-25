@@ -1,14 +1,14 @@
 ﻿:root {
-    --primary-color: #2563eb;
-    --primary-hover: #1d4ed8;
-    --danger-color: #dc2626;
-    --border-color: #e5e7eb;
-    --text-color: #374151;
+    --primary-color: #1c483d;
+    --primary-hover: #10302a;
+    --danger-color: #a8372d;
+    --border-color: #a5af9d;
+    --text-color: #10302a;
     --border-radius: 0.5rem;
 }
 
 body {
-    background-color: #f3f4f6;
+    background-color: #f5f1e9;
     color: var(--text-color);
 }
 
@@ -21,9 +21,9 @@ body {
 }
 
 .admin-card {
-    background: white;
+    background: #fffdf9;
     border-radius: var(--border-radius);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 6px -1px rgba(16, 48, 42, 0.12);
     width: 100%;
     max-width: 32rem;
     padding: 2rem;
@@ -89,7 +89,7 @@ body {
 
     .form-control:focus {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        box-shadow: 0 0 0 3px rgba(28, 72, 61, 0.2);
         outline: none;
     }
 
@@ -127,8 +127,8 @@ body {
 }
 
 .custom-alert {
-    background-color: #fef2f2;
-    border: 1px solid #fee2e2;
+    background-color: #fbe6e1;
+    border: 1px solid #e9b9b0;
     border-radius: var(--border-radius);
     padding: 1rem;
 }
@@ -169,4 +169,11 @@ body {
         align-items: flex-start;
         gap: 1rem;
     }
+}
+
+.btn-primary:not(:disabled):not(.disabled):active,
+.btn-primary:focus {
+    background-color: #10302a;
+    border-color: #10302a;
+    box-shadow: 0 0 0 0.2rem rgba(28, 72, 61, 0.3);
 }

@@ -49,7 +49,7 @@ form {
 }
 
 .field span {
-  color: #293a34;
+  color: var(--text-strong);
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -71,7 +71,7 @@ form {
 }
 
 .field input:hover {
-  border-color: rgba(60, 98, 85, 0.45);
+  border-color: rgba(28, 72, 61, 0.45);
 }
 
 .field input:focus {
@@ -82,7 +82,7 @@ form {
 }
 
 .field input::placeholder {
-  color: #94a19c;
+  color: #6b7a70;
 }
 
 .field input[type='email'] {
@@ -150,7 +150,7 @@ form {
 .password-strength[data-strength='1'] > span:nth-child(1),
 .password-strength[data-strength='2'] > span:nth-child(-n + 2),
 .password-strength[data-strength='3'] > span {
-  background: var(--accent);
+  background: var(--ink-600);
 }
 
 .alert {

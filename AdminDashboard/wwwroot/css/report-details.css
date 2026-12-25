@@ -6,30 +6,30 @@
 }
 
 .report-info {
-    background: white;
+    background: #fffdf9;
     padding: 20px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(16,48,42,0.1);
     margin-bottom: 20px;
 }
 
 .admin-response {
-    background: white;
+    background: #fffdf9;
     padding: 20px;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(16,48,42,0.1);
 }
 
     .admin-response textarea {
         width: 100%;
         margin: 10px 0;
         padding: 10px;
-        border: 1px solid #ddd;
+        border: 1px solid #7e8e7b;
         border-radius: 4px;
     }
 
 .btn-submit {
-    background: #2196F3;
+    background: #1c483d;
     color: white;
     padding: 10px 20px;
     border: none;
@@ -38,5 +38,5 @@
 }
 
     .btn-submit:hover {
-        background: #1976D2;
+        background: #10302a;
     }

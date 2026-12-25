@@ -224,12 +224,12 @@ button.zad-card {
 .zad-section--ink .zad-btn--primary,
 .on-ink .btn--primary {
   color: var(--ink-900);
-  background: var(--accent-hover);
+  background: var(--accent);
 }
 
 .zad-section--ink .zad-btn--primary:hover,
 .on-ink .btn--primary:hover {
-  background: var(--gold-300);
+  background: var(--accent-hover);
 }
 
 .zad-btn--ghost,

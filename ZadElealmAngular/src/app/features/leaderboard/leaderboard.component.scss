@@ -85,13 +85,13 @@
   text-align: center;
   color: var(--text-on-ink);
   background:
-    radial-gradient(circle at 20% 4%, rgb(232 206 122 / 22%), transparent 13rem), var(--surface-ink);
+    radial-gradient(circle at 20% 4%, rgb(244 213 92 / 22%), transparent 13rem), var(--surface-ink);
 }
 
 .rank-identity::before,
 .rank-identity::after {
   position: absolute;
-  border: 1px solid rgb(232 206 122 / 25%);
+  border: 1px solid rgb(244 213 92 / 25%);
   border-radius: 50%;
   content: '';
 }
@@ -172,7 +172,7 @@
 
 .progress-track {
   block-size: 0.65rem;
-  border: 1px solid rgb(232 206 122 / 30%);
+  border: 1px solid rgb(244 213 92 / 30%);
   border-radius: 999px;
   overflow: hidden;
   background: rgb(255 255 255 / 10%);
@@ -405,7 +405,7 @@
   gap: clamp(var(--space-3), 2.5vw, var(--space-7));
   list-style: none;
   background:
-    radial-gradient(circle at 50% 0%, rgb(232 206 122 / 22%), transparent 22rem),
+    radial-gradient(circle at 50% 0%, rgb(244 213 92 / 22%), transparent 22rem),
     var(--surface-paper);
 }
 
@@ -422,7 +422,7 @@
   align-items: center;
   text-align: center;
   background: var(--surface-paper-raised);
-  box-shadow: 0 1rem 2rem rgb(5 26 19 / 8%);
+  box-shadow: 0 1rem 2rem rgb(16 48 42 / 8%);
 }
 
 .podium-card--first {
@@ -444,7 +444,7 @@
 .podium-card.current-user {
   box-shadow:
     0 0 0 3px var(--gold-300),
-    0 1rem 2rem rgb(5 26 19 / 12%);
+    0 1rem 2rem rgb(16 48 42 / 12%);
 }
 
 .podium-rank {
@@ -488,7 +488,7 @@
   inline-size: 6.75rem;
   block-size: 6.75rem;
   border-color: var(--gold-300);
-  box-shadow: 0 0 0 0.4rem rgb(232 206 122 / 15%);
+  box-shadow: 0 0 0 0.4rem rgb(244 213 92 / 15%);
 }
 
 .podium-avatar img,
@@ -656,7 +656,7 @@
   display: grid;
   place-items: center;
   color: var(--text-on-ink);
-  background: var(--gold-800);
+  background: var(--ink-600);
 }
 
 .state-card button {

@@ -1,12 +1,12 @@
 ﻿/* edituserroles.css */
 :root {
-    --primary-color: #2c3e50;
-    --secondary-color: #3498db;
-    --success-color: #2ecc71;
-    --danger-color: #e74c3c;
-    --text-color: #2c3e50;
-    --border-color: #e0e0e0;
-    --background-color: #f5f6fa;
+    --primary-color: #10302a;
+    --secondary-color: #1c483d;
+    --success-color: #2a5c4e;
+    --danger-color: #a8372d;
+    --text-color: #10302a;
+    --border-color: #a5af9d;
+    --background-color: #dfe9de;
 }
 
 .edit-user-container {
@@ -42,7 +42,7 @@
 }
 
 .form-section {
-    background: white;
+    background: #fffdf9;
     padding: 1.5rem;
     border-radius: 10px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
@@ -80,7 +80,7 @@
     .form-input:focus {
         outline: none;
         border-color: var(--secondary-color);
-        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.1);
+        box-shadow: 0 0 0 2px rgba(28, 72, 61, 0.2);
     }
 
 .roles-grid {
@@ -168,17 +168,17 @@
 }
 
     .btn-save:hover {
-        background-color: #2980b9;
+        background-color: #10302a;
     }
 
 .btn-cancel {
-    background-color: #f8f9fa;
+    background-color: #ece9e0;
     color: var(--text-color);
     border: 1px solid var(--border-color);
 }
 
     .btn-cancel:hover {
-        background-color: #e9ecef;
+        background-color: #d0cdc1;
     }
 
 .validation-message {

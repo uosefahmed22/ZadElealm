@@ -70,7 +70,7 @@
   gap: clamp(var(--space-8), 5vw, var(--space-16));
   color: var(--text-on-ink);
   background:
-    radial-gradient(circle at 8% 0%, rgb(201 162 39 / 22%), transparent 22rem), var(--surface-ink);
+    radial-gradient(circle at 8% 0%, rgb(244 213 92 / 22%), transparent 22rem), var(--surface-ink);
 }
 
 .eyebrow,
@@ -134,7 +134,7 @@
 
 .journey-summary li {
   padding: var(--space-3);
-  border: 1px solid rgb(255 253 248 / 24%);
+  border: 1px solid rgb(255 253 249 / 24%);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;

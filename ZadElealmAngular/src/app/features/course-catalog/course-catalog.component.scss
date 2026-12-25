@@ -81,7 +81,7 @@ h1 {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: 0 1rem 2.5rem rgba(39, 59, 51, 0.08);
+  box-shadow: 0 1rem 2.5rem rgba(16, 48, 42, 0.08);
   transition:
     transform 180ms ease,
     box-shadow 180ms ease;
@@ -89,7 +89,7 @@ h1 {
 
 .course-card:not(.skeleton-card):hover {
   transform: translateY(-0.25rem);
-  box-shadow: 0 1.25rem 3rem rgba(39, 59, 51, 0.13);
+  box-shadow: 0 1.25rem 3rem rgba(16, 48, 42, 0.13);
 }
 
 .course-image-wrap {
@@ -111,7 +111,7 @@ h1 {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 25% 20%, rgba(166, 187, 141, 0.42), transparent 45%),
+    radial-gradient(circle at 25% 20%, rgba(165, 175, 157, 0.42), transparent 45%),
     var(--color-accent-soft);
 }
 
@@ -126,7 +126,7 @@ h1 {
   bottom: 0.8rem;
   padding: 0.3rem 0.65rem;
   color: var(--color-on-primary);
-  background: rgba(53, 89, 74, 0.92);
+  background: rgba(28, 72, 61, 0.92);
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 700;
@@ -228,7 +228,7 @@ h1 {
 
 .skeleton {
   overflow: hidden;
-  background: linear-gradient(90deg, #eef0eb 25%, #f8f7f1 50%, #eef0eb 75%);
+  background: linear-gradient(90deg, var(--paper-400) 25%, var(--paper-200) 50%, var(--paper-400) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite linear;
 }

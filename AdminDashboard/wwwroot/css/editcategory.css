@@ -1,20 +1,20 @@
 ﻿/* Card Styles */
 .card {
-    background: #fff;
+    background: #fffdf9;
     border: none;
     border-radius: 0.5rem;
-    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(16, 48, 42, 0.1);
     margin: 1.5rem 0;
 }
 
 .card-header {
-    background-color: #f8f9fc;
-    border-bottom: 1px solid #e3e6f0;
+    background-color: #faf7f0;
+    border-bottom: 1px solid #cfcdc0;
     padding: 1.5rem;
 }
 
 .card-title {
-    color: #4e73df;
+    color: #1c483d;
     font-size: 1.5rem;
     margin: 0;
     font-weight: 500;
@@ -27,12 +27,12 @@
 /* Form Styles */
 .form-label {
     font-weight: 500;
-    color: #5a5c69;
+    color: #10302a;
     margin-bottom: 0.5rem;
 }
 
 .form-control {
-    border: 1px solid #d1d3e2;
+    border: 1px solid #7e8e7b;
     border-radius: 0.35rem;
     padding: 0.75rem;
     font-size: 0.9rem;
@@ -40,8 +40,8 @@
 }
 
     .form-control:focus {
-        border-color: #bac8f3;
-        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        border-color: #1c483d;
+        box-shadow: 0 0 0 0.2rem rgba(28, 72, 61, 0.2);
     }
 
 textarea.form-control {
@@ -60,8 +60,8 @@ textarea.form-control {
 }
 
 .alert-danger {
-    background-color: #fff3f3;
-    border-color: #f8d7da;
+    background-color: #fbe6e1;
+    border-color: #e9b9b0;
 }
 
 /* Button Styles */
@@ -79,30 +79,32 @@ textarea.form-control {
 }
 
 .btn-primary {
-    background-color: #4e73df;
-    border-color: #4e73df;
+    background-color: #1c483d;
+    border-color: #1c483d;
 }
 
     .btn-primary:hover {
-        background-color: #2e59d9;
-        border-color: #2653d4;
+        background-color: #10302a;
+        border-color: #10302a;
         transform: translateY(-1px);
     }
 
 .btn-secondary {
-    background-color: #858796;
-    border-color: #858796;
+    background-color: #5e745d;
+    border-color: #5e745d;
+    color: #fff;
 }
 
     .btn-secondary:hover {
-        background-color: #717384;
-        border-color: #6c6e7c;
+        color: #fff;
+        background-color: #4b5d52;
+        border-color: #4b5d52;
         transform: translateY(-1px);
     }
 
 /* Image Preview */
 .img-thumbnail {
-    border: 1px solid #d1d3e2;
+    border: 1px solid #7e8e7b;
     padding: 0.25rem;
     border-radius: 0.35rem;
     max-height: 200px;
@@ -111,7 +113,7 @@ textarea.form-control {
 
 /* Validation Styles */
 .text-danger {
-    color: #e74a3b !important;
+    color: #a8372d !important;
     font-size: 0.875rem;
     margin-top: 0.25rem;
 }

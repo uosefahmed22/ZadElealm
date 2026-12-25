@@ -13,7 +13,7 @@
   gap: var(--space-6);
   color: var(--text-on-ink);
   background:
-    radial-gradient(circle at 12% 0%, rgb(201 162 39 / 24%), transparent 34%), var(--surface-ink);
+    radial-gradient(circle at 12% 0%, rgb(244 213 92 / 24%), transparent 34%), var(--surface-ink);
 }
 
 .page-heading > div:first-child {
@@ -25,6 +25,10 @@
   color: var(--accent-on-paper);
   font-family: var(--font-kufi);
   font-size: var(--fs-eyebrow);
+}
+
+.page-heading > div:first-child > span {
+  color: var(--gold-300);
 }
 
 .page-heading h1 {

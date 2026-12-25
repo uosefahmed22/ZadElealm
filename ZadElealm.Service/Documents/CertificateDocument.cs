@@ -15,11 +15,11 @@ public sealed record CertificateDocumentModel(
 
 public sealed class CertificateDocument : IDocument
 {
-    private static readonly Color Primary = Color.FromHex("#163A34");
-    private static readonly Color Gold = Color.FromHex("#C79A3B");
-    private static readonly Color Background = Color.FromHex("#F7F5F0");
-    private static readonly Color Ink = Color.FromHex("#17211D");
-    private static readonly Color Muted = Color.FromHex("#66746E");
+    private static readonly Color Primary = Color.FromHex("#1C483D");
+    private static readonly Color Gold = Color.FromHex("#E5A83C");
+    private static readonly Color Background = Color.FromHex("#FFFCF5");
+    private static readonly Color Ink = Color.FromHex("#10302A");
+    private static readonly Color Muted = Color.FromHex("#40534A");
 
     private readonly CertificateDocumentModel _model;
 

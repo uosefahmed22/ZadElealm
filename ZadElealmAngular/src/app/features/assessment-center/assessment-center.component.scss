@@ -1,5 +1,5 @@
 :host { display: block; }
-.assessment-hero { margin-block-end: var(--space-8); padding: clamp(var(--space-6), 4vw, var(--space-10)); border: var(--rule-on-ink); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); background: radial-gradient(circle at 10% 0%, rgb(201 162 39 / 20%), transparent 22rem), var(--surface-ink); }
+.assessment-hero { margin-block-end: var(--space-8); padding: clamp(var(--space-6), 4vw, var(--space-10)); border: var(--rule-on-ink); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); background: radial-gradient(circle at 10% 0%, rgb(244 213 92 / 20%), transparent 22rem), var(--surface-ink); }
 .eyebrow { color: var(--gold-300); font-family: var(--font-kufi); font-size: var(--fs-eyebrow); }
 h1 { margin: var(--space-2) 0 var(--space-3); color: var(--text-on-ink); font-size: var(--fs-title-lg); }
 .assessment-hero p { max-inline-size: 42rem; margin: 0; color: var(--text-on-ink-muted); }

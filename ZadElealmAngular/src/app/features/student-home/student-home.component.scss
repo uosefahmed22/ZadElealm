@@ -20,8 +20,12 @@
   justify-content: space-between;
   gap: var(--space-8);
   background:
-    linear-gradient(115deg, transparent 42%, rgb(201 162 39 / 8%)),
-    radial-gradient(circle at 12% 0%, rgb(201 162 39 / 22%), transparent 34%), var(--surface-ink);
+    linear-gradient(115deg, transparent 42%, rgb(244 213 92 / 8%)),
+    radial-gradient(circle at 12% 0%, rgb(244 213 92 / 22%), transparent 34%), var(--surface-ink);
+}
+
+.welcome-card .eyebrow {
+  color: var(--gold-300);
 }
 
 .welcome-card::after {
@@ -114,7 +118,7 @@
 
 .visual-ring {
   position: absolute;
-  border: 1px solid rgb(232 206 122 / 22%);
+  border: 1px solid rgb(244 213 92 / 22%);
   border-radius: 50%;
 }
 
@@ -124,8 +128,8 @@
 
 .visual-ring--inner {
   inset: 15%;
-  border-color: rgb(232 206 122 / 42%);
-  background: rgb(201 162 39 / 8%);
+  border-color: rgb(244 213 92 / 42%);
+  background: rgb(244 213 92 / 8%);
 }
 
 .summary-grid {
@@ -470,7 +474,7 @@
   display: block;
   block-size: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--gold-400), var(--gold-600));
+  background: linear-gradient(90deg, var(--ink-400), var(--ink-600));
 }
 
 .learning-card footer {
@@ -516,7 +520,7 @@
   position: absolute;
   inset: 0 0 auto;
   block-size: 3px;
-  background: linear-gradient(90deg, var(--gold-600), var(--gold-300));
+  background: linear-gradient(90deg, var(--ink-400), var(--ink-600));
   content: '';
 }
 

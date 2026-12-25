@@ -1,28 +1,28 @@
 @forward 'breakpoints';
 
 :root {
-  /* Existing Ink, Gold, and Paper hues extended into complete 9-step scales. */
-  --ink-50: #eef5f2;
-  --ink-100: #d9e8e1;
-  --ink-200: #b5d3c7;
-  --ink-300: #83b39f;
-  --ink-400: #4f8f77;
-  --ink-500: #1b6a52;
-  --ink-600: #125340;
-  --ink-700: #0c3b2c;
-  --ink-800: #082a20;
-  --ink-900: #051a13;
+  /* Forest and sage (ink), a touch of yellow (gold), cream to beige (paper). */
+  --ink-50: #eff4ed;
+  --ink-100: #dfe9de;
+  --ink-200: #c3d3c3;
+  --ink-300: #a5af9d;
+  --ink-400: #5e745d;
+  --ink-500: #2a5c4e;
+  --ink-600: #1c483d;
+  --ink-700: #194137;
+  --ink-800: #163a31;
+  --ink-900: #10302a;
 
-  --gold-50: #fffaf0;
-  --gold-100: #f6ebc9;
-  --gold-200: #efdc9d;
-  --gold-300: #e8ce7a;
-  --gold-400: #d9b441;
-  --gold-500: #c9a227;
-  --gold-600: #aa851b;
-  --gold-700: #8a6a12;
-  --gold-800: #66500f;
-  --gold-900: #403308;
+  --gold-50: #fdf6da;
+  --gold-100: #faecb3;
+  --gold-200: #f7e28b;
+  --gold-300: #f6dc75;
+  --gold-400: #f4d55c;
+  --gold-500: #efcb45;
+  --gold-600: #c0a02c;
+  --gold-700: #74600f;
+  --gold-800: #5c4c0c;
+  --gold-900: #3a3006;
 
   /* Destructive and error feedback must stay visually distinct from rewards. */
   --danger-50: #fff5f3;
@@ -31,37 +31,37 @@
   --danger-700: #922b24;
   --danger-800: #74231d;
 
-  --paper-50: #fffefd;
-  --paper-100: #fffdf8;
-  --paper-200: #fcf9f2;
-  --paper-300: #f7f2e7;
-  --paper-400: #f2eadb;
-  --paper-500: #ede5d3;
-  --paper-600: #dfd4bf;
-  --paper-700: #c9bb9c;
-  --paper-800: #6c6459;
-  --paper-900: #4d4941;
+  --paper-50: #fffdf9;
+  --paper-100: #fbf8f0;
+  --paper-200: #f8f5ec;
+  --paper-300: #f5f1e9;
+  --paper-400: #ece9e0;
+  --paper-500: #e5e2da;
+  --paper-600: #d0cdc1;
+  --paper-700: #b7b29f;
+  --paper-800: #4b5d52;
+  --paper-900: #2f463e;
 
   --surface-paper: var(--paper-100);
   --surface-paper-raised: var(--paper-50);
   --surface-paper-muted: var(--paper-300);
-  --surface-sage: var(--ink-50);
-  --surface-sand: var(--gold-50);
-  --surface-ink: var(--ink-800);
+  --surface-sage: var(--ink-100);
+  --surface-sand: var(--paper-400);
+  --surface-ink: var(--ink-600);
   --surface-ink-deep: var(--ink-900);
-  --text-strong: var(--ink-900); /* 17.75:1 on --surface-paper */
-  --text-body: var(--paper-900); /* 8.81:1 on --surface-paper */
-  --text-muted: var(--paper-800); /* 5.73:1 on --surface-paper */
-  --text-on-ink: var(--paper-100); /* 15.16:1 on --surface-ink */
-  --text-on-ink-muted: var(--paper-600); /* 10.50:1 on --surface-ink */
-  --border-hairline: #9b907f; /* 3.09:1 on --surface-paper */
-  --border-hairline-strong: var(--paper-800); /* 5.73:1 on --surface-paper */
-  --border-on-ink: #b39e55; /* 5.83:1 on --surface-ink */
-  --accent: var(--gold-500); /* 6.37:1 on --surface-ink */
-  --accent-hover: var(--gold-400);
-  --accent-on-paper: var(--gold-700); /* 4.98:1 on --surface-paper */
-  --focus-ring: var(--gold-700); /* 4.98:1 on --surface-paper */
-  --focus-ring-on-ink: var(--gold-300); /* 9.71:1 on --surface-ink */
+  --text-strong: var(--ink-900); /* 13.39:1 on --surface-paper */
+  --text-body: var(--paper-900); /* 9.58:1 on --surface-paper */
+  --text-muted: var(--paper-800); /* 6.62:1 on --surface-paper */
+  --text-on-ink: var(--paper-100); /* 9.68:1 on --surface-ink */
+  --text-on-ink-muted: #c6d6c8; /* 6.78:1 on --surface-ink */
+  --border-hairline: #7e8e7b; /* 3.27:1 on --surface-paper */
+  --border-hairline-strong: var(--paper-800); /* 6.62:1 on --surface-paper */
+  --border-on-ink: #8fb0a2; /* 4.35:1 on --surface-ink */
+  --accent: var(--gold-400); /* 7.10:1 on --surface-ink */
+  --accent-hover: var(--gold-200);
+  --accent-on-paper: #4f694a; /* 5.73:1 on --surface-paper */
+  --focus-ring: var(--ink-600); /* 9.68:1 on --surface-paper */
+  --focus-ring-on-ink: var(--gold-300); /* 7.54:1 on --surface-ink */
 
   --font-display: 'Amiri', 'Times New Roman', serif;
   --font-ui: 'Cairo', system-ui, sans-serif;
@@ -113,7 +113,7 @@
   --rule-accent: 1px solid var(--accent);
   --rule-gold-inset: inset 0 0 0 1px var(--accent);
   --surface-lift: translateY(-2px);
-  --shadow-sm: 0 0.125rem 0.5rem rgb(5 26 19 / 10%);
+  --shadow-sm: 0 0.125rem 0.5rem rgb(16 48 42 / 10%);
 
   --dur-fast: 120ms;
   --dur-base: 200ms;

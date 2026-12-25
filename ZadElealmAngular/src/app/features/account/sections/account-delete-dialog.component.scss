@@ -2,7 +2,7 @@
   inline-size: min(31rem, 100%);
   max-block-size: calc(100vh - var(--space-10));
   padding: clamp(var(--space-5), 5vw, var(--space-8));
-  border: 1px solid var(--gold-700);
+  border: 1px solid var(--color-danger);
   border-radius: var(--radius-sm);
   overflow-y: auto;
   background: var(--surface-paper-raised);
@@ -16,7 +16,7 @@
   display: grid;
   place-items: center;
   color: var(--paper-100);
-  background: var(--gold-800);
+  background: var(--color-danger);
   font-weight: var(--font-weight-bold);
 }
 

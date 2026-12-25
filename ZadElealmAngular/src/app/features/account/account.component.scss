@@ -45,12 +45,12 @@
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--gold-50) 68%, transparent), transparent 55%),
     var(--surface-paper-raised);
-  box-shadow: 0 0.75rem 2rem rgb(28 47 39 / 0.06);
+  box-shadow: 0 0.75rem 2rem rgb(16 48 42 / 0.06);
 }
 
 .danger-zone {
-  border-inline-start: 4px solid var(--gold-800);
-  background: var(--gold-50);
+  border-inline-start: 4px solid var(--color-danger);
+  background: var(--color-danger-soft);
 }
 
 .danger-zone .card-heading {
@@ -64,7 +64,7 @@
   padding: var(--space-5);
   display: grid;
   place-items: center;
-  background: rgb(5 26 19 / 0.72);
+  background: rgb(16 48 42 / 0.72);
 }
 
 .message--success {

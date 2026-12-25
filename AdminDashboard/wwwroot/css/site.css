@@ -9,19 +9,19 @@ a.navbar-brand {
 
 /* Provide sufficient contrast against white background */
 a {
-    color: #3C6255;
+    color: #1c483d;
 }
 
 .btn-primary {
-    color: #3C6255;
-    background-color: #3C6255;
-    border-color: #3C6255;
+    color: #1c483d;
+    background-color: #1c483d;
+    border-color: #1c483d;
 }
 
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
     color: #fff;
-    background-color: #3C6255;
-    border-color: #3C6255;
+    background-color: #1c483d;
+    border-color: #1c483d;
 }
 
 /* Sticky footer styles
@@ -36,10 +36,10 @@ html {
 }
 
 .border-top {
-    border-top: 1px solid #3C6255;
+    border-top: 1px solid #1c483d;
 }
 .border-bottom {
-    border-bottom: 1px solid #3C6255;
+    border-bottom: 1px solid #1c483d;
 }
 
 .box-shadow {

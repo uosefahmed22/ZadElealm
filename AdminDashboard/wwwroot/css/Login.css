@@ -1,13 +1,13 @@
 ﻿:root {
-    --primary-color: #3C6255;
-    --primary-dark: #35594A;
-    --secondary-color: #EAE7B1;
-    --text-color: #3C6255;
-    --background-color: #A6BB8D;
+    --primary-color: #1c483d;
+    --primary-dark: #10302a;
+    --secondary-color: #f4d55c;
+    --text-color: #10302a;
+    --background-color: #f5f1e9;
 }
 
 body {
-    background: linear-gradient(135deg, var(--primary-color), var(--background-color));
+    background: linear-gradient(160deg, var(--primary-color) 45%, #a5af9d);
     font-family: 'Segoe UI', 'Arial', sans-serif;
     min-height: 100vh;
     margin: 0;
@@ -23,9 +23,9 @@ body {
 }
 
 .login-box {
-    background: rgba(255, 255, 255, 0.95);
+    background: #fffdf9;
     border-radius: 20px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 10px 25px rgba(16, 48, 42, 0.3);
     width: 100%;
     max-width: 500px;
     overflow: hidden;
@@ -49,7 +49,7 @@ h3 {
 }
 
 .text-muted {
-    color: #6c757d !important;
+    color: #4b5d52 !important;
     font-size: 0.9rem;
 }
 
@@ -64,13 +64,13 @@ h3 {
     }
 
 .input-group-text {
-    background-color: #f8f9fa;
-    border: 1px solid #ced4da;
+    background-color: #dfe9de;
+    border: 1px solid #7e8e7b;
     color: var(--primary-color);
 }
 
 .form-control {
-    border: 1px solid #ced4da;
+    border: 1px solid #7e8e7b;
     border-radius: 5px;
     padding: 12px;
     font-size: 1rem;
@@ -79,7 +79,7 @@ h3 {
 
     .form-control:focus {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 0.2rem rgba(60, 98, 85, 0.25);
+        box-shadow: 0 0 0 0.2rem rgba(28, 72, 61, 0.25);
     }
 
 .password-toggle {
@@ -152,4 +152,15 @@ h3 {
 
 .login-box {
     animation: fadeIn 0.5s ease-out;
+}
+.btn-primary:not(:disabled):not(.disabled):active,
+.btn-primary:focus {
+    background-color: #10302a;
+    border-color: #10302a;
+    box-shadow: 0 0 0 0.2rem rgba(28, 72, 61, 0.3);
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #1c483d;
+    border-color: #1c483d;
 }
