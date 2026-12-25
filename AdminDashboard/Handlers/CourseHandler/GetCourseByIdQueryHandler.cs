@@ -17,7 +17,7 @@ namespace AdminDashboard.Handlers.CourseHandler
 
         public async Task<DashboardCourseDto> Handle(GetCourseByIdQuery query, CancellationToken cancellationToken)
         {
-            var course = await _unitOfWork.Repository<Course>().GetEntityAsync(query.Id);
+            var course = await _unitOfWork.Repository<Course>().GetEntityWithNoTrackingAsync(query.Id);
             if (course == null)
                 return null;
 

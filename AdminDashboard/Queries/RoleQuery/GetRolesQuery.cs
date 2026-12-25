@@ -1,9 +1,9 @@
-﻿using MediatR;
-using Microsoft.AspNetCore.Identity;
+﻿using AdminDashboard.Models;
+using MediatR;
 
 namespace AdminDashboard.Queries.RoleQuery
 {
-    public class GetRolesQuery : IRequest<List<IdentityRole>>
+    public class GetRolesQuery : IRequest<IReadOnlyList<RoleViewModel>>
     {
     }
 }

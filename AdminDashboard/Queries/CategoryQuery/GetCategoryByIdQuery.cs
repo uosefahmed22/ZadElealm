@@ -1,9 +1,9 @@
-﻿using MediatR;
-using ZadElealm.Core.Models;
+﻿using AdminDashboard.Dto;
+using MediatR;
 
 namespace AdminDashboard.Queries.CategoryQuery
 {
-    public class GetCategoryByIdQuery : IRequest<Category>
+    public class GetCategoryByIdQuery : IRequest<CreateCategoryDto>
     {
         public int Id { get; set; }
     }

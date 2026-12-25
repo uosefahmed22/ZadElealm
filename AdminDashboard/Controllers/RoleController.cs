@@ -82,12 +82,7 @@ namespace AdminDashboard.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var mappedRole = new RoleViewModel
-            {
-                Name = role.Name
-            };
-
-            return View(mappedRole);
+            return View(role);
         }
 
         [HttpPost]

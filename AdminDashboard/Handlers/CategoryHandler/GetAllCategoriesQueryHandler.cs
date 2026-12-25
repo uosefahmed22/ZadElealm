@@ -18,8 +18,8 @@ namespace AdminDashboard.Handlers.CategoryHandler
 
         public async Task<IReadOnlyList<DashboardCategoryDto>> Handle(GetAllCategoriesQuery request, CancellationToken cancellationToken)
         {
-            var categories = await _unitOfWork.Repository<Category>().GetAllAsync();
-            return categories.ToDashboardDtos();
+            var categories = await _unitOfWork.Repository<Category>().GetAllWithNoTrackingAsync();
+            return categories.Select(category => category.ToDashboardDto()).ToList();
         }
     }
 }

@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using AdminDashboard.Commands.CategoryCommand;
 using AdminDashboard.Dto;
 using ZadElealm.Core.Models;
@@ -22,35 +19,16 @@ namespace AdminDashboard.Mappers
             };
         }
 
-        public static IReadOnlyList<DashboardCategoryDto> ToDashboardDtos(this IEnumerable<Category> entities)
-        {
-            if (entities is null) return [];
-            return entities.Select(e => e.ToDashboardDto()).ToList();
-        }
-
-        public static DashboardCourseDto ToDashboardDto(this Course entity)
+        public static CreateCategoryDto ToFormDto(this Category entity)
         {
             ArgumentNullException.ThrowIfNull(entity);
 
-            return new DashboardCourseDto
+            return new CreateCategoryDto
             {
                 Id = entity.Id,
                 Name = entity.Name,
-                Description = entity.Description,
-                Author = entity.Author,
-                CourseLanguage = entity.CourseLanguage,
-                CourseVideosCount = entity.CourseVideosCount,
-                rating = entity.rating,
-                Image = entity.ImageUrl,
-                Category = entity.Category?.ToDashboardDto(),
-                CreatedAt = entity.CreatedAt
+                Description = entity.Description
             };
-        }
-
-        public static IReadOnlyList<DashboardCourseDto> ToDashboardDtos(this IEnumerable<Course> entities)
-        {
-            if (entities is null) return [];
-            return entities.Select(e => e.ToDashboardDto()).ToList();
         }
 
         public static DashboardReportDto ToDashboardDto(this Report entity)
@@ -76,19 +54,6 @@ namespace AdminDashboard.Mappers
             {
                 Name = command.Name,
                 Description = command.Description,
-                ImageUrl = imageUrl
-            };
-        }
-
-        public static Category ToEntity(this AdminDashboard.Dto.CreateCategoryDto dto, string? imageUrl = null)
-        {
-            ArgumentNullException.ThrowIfNull(dto);
-
-            return new Category
-            {
-                Id = dto.Id,
-                Name = dto.Name,
-                Description = dto.Description,
                 ImageUrl = imageUrl
             };
         }

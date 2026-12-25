@@ -18,7 +18,7 @@ namespace AdminDashboard.Handlers.ReportHandler
 
         public async Task<IReadOnlyList<DashboardReportDto>> Handle(GetAllReportsQuery request, CancellationToken cancellationToken)
         {
-            var reports = await _unitOfWork.Repository<Report>().GetAllAsync();
+            var reports = await _unitOfWork.Repository<Report>().GetAllWithNoTrackingAsync();
             return reports.Select(report => report.ToDashboardDto()).ToList();
         }
     }
