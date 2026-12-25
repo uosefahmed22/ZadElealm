@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ZadElealm.Apis.Middlewares;
+using ZadElealm.Core.Errors;
 using ZadElealm.Repository.Data.Datbases;
 using ZadElealm.Repository.Data.SeedData;
 using Serilog;
@@ -12,7 +13,8 @@ public static class MiddlewareExtensions
         app.UseExceptionHandler();
         app.UseMiddleware<RateLimitingMiddleware>();
        //app.UseMiddleware<CsrfJwtMiddleware>();
-        app.UseStatusCodePages();
+        app.UseStatusCodePages(status => status.HttpContext.Response.WriteAsJsonAsync(
+            new ApiResponse(status.HttpContext.Response.StatusCode)));
         app.UseCors("AllowSpecificOrigin");
         app.Use(async (context, next) =>
         {

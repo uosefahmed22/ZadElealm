@@ -140,7 +140,7 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpPost("forget-password")]
-        public async Task<ActionResult<ApiResponse>> ForgetPassword(string email)
+        public async Task<ActionResult<ApiResponse>> ForgetPassword([Display(Name = "البريد الإلكتروني")] string email)
         {
             var command = new ForgetPasswordCommand(email);
             var response = await _mediator.Send(command);
@@ -162,7 +162,9 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpPost("verify-otp")]
-        public async Task<ActionResult<ApiResponse>> VerifyOtp(string email, string otp)
+        public async Task<ActionResult<ApiResponse>> VerifyOtp(
+            [Display(Name = "البريد الإلكتروني")] string email,
+            [Display(Name = "رمز التحقق")] string otp)
         {
             var command = new VerifyOtpCommand(email, otp);
             var response = await _mediator.Send(command);
@@ -180,7 +182,8 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpPost("resend-confirmation-email")]
-        public async Task<ActionResult<ApiResponse>> ResendConfirmationEmail([EmailAddress] string email)
+        public async Task<ActionResult<ApiResponse>> ResendConfirmationEmail(
+            [EmailAddress, Display(Name = "البريد الإلكتروني")] string email)
         {
             var command = new ResendConfirmationEmailCommand(email);
             var response = await _mediator.Send(command);

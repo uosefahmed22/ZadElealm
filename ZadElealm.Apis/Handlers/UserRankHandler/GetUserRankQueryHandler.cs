@@ -24,12 +24,12 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
 
             if (userRank == null)
             {
-                return new ApiDataResponse(200, "المستخدم ليس لديه تصنيف حاليًا");
+                return new ApiDataResponse(200, message: "المستخدم ليس لديه تصنيف حاليًا");
             }
 
             var userrankdto = userRank.ToDto();
 
-            return new ApiDataResponse(200, userrankdto, "User rank found");
+            return new ApiDataResponse(200, userrankdto, "تم العثور على تصنيف المستخدم");
         }
     }
 }

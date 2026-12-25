@@ -6,6 +6,7 @@ namespace ZadElealm.Apis.Dtos
     {
         [Required]
         [StringLength(500, MinimumLength = 2)]
+        [Display(Name = "نص الرد")]
         public string ReplyText { get; set; } = string.Empty;
     }
 }

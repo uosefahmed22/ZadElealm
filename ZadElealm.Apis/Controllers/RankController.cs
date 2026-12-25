@@ -87,7 +87,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new UpdateUserRankCommand { UserId = user.Id };
             var result = await _mediator.Send(command);
 
-            if (!result) return BadRequest("Failed to update user rank");
+            if (!result) return BadRequest(new ApiResponse(400, "تعذر تحديث تصنيف المستخدم"));
             return Ok();
         }
 

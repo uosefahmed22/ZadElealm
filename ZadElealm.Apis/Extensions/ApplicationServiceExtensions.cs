@@ -12,6 +12,7 @@ using System.Text.Json.Serialization;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Helpers;
+using ZadElealm.Apis.Localization;
 using ZadElealm.Apis.Middlewares;
 using ZadElealm.Apis.Security;
 using ZadElealm.Core.Models.Identity;
@@ -30,7 +31,7 @@ namespace ZadElealm.Apis.Extensions
     {
         public static IServiceCollection ConfigureApplicationServices(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddControllers()
+            services.AddControllers(ArabicValidationMessages.Use)
                 .AddJsonOptions(options =>
                 {
                     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
@@ -63,6 +64,7 @@ namespace ZadElealm.Apis.Extensions
                 options.Password.RequiredLength = 8;
             }).AddEntityFrameworkStores<AppDbContext>()
                 .AddSignInManager<SignInManager<AppUser>>()
+                .AddErrorDescriber<ArabicIdentityErrorDescriber>()
                 .AddDefaultTokenProviders();
 
             services.AddOptions<JwtOptions>()

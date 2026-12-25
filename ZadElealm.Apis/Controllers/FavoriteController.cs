@@ -25,7 +25,7 @@ namespace ZadElealm.Apis.Controllers
         public async Task<ActionResult<ApiResponse>> GetFavorites(CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(CurrentUserEmail))
-                return Unauthorized(new ApiResponse(401, "المستخد غير موجود"));
+                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
 
             var user = await _currentUser.FindAsync(User);
             if (user == null)
