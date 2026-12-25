@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشكل والمنطق الجديد</title>
+<style>
+/* the presentation frame around the mock-ups */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100dvh;overflow:hidden}
+.rail{overflow:auto;padding:16px 14px 18px;border-left:1px solid #C2BFB0;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:#A9A893 transparent}
+.rail h1{margin:0;font-size:19px;line-height:1.4;font-weight:700}
+.rail p{margin:2px 0 0;font-size:15px;line-height:1.55;color:#40544A}
+#pages{display:grid;gap:10px}
+.rail h2{margin:0 10px 2px;font-size:15px;line-height:1.4;font-weight:500;color:#40544A}
+.rail ul{margin:0;padding:0;list-style:none}
+.rail li button{width:100%;text-align:right;min-height:35px;padding:2px 12px;border:0;border-radius:7px;background:none;font-size:16.5px;line-height:1.4;font-weight:500}
+.rail li button:hover{background:#C9C7B8}
+.rail li button[aria-current]{background:#1C483D;color:#FBF8F0;font-weight:700}
+.rail :focus-visible,.brief :focus-visible{outline:3px solid #1C483D;outline-offset:1px}
+.sw{display:grid;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:#C6C3B5;border-radius:9px}
+.two button{min-height:36px;padding:0 12px;border:0;border-radius:7px;background:none;font-size:15.5px;font-weight:500}
+.two button[aria-pressed=true]{background:#1C483D;color:#FBF8F0}
+.desk{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0}
+.brief{display:flex;gap:8px 30px;align-items:center;padding:11px 22px 12px;flex-wrap:wrap}
+.brief .job{flex:1 1 300px;min-width:0}
+.brief .job b{display:block;font-size:19px;line-height:1.4}
+.brief .job span{display:block;font-size:16.5px;line-height:1.5;color:#22403A}
+.brief dl{display:flex;gap:6px 28px;margin:0;flex-wrap:wrap}
+.brief dt{font-size:14.5px;color:#40544A;line-height:1.4}
+.brief dd{margin:0;font-weight:500;font-size:16px;line-height:1.5}
+.jump{display:none}
+.wrap{min-height:0;display:grid;place-items:stretch;padding:0 20px 20px}
+.stage{border-radius:12px;box-shadow:0 0 0 1px rgba(16,48,42,.16),0 22px 50px -26px rgba(16,48,42,.5);height:100%}
+.wrap[data-device=phone]{place-items:center}
+.wrap[data-device=phone] .stage{width:390px;max-width:100%;height:min(812px,calc(100% - 12px));border-radius:30px;box-shadow:0 0 0 9px #1C483D,0 26px 50px -20px rgba(16,48,42,.6);scrollbar-width:none}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail,.brief dl{display:none}
+  .brief{padding:8px 12px 10px;gap:8px 10px}
+  .brief .job{flex-basis:100%}
+  .brief .job b{display:none}
+  .brief .job span{font-size:15.5px}
+  .jump{display:block;flex:1 1 150px}
+  .jump select{width:100%;min-height:42px;border:1px solid #A9A893;border-radius:8px;background:#EFECE3;padding:0 12px;font-weight:700}
+  .wrap{padding:0}
+  .wrap .stage,.wrap[data-device=phone] .stage{border-radius:0;box-shadow:none;width:100%;height:100%}
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{--ui:"Dubai","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--pen:"Aldhabi","Aref Ruqaa","Traditional Arabic",serif;
+  font:400 17px/1.75 var(--ui);background:#DAD7CC;color:#10302A;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- the mix: cream, beige, mint, sage, forest, a touch of yellow ---------- */
+.stage{
+  --paper:#F5F1E9;--raised:#FFFDF9;--sunk:#E5E2DA;--mint:#DFE9DE;--taupe:#D0CDC1;--sage:#A5AF9D;--line:#CFCDC0;--edge:#7E8E7B;
+  --ink:#10302A;--soft:#4B5D52;--word:#55704F;--under:#5E745D;
+  --accent:#1C483D;--accent-2:#113329;--on-accent:#FBF8F0;
+  --forest:#1C483D;--forest-2:#2A5C4E;
+  --sun:#F4D55C;--alert:#8F4A2C;--alert-bg:#F5E4D8;--done:#1C483D;--on-done:#FBF8F0;
+  --board:#D0CDC1;--board-2:#B7B29F;--page-edge:#FFFDF6;--page-edge-2:#CBC8B9;--lift:0 18px 38px -20px rgba(16,48,42,.55)}
+[data-tone=deep]{color:var(--ink);
+  --paper:#1C483D;--raised:#285A4D;--sunk:#133A30;--mint:#285A4D;--line:#4D7869;--edge:#8FB0A2;
+  --ink:#FBF8F0;--soft:#C6D6C8;--word:#F4D55C;--under:#F4D55C;
+  --accent:#F4D55C;--accent-2:#FAE68F;--on-accent:#10302A;
+  --alert:#FFD3BD;--alert-bg:#5B3A2B;--done:#DFE9DE;--on-done:#10302A;--lift:0 20px 40px -18px rgba(6,24,20,.75)}
+::selection{background:#F4D55C;color:#10302A}
+
+/* ---------- stage ---------- */
+.stage{container:stage/inline-size;position:relative;overflow:auto;background:var(--paper);color:var(--ink);overscroll-behavior:contain;scroll-behavior:smooth}
+.screen{min-height:100%;display:flex;flex-direction:column}
+.screen>main{flex:1}
+.pad{padding-inline:clamp(18px,4.6cqi,64px)}
+:where(.stage) :where(h1,h2,h3,p,ul,ol,dl,dd,figure){margin:0;padding:0}
+:where(.stage) :where(ul,ol){list-style:none}
+:where(.stage) h1:focus-visible{outline:none}
+:where(.stage) h1{font-weight:500;font-size:clamp(32px,4.6cqi,54px);line-height:1.35;text-wrap:balance}
+:where(.stage) h2{font-weight:500;font-size:clamp(25px,3cqi,36px);line-height:1.4;text-wrap:balance}
+:where(.stage) h3{font-weight:700;font-size:20px;line-height:1.5}
+.stage a{color:inherit}
+.stage :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.soft{color:var(--soft)}
+.small{font-size:15.5px;line-height:1.7}
+.num{font-variant-numeric:tabular-nums}
+
+/* main action: the pointed flap that closes a bound manuscript */
+.flap{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:4px 26px 4px 18px;border:0;position:relative;
+  background:var(--accent);color:var(--on-accent);font-weight:700;font-size:18.5px;line-height:1.3;text-decoration:none;border-radius:0 9px 9px 0;margin-left:19px;transition:background .18s}
+.stage a.flap{color:var(--on-accent)}
+.flap::after{content:"";position:absolute;inset-block:0;left:-18px;width:19px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 50%)}
+.flap:hover{background:var(--accent-2)}
+.flap:active{transform:translateX(-3px)}
+.flap[disabled]{background:var(--sunk);color:var(--soft);cursor:not-allowed}
+.stage .flap:focus-visible{outline-offset:5px;outline-color:var(--ink)}
+.quiet{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;background:none;border:0;font-weight:500;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px;text-decoration-color:var(--under)}
+.quiet:hover{text-decoration-color:currentColor}
+.line-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:4px 20px;border:1.5px solid var(--edge);border-radius:9px;background:transparent;font-weight:500;text-decoration:none}
+.line-btn:hover{border-color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px}
+
+/* top bar + mobile tabs */
+.bar{display:flex;align-items:center;gap:8px clamp(10px,2.6cqi,30px);min-height:68px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:5}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;text-decoration:none;min-height:44px;margin-inline-end:auto;white-space:nowrap;background:none;border:0;padding:0}
+.brand svg{width:30px;height:34px;flex:none}
+.bar .nav{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;background:none;border:0;border-bottom:3px solid transparent;font-weight:500;text-decoration:none;white-space:nowrap}
+.bar .nav:hover{border-bottom-color:var(--line)}
+.bar .nav[aria-current]{border-bottom-color:var(--accent);font-weight:700}
+.tabs{position:sticky;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--raised);border-top:1px solid var(--line);z-index:5}
+.tabs button{min-height:60px;background:none;border:0;border-top:3px solid transparent;font-weight:500;font-size:16px;color:var(--soft)}
+.tabs button[aria-current]{border-top-color:var(--accent);color:var(--ink);font-weight:700}
+.only-wide{display:none!important}
+@container stage (min-width:760px){.only-wide{display:inline-flex!important}.only-slim{display:none!important}}
+
+/* bound book */
+.book{position:relative;display:block;width:var(--w,168px);flex:none;aspect-ratio:200/280;border-radius:3px 5px 5px 3px;
+  box-shadow:-2px 2px 0 var(--page-edge),-4px 4px 0 var(--page-edge-2),-5px 5px 0 var(--page-edge),-7px 7px 0 var(--bk,#12352C),var(--lift)}
+.book>svg{display:block;width:100%;height:100%;border-radius:inherit}
+.book .ribbon{position:absolute;top:-7px;left:17%;width:8.5%;height:calc(12% + var(--p,0)*86%);background:var(--rib,var(--sun));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+
+/* fields */
+.field{display:grid;gap:6px}
+.field>label,.field>.lab{font-weight:500}
+.input{min-height:54px;width:100%;padding:8px 16px;border:1.5px solid var(--edge);border-radius:9px;background:var(--raised);color:var(--ink);font-size:18px}
+.input::placeholder{color:var(--soft);opacity:1}
+.input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:transparent}
+.seg{display:inline-flex;justify-self:start;border:1.5px solid var(--edge);border-radius:9px;overflow:hidden;background:var(--raised)}
+.seg label{position:relative;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.seg label:has(:checked){background:var(--done);color:var(--on-done);font-weight:700}
+.seg label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:-3px}
+.tick{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--done);color:var(--on-done);flex:none}
+.tick svg{width:14px;height:14px}
+.foot{border-top:1px solid var(--line);padding-block:26px;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.hero{display:grid}
+.hero .say{padding-block:34px 30px;display:grid;gap:22px;align-content:center;justify-items:start}
+.hero h1{font-size:clamp(32px,4.75cqi,62px);line-height:1.7;margin-block:-.2em}
+.pick{position:relative;display:inline-block;max-width:100%}
+.pick select{appearance:none;font:inherit;color:var(--word);background:linear-gradient(var(--sun),var(--sun)) 0 91%/100% .2em no-repeat;border:0;border-radius:0;padding:.04em 0 .02em .85em;margin:-.1em 0;line-height:1.5;max-width:100%;field-sizing:content;cursor:pointer}
+.pick select option{font-size:17px;color:#10302A;background:#FFFDF9}
+.pick::after{content:"";position:absolute;left:.12em;top:50%;width:.36em;height:.36em;border:solid var(--word);border-width:0 3px 3px 0;transform:translateY(-65%) rotate(45deg);pointer-events:none}
+.plan{font-size:clamp(18px,1.75cqi,22px);line-height:1.75;max-width:33em}
+.plan b{font-weight:700}
+.hero .show{background:#DDD8CA;position:relative;display:grid;place-items:end center;padding:30px 24px clamp(44px,8cqi,96px)}
+.niche{display:block;width:min(88%,292px);height:auto}
+.hero .show .book{position:absolute;left:50%;bottom:calc(clamp(44px,8cqi,96px) + 15px);translate:-50% 0;--w:156px}
+.wave{position:absolute;inset:auto 0 calc(100% - 1px);width:100%;height:clamp(26px,5.4cqi,66px);display:block;pointer-events:none}
+.on-mint{background:var(--mint);position:relative}
+.on-forest{background:var(--paper);position:relative}
+.on-mint .steps .seal,.on-mint .note{background:var(--raised)}
+@container stage (min-width:860px){
+  .hero{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);min-height:640px}
+  .hero .show{padding-inline:20px}.niche{width:min(86%,400px)}.hero .show .book{--w:min(232px,20cqi)}
+  .hero .say{gap:28px;padding-block:56px}
+}
+.after{padding-block:clamp(48px,6cqi,84px);display:grid;gap:34px}
+.after.on-mint{padding-bottom:calc(clamp(56px,6cqi,84px) + 4cqi)}
+.steps{display:grid;gap:30px}
+.steps li{display:grid;gap:12px;align-content:start}
+.steps .bit{min-height:172px;display:grid;align-items:center}
+@container stage (min-width:620px){.steps{grid-template-columns:1fr 1fr;gap:36px 34px}}
+@container stage (min-width:1060px){.steps{grid-template-columns:repeat(4,1fr);gap:30px}}
+.note{background:var(--raised);border-right:6px solid var(--sun);padding:14px 18px;display:grid;gap:4px}
+.note .at{font-weight:700;font-size:15.5px;color:var(--soft)}
+.opt{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 14px;border:1.5px solid var(--edge);border-radius:9px;background:var(--raised);width:100%;text-align:right}
+.opt .k{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--sunk);font-weight:700;flex:none}
+.opt.on{border-color:var(--done);box-shadow:inset 0 0 0 1.5px var(--done)}
+.opt.on .k{background:var(--done);color:var(--on-done)}
+.yours{padding-block:clamp(44px,5.6cqi,78px);display:grid;gap:30px;align-items:center}
+.yours .input{background:#FFFDF9;color:#10302A;border-color:transparent}
+.yours .input::placeholder{color:#4B5D52}
+@container stage (min-width:860px){.yours{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}}
+.cert{display:block;width:100%;height:auto}
+.sheet-big{width:100%;max-width:430px;margin-inline:auto;filter:drop-shadow(0 14px 18px rgba(8,28,23,.3))}
+.sheet{display:block;height:calc(var(--w)*1.4);filter:drop-shadow(0 6px 7px rgba(16,48,42,.22));transition:translate .25s cubic-bezier(.2,.8,.2,1)}
+.sheet .cert{height:100%}
+.bk:hover .sheet{translate:0 -8px}
+.sheet.next{display:grid;place-items:center;border:2px dashed var(--edge);border-radius:4px;filter:none}
+.sheet.next svg{width:58%;fill:none;stroke:var(--edge);stroke-width:2.5}
+.contact{flex-basis:100%}
+.contact:empty{display:none}
+.contact form{display:grid;gap:14px;justify-items:start;max-width:470px;padding-block:10px 4px}
+.contact .field{width:100%}
+.shelf-sec{padding-block:clamp(46px,5.6cqi,80px) 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.rowwrap{overflow-x:auto;padding:14px 8px 4px;margin-inline:-8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.row{--w:150px;position:relative;display:flex;gap:clamp(26px,3cqi,40px);width:max-content;min-width:100%}
+.row::before{content:"";position:absolute;inset-inline:0;top:calc(var(--w)*1.4 + 8px);height:13px;background:linear-gradient(var(--board),var(--board-2));border-radius:2px}
+.row>li{flex:none;width:var(--w)}
+@container stage (max-width:520px){.row{--w:126px;gap:24px}}
+.bk{display:block;width:100%;padding:0;background:none;border:0;text-align:right}
+.bk .t{display:block;margin-top:34px;font-weight:700;line-height:1.45}
+.bk .m{display:block;color:var(--soft);font-size:15.5px}
+.bk .book{transition:translate .25s cubic-bezier(.2,.8,.2,1)}
+.bk:hover .book{translate:0 -8px}
+
+@container stage (max-width:619px){.steps .bit{min-height:0}}
+
+.mini-ask{display:grid;gap:8px;width:100%}
+.mini-ask b{line-height:1.5}
+.mini-ask .opt{min-height:44px;padding-block:4px}
+.yours-say{display:grid;gap:18px;justify-items:start}
+.yours-say .field{width:100%}
+
+/* library */
+.lib-top{display:grid;gap:16px;padding-block:clamp(24px,3.4cqi,46px) clamp(20px,2.6cqi,34px)}
+.cases{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px clamp(36px,5cqi,72px);padding-bottom:64px}
+.case{min-width:0;max-width:100%;display:grid;align-content:start;gap:8px;grid-template-columns:minmax(0,1fr)}
+.case h2{font-size:clamp(20px,2.1cqi,25px)}
+.case .row{--w:148px}
+.hits{display:grid;gap:4px;width:100%;max-width:760px}
+.hits button{display:flex;gap:22px;align-items:center;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 6px 14px}
+.hits button>span:last-child{display:grid}
+.hits button:hover b{text-decoration:underline;text-decoration-color:var(--under);text-underline-offset:6px}
+.none{padding-block:20px;max-width:34em}
+@container stage (min-width:760px){.lib-top{grid-template-columns:1fr minmax(280px,400px);align-items:end}}
+@container stage (max-width:520px){.case .row{--w:126px;gap:24px}}
+
+/* course: an open book */
+.spread{display:grid;background:var(--forest);padding:clamp(6px,.9cqi,11px);border-radius:14px;margin-block:clamp(14px,2.6cqi,34px) 44px;box-shadow:var(--lift)}
+.leaf{background-color:var(--raised);padding:clamp(20px,3.3cqi,46px);display:grid;gap:22px;align-content:start;min-width:0}
+.leaf .h3{font-size:20px}
+.title-row{--cw:clamp(96px,13cqi,164px);display:flex;justify-content:space-between;gap:22px;align-items:start}
+.title-row h1{font-size:clamp(29px,3.7cqi,46px)}
+.say2{font-size:clamp(17px,1.6cqi,20px);margin-block:6px 4px!important}
+.gains{display:grid;gap:10px}
+.gains li{display:flex;gap:12px;align-items:start}
+.gains svg{width:15px;height:18px;flex:none;margin-top:7px}
+.planner{display:grid;gap:12px;justify-items:start;border-top:1px solid var(--line);padding-top:20px}
+.fihris>li>*{display:flex;align-items:baseline;gap:12px;width:100%;min-height:44px;padding:7px 0;background:none;border:0;text-align:right}
+.fihris .n{width:24px;color:var(--soft);flex:none}
+.fihris .dots{flex:1;min-width:18px;border-bottom:2px dotted var(--line);translate:0 -5px}
+.fihris .d{color:var(--soft);white-space:nowrap;font-size:16px}
+.fihris .open button{font-weight:700;color:var(--accent)}
+.fihris .open .d,.fihris .open .n{color:inherit}
+.fihris .open button:hover .t{text-decoration:underline;text-underline-offset:6px}
+.fihris .end{font-weight:700}
+.fihris .end:first-of-type{border-top:1px solid var(--line)}
+@container stage (min-width:900px){
+  .spread{grid-template-columns:1fr 1fr}
+  .leaf:first-child{border-radius:0 6px 6px 0;background-image:linear-gradient(to left,transparent 91%,color-mix(in srgb,var(--forest) 20%,transparent))}
+  .leaf:last-child{border-radius:6px 0 0 6px;background-image:linear-gradient(to right,transparent 91%,color-mix(in srgb,var(--forest) 20%,transparent))}
+}
+@container stage (max-width:899px){.leaf:last-child{border-top:1px solid var(--line)}}
+@container stage (max-width:520px){.spread{margin-inline:-10px}.leaf{padding:20px 18px}}
+
+/* account */
+.join{display:grid}
+.join-form{display:grid;gap:20px;align-content:center;justify-items:start;padding-block:clamp(22px,4cqi,60px)}
+.join-form .field{width:100%;max-width:470px}
+.join-form h1{font-size:clamp(31px,4cqi,48px)}
+.join-form .lead{max-width:30em}
+.code{letter-spacing:.5em;font-size:30px;text-align:center;min-height:66px}
+.join-cert{background:var(--paper);position:relative;overflow:hidden;display:grid;align-items:center;padding-block:36px}
+.join-cert>div{position:relative}
+.join-cert .tool{position:absolute;inset:50% auto auto 50%;width:max(820px,100%);translate:-50% -50%;opacity:.5}
+@container stage (min-width:900px){.join{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100cqb - 69px)}}
+
+/* about: the whole project on one shelf */
+.intro{padding-block:clamp(26px,3.6cqi,50px) clamp(28px,3cqi,40px);display:grid;gap:20px}
+.intro h1{font-size:clamp(30px,4.2cqi,53px);line-height:1.45}
+.intro h1 span{display:inline-block}
+.about p,.about dd{text-wrap:pretty}
+.intro-say{display:grid;gap:20px;justify-items:start}
+@container stage (min-width:900px){.intro{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(36px,5cqi,76px);align-items:end}}
+.set{--u:clamp(3.05px,.86cqi,3.4px);--gap:clamp(14px,3.2cqi,52px);display:grid;gap:22px;padding-bottom:calc(clamp(30px,3cqi,44px) + 5.4cqi)}
+.set-top{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:baseline}
+@container stage (min-width:740px){.set{--u:clamp(3.4px,.455cqi,7px)}}
+.bays{display:flex;flex-wrap:wrap;gap:26px var(--gap);overflow-x:clip;padding-top:12px}
+@container stage (min-width:520px) and (max-width:739px){.bays{padding-inline-end:20cqi}}
+.books{display:flex;align-items:flex-end;gap:2px;height:calc(60*var(--u));position:relative}
+.books::after{content:"";position:absolute;top:100%;inset-inline:-100cqw;height:13px;background:linear-gradient(var(--board),var(--board-2))}
+.spine{display:block;flex:none;width:calc(var(--n)*var(--u));padding:0;background:none;border:0;transition:translate .25s cubic-bezier(.2,.8,.2,1)}
+.spine svg{display:block;width:100%;height:auto}
+.spine:hover{translate:0 -10px}
+.tag{margin-top:24px!important;display:grid;white-space:nowrap;line-height:1.5}
+.tag b{font-size:17px}
+@container stage (min-width:740px){.tag b{font-size:18px}}
+.journey{padding-block:clamp(40px,5cqi,70px) clamp(64px,5.4cqi,80px);display:grid;gap:34px}
+.way{position:relative;display:grid;gap:26px}
+.way::before{content:"";position:absolute;inset:0 15px -34px auto;width:14px;background:var(--sun);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%)}
+.way li{position:relative;padding-inline-start:66px;display:grid;gap:4px}
+.knot{position:absolute;top:-8px;inset-inline-start:0;width:44px;height:58px}
+@container stage (min-width:900px){
+  .way{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(20px,2.6cqi,36px);padding-top:80px}
+  .way::before{inset:22px calc(-1*clamp(18px,4.6cqi,64px)) auto 0;width:auto;height:14px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%)}
+  .way li{padding:0;align-content:start}.knot{top:-80px}}
+.who{padding-block:clamp(42px,5cqi,72px) calc(clamp(40px,4.4cqi,60px) + 5.4cqi);display:grid;gap:30px}
+.who-top{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center}
+.slots{display:grid;gap:22px}
+.slots li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:20px;align-items:center}
+.slot{display:block;width:100%;height:auto}
+@container stage (min-width:900px){.slots li{align-items:start}.slots li>div{padding-top:46px}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,3.6cqi,52px)}.slots li{grid-template-columns:minmax(96px,132px) minmax(0,1fr)}}
+.faq{padding-block:clamp(38px,4.6cqi,64px) clamp(44px,5cqi,70px);display:grid;gap:30px}
+.qa{display:grid;gap:22px}
+.qa dt{font-weight:700;font-size:18.5px}
+@container stage (min-width:760px){.qa{grid-template-columns:1fr 1fr;gap:28px clamp(36px,5cqi,72px)}}
+
+.seal{display:flex;align-items:center;gap:14px;padding:10px 14px}
+.seal svg{width:80px;height:80px;flex:none}
+.seal span{display:grid;line-height:1.6}
+.seal b{font-size:18.5px}
+.gem{width:52px;height:64px;flex:none}
+.gem path{fill:var(--sunk);stroke:var(--edge);stroke-width:1.5}
+.gem.on path{fill:var(--done);stroke:none}
+.gem.on .ck{fill:none;stroke:var(--on-done);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* today */
+.now{background:var(--pan);position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(18px,5cqi,80px);align-items:center;padding-block:clamp(28px,4.6cqi,66px)}
+.now .tool{position:absolute;inset:50% auto auto 0;width:820px;translate:-22% -50%;opacity:.2}
+.now>:not(.tool){position:relative}
+.now .book{--w:clamp(92px,21cqi,232px)}
+.now-say{display:grid;gap:10px;justify-items:start}
+.now-say h1{font-size:clamp(31px,5.4cqi,68px);line-height:1.4}
+.now-say .acts{margin-top:14px}
+.day{display:grid;gap:44px;padding-block:clamp(36px,4.6cqi,62px)}
+.day h2,.shelf-sec h2{font-size:clamp(22px,2.4cqi,29px)}
+.road,.week{display:grid;gap:18px;align-content:start;justify-items:start;min-width:0}
+.leaves{display:flex;gap:clamp(3px,.5cqi,6px);width:100%;align-items:end;border-bottom:3px solid var(--done)}
+.leaves li{flex:1;height:58px;border-radius:4px 4px 0 0;background:var(--sunk);box-shadow:inset 0 0 0 1.5px var(--sage)}
+.leaves .done{background:var(--done);box-shadow:none}
+.leaves .on{background:linear-gradient(to top,var(--sun) calc(var(--p)*100%),var(--raised) 0);box-shadow:inset 0 0 0 2px var(--done)}
+.road-end{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;width:100%}
+.gems{display:flex;gap:10px;flex-wrap:wrap}
+@container stage (min-width:860px){.day{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:72px}}
+
+/* lesson */
+.focus{gap:16px}
+.focus .where{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus .quiet{flex:none}
+.study{display:grid;gap:30px;padding-block:clamp(0px,2cqi,26px) 60px;align-items:start}
+.watch{display:grid;gap:20px;min-width:0}
+.player{position:relative;aspect-ratio:16/9;background:var(--pan);border-radius:10px;overflow:hidden}
+.poster{position:absolute;inset:0;width:100%;height:100%;transition:opacity .4s}
+.playing .poster{opacity:.55}
+.play{position:absolute;left:50%;top:77%;translate:-50% -50%;width:clamp(58px,8cqi,84px);aspect-ratio:1;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.play:hover{background:var(--accent-2)}
+.play svg{width:42%;height:42%}
+.demo{position:absolute;bottom:13px;right:16px;font-size:15px;color:var(--soft)}
+.scrub{position:absolute;inset:auto 0 0;height:7px;background:rgba(251,248,240,.24)}
+.scrub i{position:absolute;inset-block:0;left:0;background:var(--accent)}
+.gate90{position:absolute;left:90%;top:-5px;bottom:0;width:3px;background:#FBF8F0}
+.time{position:absolute;left:16px;bottom:14px;font-size:15.5px;direction:ltr}
+.under{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center}
+.under h1{font-size:clamp(26px,3.2cqi,40px)}
+.under #gate{grid-column:1/-1}
+.ask{background:var(--raised);border-radius:12px;padding:20px clamp(16px,2.2cqi,26px);display:grid;gap:14px}
+.opts{display:grid;gap:10px}
+.opt:is(button):hover:not(:disabled){border-color:var(--done)}
+.opt:disabled{cursor:default;color:inherit}
+.opt .tick{margin-inline-start:auto}
+.opt.no{border-color:var(--alert);background:var(--alert-bg)}
+.opt.no .k{background:var(--alert);color:var(--alert-bg)}
+.hashiya{display:grid;gap:18px;border-top:1px solid var(--line);padding-top:24px}
+.hashiya h2{font-size:23px}
+.hashiya ul{display:grid;gap:16px}
+.hashiya li{display:grid;gap:2px;justify-items:start}
+.at:is(button){background:none;border:0;padding:0;min-height:28px;text-decoration:underline;text-decoration-color:var(--under);text-underline-offset:5px}
+.at{font-weight:700;font-size:15.5px;color:var(--soft)}
+.hashiya form{display:grid;gap:10px;justify-items:start}
+textarea.input{resize:vertical;min-height:80px;line-height:1.6}
+@container stage (min-width:940px){.study{grid-template-columns:minmax(0,1fr) 292px;gap:36px}.hashiya{border-top:0;border-right:1px solid var(--line);padding:2px 28px 0 0;min-height:100%;align-content:start}}
+@container stage (max-width:560px){.player{margin-inline:-18px;border-radius:0}.under{grid-template-columns:1fr}.under .go,.under #gate{justify-self:start}.focus .where{font-size:16px}.demo{font-size:14px;right:12px;bottom:11px}}
+
+/* exam */
+.quiz{width:100%;max-width:880px;margin-inline:auto;display:grid;gap:20px;align-content:start;justify-items:start;padding-block:clamp(24px,4.4cqi,64px) 60px}
+.quiz h1{font-size:clamp(27px,3.7cqi,44px)}
+.quiz .lead{font-size:clamp(17px,1.7cqi,20px);max-width:34em}
+.quiz>.opts,.quiz .terms,.review{width:100%}
+.opt.big{min-height:62px;font-size:19px;padding-inline:16px}
+.opt.big .k{width:36px;height:36px}
+.pips{display:flex;gap:6px;width:100%}
+.pips i{flex:1;height:8px;border-radius:4px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--sage)}
+.pips .done{background:var(--done);box-shadow:none}.pips .on{background:var(--sun);box-shadow:inset 0 0 0 1.5px var(--done)}
+.clock{font-weight:700;font-size:19px}
+.terms>div{display:grid;grid-template-columns:clamp(82px,13cqi,128px) 1fr;align-items:center;gap:10px;padding-block:13px;border-bottom:1px solid var(--line)}
+.terms dt{font-weight:700;font-size:clamp(29px,3.4cqi,42px);line-height:1.2;color:var(--accent)}
+.review{display:grid;gap:8px}
+.review li{display:flex;align-items:center;gap:14px;padding-block:9px;border-bottom:1px solid var(--line)}
+.review .n{width:26px;color:var(--soft)}.review .t{flex:1;font-weight:500;font-size:18px}
+
+/* certificate */
+.joy{background:var(--paper);position:relative;overflow:hidden;display:grid;gap:26px;padding-block:clamp(22px,3.8cqi,58px)}
+.joy>:not(.petals){position:relative;z-index:1}
+.joy-say{display:grid;gap:14px;justify-items:start;align-content:center}
+.joy .mabrouk{font-family:var(--pen);font-weight:400;font-size:clamp(64px,8.6cqi,118px);line-height:1.28;color:var(--accent)}
+.sharebox{background:var(--raised);border-radius:10px;padding:16px 18px;display:grid;gap:12px;max-width:470px}
+.sharebox p:empty{display:none}
+.petals{position:absolute;inset:0;pointer-events:none}
+.petals i{position:absolute;top:0;width:var(--s);height:calc(var(--s)*1.6);background:var(--c);border-radius:100% 0 100% 0;opacity:0;animation:fall var(--d) var(--w) linear 3 backwards}
+@keyframes fall{0%{opacity:0;transform:translate3d(0,-40px,0)}6%{opacity:.95}88%{opacity:.95}100%{opacity:0;transform:translate3d(var(--dx),860px,0) rotate(var(--r))}}
+@container stage (min-width:900px){.joy{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center;min-height:560px}}
+@container stage (max-width:899px){.joy-cert{order:-1;max-width:300px}}
+@container stage (max-width:520px){.joy{gap:14px;padding-block:18px 26px}.joy-cert{max-width:228px}.joy-say{gap:10px}.joy .mabrouk{font-size:58px;line-height:1.25}}
+.help{margin-top:6px}
+.nextbook{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(22px,4cqi,48px)}
+.nextbook>div{display:grid;gap:8px;justify-items:start}
+
+/* record */
+.rec{padding-block:clamp(24px,3.6cqi,50px) 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,3.4cqi,44px);align-content:start}
+.rec-top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
+.rec h2{font-size:clamp(21px,2.2cqi,27px)}
+.rec-grid{display:grid;gap:44px}
+.rec-grid>section{display:grid;gap:18px;align-content:start;min-width:0}
+.allnotes{display:grid;gap:14px}
+.allnotes li:not(.soft){display:grid;gap:2px;background:var(--raised);border-right:6px solid var(--sun);padding:12px 16px}
+.marks{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:16px 24px}
+.marks li{display:grid;gap:8px;justify-items:center;text-align:center;font-weight:500;font-size:16px}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+@container stage (min-width:900px){.rec-grid{grid-template-columns:1fr 1fr;gap:52px 64px}.acc{grid-column:2}.rec-grid>section:first-child{grid-row:1/3}}
+@container stage (max-width:520px){.marks{grid-template-columns:repeat(4,1fr);gap:10px}.marks li{font-size:15px}}
+
+.brand small{font-size:15.5px;font-weight:500;color:var(--soft);margin-inline-start:10px}
+.meter{display:block;height:10px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--done);border-radius:0 0 0 0;border-start-end-radius:4px;border-end-end-radius:4px}
+
+.desk-pg{padding-block:clamp(24px,3.6cqi,50px) 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:52px}
+.desk-pg h1,.people h1,.studio h1{font-size:clamp(28px,3.5cqi,42px)}
+.todo{display:grid;gap:14px;align-content:start}
+.todo li{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px;border-bottom:1px solid var(--line)}
+.todo li p{flex:1 1 270px;font-size:18px;line-height:1.7}
+.todo .ok{justify-content:flex-start;color:var(--soft)}
+.todo .ok p{flex-basis:200px}
+.flow{display:grid;gap:18px;align-content:start;background:var(--raised);border-radius:12px;padding:clamp(20px,2.4cqi,30px)}
+.flow h2,.studio h2,.people h2{font-size:22px}
+.flow ol{display:grid;gap:18px}
+.flow li>div{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.flow li b{font-size:20px}
+.flow .meter i{background:#6F876C}
+.flow .weak .meter i{background:var(--done)}
+.flow .weak>div span{font-weight:700}
+.flow .quiet{justify-self:start}
+@container stage (min-width:940px){.desk-pg{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px;align-items:start}}
+
+.studio{padding-block:clamp(20px,2.8cqi,38px) 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px;align-content:start}
+.st-top{display:flex;flex-wrap:wrap;gap:14px clamp(18px,2.4cqi,28px);align-items:center}
+.st-top>div{flex:1 1 190px}
+.line-btn[disabled]{color:var(--soft);cursor:not-allowed;background:var(--sunk);border-color:transparent}
+.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;border-radius:12px;overflow:hidden}
+.stages li{display:flex;gap:12px;align-items:center;background:var(--sunk);padding:12px 14px;line-height:1.5}
+.stages li>span:last-child{display:grid}
+.stages .on{background:var(--done);color:var(--on-done)}
+.stages .no{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-weight:700;font-size:15px;flex:none}
+.st-grid{display:grid;gap:40px}
+.editor{display:grid;gap:18px;align-content:start}
+.editor.ready{justify-items:start;font-size:18px}
+.editor select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%234B5D52' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:15px;background-position:18px 50%;background-repeat:no-repeat;padding-left:44px}
+.answers{border:0;margin:0;padding:0;display:grid;gap:9px;min-width:0}
+.answers legend{font-weight:500;padding:0;margin-bottom:7px}
+.ans{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:stretch}
+.ans label{position:relative;display:grid;place-items:center;border:1.5px solid var(--edge);border-radius:9px;cursor:pointer;font-weight:700;font-size:18px}
+.ans label input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ans label:has(:checked){background:var(--done);color:var(--on-done);border-color:var(--done)}
+.ans label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.ans .input{min-height:50px}
+.save{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;position:sticky;bottom:0;background:var(--paper);padding-block:12px;border-top:1px solid var(--line);z-index:4}
+.cover-q{display:grid;gap:8px;align-content:start}
+.cover-q li{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line)}
+.cover-q .t{flex:1}
+.cover-q .low .t{font-weight:700}
+.dotsq{display:flex;gap:4px}
+.dotsq i{width:13px;height:17px;border-radius:3px;border:1.5px dashed var(--soft)}
+.dotsq .f{background:var(--done);border:0}
+.cover-q b{width:22px;text-align:left}
+@container stage (min-width:760px){.stages{grid-template-columns:repeat(4,1fr)}}
+@container stage (min-width:900px){.st-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px}}
+@container stage (max-width:760px){.save{bottom:60px;margin-inline:-18px;padding:10px 18px}.st-top .line-btn{width:auto}}
+
+.people{padding-block:clamp(22px,3.2cqi,46px) 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px;align-content:start}
+.pp-top{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:space-between}
+.pp-grid{display:grid;gap:30px}
+.pp li{display:flex;gap:10px 22px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:12px}
+.pp label{display:flex;gap:14px;align-items:center;flex:1;cursor:pointer;min-width:0}
+.pp input{width:23px;height:23px;accent-color:var(--accent);flex:none}
+.pp .w{display:grid;min-width:0;line-height:1.6}
+.pp .w b{font-size:18px}
+.pp .r{width:118px;flex:none;display:grid;gap:5px}
+.pp .r .meter{height:8px}
+.pp .sent .r{opacity:.55}
+.send{background:var(--raised);border-radius:12px;padding:22px;display:grid;gap:16px;align-content:start;justify-items:start}
+.bubble{background:var(--sunk);border-radius:12px 12px 0 12px;padding:14px 18px;font-size:18px}
+@container stage (min-width:900px){.pp-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px}.send{position:sticky;top:90px;align-self:start}}
+@container stage (max-width:760px){.send{position:sticky;bottom:60px;margin-inline:-18px;border-radius:14px 14px 0 0;border-top:1px solid var(--line);padding:14px 18px;gap:10px}.send h2{display:none}.bubble{font-size:16px;padding:10px 14px}}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="rail" aria-label="صفحات الموقع">
+    <div><h1>الشكل والمنطق الجديد</h1><p>كل صفحة ليها دور واحد. الأسماء والأرقام أمثلة.</p></div>
+    <div class="sw" id="sw-rail"></div>
+    <nav id="pages"></nav>
+  </aside>
+  <div class="desk">
+    <div class="brief">
+      <div class="job" id="job"></div>
+      <label class="jump"><span class="vh">الصفحة</span><select id="jump"></select></label>
+      <dl id="facts"></dl>
+    </div>
+    <div class="wrap" id="wrap" data-device="full"><div class="stage" id="stage"></div></div>
+  </div>
+</div>
+<script>
+'use strict';
+/* The product name lives here and nowhere else. */
+const BRAND='زاد العلم';
+
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const count=(n,[one,two,few,many])=>n===1?one:n===2?two:(n%100>=3&&n%100<=10?`${ar(n)} ${few}`:`${ar(n)} ${many}`);
+const lessonsN=n=>count(n,['درس واحد','درسان','دروس','درسًا']);
+const daysN=n=>count(n,['يوم واحد','يومان','أيام','يومًا']);
+const minutesN=n=>count(n,['دقيقة واحدة','دقيقتان','دقائق','دقيقة']);
+const hoursN=n=>count(n,['ساعة واحدة','ساعتان','ساعات','ساعة']);
+const questionsN=n=>count(n,['سؤال واحد','سؤالان','أسئلة','سؤالًا']);
+const coursesN=n=>count(n,['دورة واحدة','دورتان','دورات','دورة']);
+const pct=n=>`${ar(n)}٪`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const dateAr=d=>`${ar(d.getDate())} ${months[d.getMonth()]} ${ar(d.getFullYear())}`;
+
+/* ---------- drawing ---------- */
+const f1=n=>Math.round(n*10)/10;
+// scalloped almond: the central medallion of a tooled leather binding
+function almond(cx,cy,a,b,n){
+  const N=n*2,M=480,raw=[],acc=[0];
+  const P=t=>{const s=Math.sin(t),c=Math.cos(t),k=1-.2*Math.pow(Math.abs(s),3.2);return [cx+a*c*k,cy+b*s]};
+  for(let i=0;i<=M;i++){raw.push(P(-Math.PI/2+i/M*2*Math.PI));if(i)acc.push(acc[i-1]+Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]))}
+  const L=acc[M],pt=i=>{const t=(L*(i+.5)/N)%L;let j=1;while(acc[j]<t)j++;return raw[j]};
+  let d='M'+pt(0).map(f1).join(' ');
+  for(let i=1;i<=N;i++){const p=pt(i%N),q=pt(i-1),r=f1(Math.hypot(p[0]-q[0],p[1]-q[1])*.56);d+=`A${r} ${r} 0 0 1 ${p.map(f1).join(' ')}`}
+  return d+'Z';
+}
+const petal=(l,w,rot,fill)=>`<path d="M0 0C${f1(w)} ${f1(-l*.3)} ${f1(w)} ${f1(-l*.72)} 0 ${f1(-l)}C${f1(-w)} ${f1(-l*.72)} ${f1(-w)} ${f1(-l*.3)} 0 0Z" transform="rotate(${f1(rot)})" fill="${fill}"/>`;
+const ring=(n,l,w,fill,off=0)=>Array.from({length:n},(_,i)=>petal(l,w,360/n*i+off,fill)).join('');
+
+const LEATHER={
+  forest:{bg:'#1C483D',edge:'#113329',tool:'#F4D55C',med:'#113329',word:'#FFF6D2',rib:'#F4D55C',niche:'#A5AF9D',pan:'#44594A'},
+  sage:{bg:'#6B826A',edge:'#53684F',tool:'#F5F1E9',med:'#39503F',word:'#FBF8F0',rib:'#F4D55C',niche:'#1C483D',pan:'#1C483D'},
+  taupe:{bg:'#D0CDC1',edge:'#B5B1A1',tool:'#1C483D',med:'#1C483D',word:'#FBF8F0',rib:'#5E745D',niche:'#5E745D',pan:'#2C5347'},
+  olive:{bg:'#7F8A5C',edge:'#656F46',tool:'#FBF3CF',med:'#424B2B',word:'#FBF3CF',rib:'#F4D55C',niche:'#DFE9DE',pan:'#1C483D'},
+  sun:{bg:'#F4D55C',edge:'#DDBB3F',tool:'#1C483D',med:'#1C483D',word:'#FFF6D2',rib:'#1C483D',niche:'#5E745D',pan:'#1C483D'},
+  mint:{bg:'#DFE9DE',edge:'#BECDBC',tool:'#5E745D',med:'#5E745D',word:'#FFFDF6',rib:'#1C483D',niche:'#1C483D',pan:'#1C483D'}};
+// real ink size of a handwritten word, so it is centred and never touches its neighbours
+const PEN="Aldhabi,'Aref Ruqaa','Traditional Arabic',serif",ctx=document.createElement('canvas').getContext('2d');
+function pen(txt,cx,cy,maxW,maxH,max,fill,font=PEN){
+  ctx.font=`200px ${font}`;ctx.direction='rtl';ctx.textAlign='center';
+  const m=ctx.measureText(txt||' '),w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight||1,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent||1;
+  const s=Math.min(max,200*maxW/w,200*maxH/h),k=s/200,x=cx+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2*k,y=cy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2*k;
+  return `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" direction="rtl" text-rendering="geometricPrecision" font-family="${font}" font-size="${f1(s)}" fill="${fill}">${esc(txt)}</text>`;
+}
+let uid=0;
+function coverArt(c){
+  const k=LEATHER[c.leather],id='c'+(++uid),n=c.lobes||9;
+  const corner=(x,y)=>`<path d="${almond(x,y,40,54,n-1)}" fill="${k.med}" fill-opacity=".55" stroke="${k.tool}" stroke-width="1.1"/><path d="${almond(x,y,30,42,n-1)}" fill="none" stroke="${k.tool}" stroke-width=".7" opacity=".7"/>`;
+  return `<svg viewBox="0 0 200 280" aria-hidden="true" focusable="false"><defs><clipPath id="${id}f"><rect x="17" y="17" width="154" height="246"/></clipPath><radialGradient id="${id}g" cx=".24" cy=".14" r="1.1"><stop offset="0" stop-color="#FFFDF5" stop-opacity=".2"/><stop offset=".55" stop-color="#FFFDF5" stop-opacity="0"/><stop offset="1" stop-color="#081F19" stop-opacity=".2"/></radialGradient></defs>
+  <rect width="200" height="280" fill="${k.bg}"/><rect x="185" width="15" height="280" fill="${k.edge}"/><path d="M184.5 0V280" stroke="${k.tool}" stroke-opacity=".35"/>
+  <g fill="none" stroke="${k.tool}"><rect x="11" y="11" width="166" height="258" stroke-width="1.5"/><rect x="14" y="14" width="160" height="252" stroke-width="2" stroke-dasharray=".1 5.4" stroke-linecap="round"/><rect x="17" y="17" width="154" height="246" stroke-width=".8"/></g>
+  <g clip-path="url(#${id}f)">${corner(17,17)}${corner(171,17)}${corner(17,263)}${corner(171,263)}</g>
+  <path d="M94 38V242" stroke="${k.tool}" stroke-width=".9" opacity=".75"/>
+  <path d="${almond(94,54,7,13,4)}" fill="${k.tool}"/><path d="${almond(94,226,7,13,4)}" fill="${k.tool}"/>
+  <path d="${almond(94,140,60,78,n)}" fill="${k.med}" stroke="${k.tool}" stroke-width="1.6"/><path d="${almond(94,140,53,69,n)}" fill="none" stroke="${k.tool}" stroke-width=".8" opacity=".8"/>
+  ${pen(c.word,94,140,88,74,96,k.word)}
+  <rect width="200" height="280" fill="url(#${id}g)"/></svg>`;
+}
+const book=(c,p,w)=>`<span class="book" style="--bk:${LEATHER[c.leather].edge};--rib:${LEATHER[c.leather].rib};${w?`--w:${w};`:''}${p==null?'':`--p:${p}`}">${coverArt(c)}${p==null?'':'<span class="ribbon"></span>'}</span>`;
+const mark=`<svg viewBox="0 0 30 34" aria-hidden="true" focusable="false"><path d="M8 1H27a2 2 0 0 1 2 2V31a2 2 0 0 1-2 2H8L1 17Z" fill="var(--accent)"/><path d="${almond(17.5,17,6.2,10,5)}" fill="var(--on-accent)"/></svg>`;
+const arch=(x,y,w,h)=>`M${x} ${y+h}V${f1(y+w*.62)}C${x} ${f1(y+w*.33)} ${f1(x+w*.2)} ${f1(y+w*.17)} ${x+w/2} ${y}C${f1(x+w*.8)} ${f1(y+w*.17)} ${x+w} ${f1(y+w*.33)} ${x+w} ${f1(y+w*.62)}V${y+h}Z`;
+// a wall niche: where books are kept in an old house
+const niche=k=>`<svg class="niche" viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="${arch(0,0,400,560)}" fill="#FFFDF9"/><path d="${arch(16,24,368,536)}" fill="${k.niche}"/><path d="${arch(42,62,316,498)}" fill="#0C2A23" fill-opacity=".14"/><path d="M0 546H400V560H0Z" fill="#FFFDF9"/></svg>`;
+const wave=c=>`<svg class="wave" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 46C210 -10 420 -2 640 36S1010 92 1200 30V81H0Z" fill="${c}"/></svg>`;
+const toolLines=`<svg class="tool" viewBox="0 0 760 760" aria-hidden="true" focusable="false"><g fill="none" stroke="#FBF8F0" stroke-opacity=".13" stroke-width="2.5"><path d="${almond(380,380,330,372,17)}"/><path d="${almond(380,380,300,340,17)}"/><path d="${almond(380,380,240,274,13)}"/></g></svg>`;
+const I={pause:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>',
+ check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5 6.3 12.2 13.5 4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ play:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5Z" fill="currentColor"/></svg>',
+ lock:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.8" y="7" width="10.4" height="7.4" rx="1.6" fill="currentColor"/></svg>'};
+
+/* ---------- certificate: a calm, formal sheet in portrait ---------- */
+const CC={paper:'#FFFCF5',ink:'#10302A',gold:'#E5A83C',pale:'#FFF1BC',mist:'#DFE9DE',forest:'#1C483D',green:'#417F4C',soft:'#40534A',sun:'#F4D55C',mint:'#CFE0CB',cream:'#FFF7DA',sage:'#8FAA8A'};
+const FORMAL="'Arabic Typesetting','Amiri','Scheherazade New','Traditional Arabic',serif";
+const BODY="Dubai,'IBM Plex Sans Arabic','Segoe UI',sans-serif",NB='\u00A0';
+const f2=n=>Math.round(n*100)/100;
+const width=(txt,size,font,weight=400)=>{ctx.font=`${weight} ${size}px ${font}`;ctx.direction='rtl';return ctx.measureText(txt).width};
+// centred lines of even length: the fewest lines that fit, then as narrow as that count allows
+function evenLines(txt,size,max){
+  const words=txt.split(' '),sp=width(' ',size,BODY),ws=words.map(w=>width(w,size,BODY));
+  const fill=lim=>{const out=[[]];let w=0;words.forEach((t,i)=>{if(out.at(-1).length&&w+sp+ws[i]>lim){out.push([]);w=0}w+=(out.at(-1).length?sp:0)+ws[i];out.at(-1).push(t)});return out};
+  const n=fill(max).length;let lo=Math.max(...ws),hi=max;for(let i=0;i<14;i++){const mid=(lo+hi)/2;fill(mid).length>n?lo=mid:hi=mid}
+  return fill(hi).map(l=>l.join(' '));
+}
+// a long name goes on two balanced lines; «عبد الرحمن» is never split
+function nameLines(name){
+  const parts=[];for(const w of name.trim().split(/\s+/)){const p=parts.at(-1);p&&/(^|\s)(عبد|أبو|ابو|أم|ام|بن|ابن|بنت|آل)$/.test(p)?parts[parts.length-1]+=' '+w:parts.push(w)}
+  if(name.trim().length<=16||parts.length<2)return [parts.join(' ')];
+  let best=null;for(let i=1;i<parts.length;i++){const a=parts.slice(0,i).join(' '),b=parts.slice(i).join(' '),d=Math.abs(a.length-b.length)+(b.length>a.length?.5:0);if(!best||d<best.d)best={d,l:[a,b]}}
+  return best.l;
+}
+// both lines share one size, and the second starts below the lowest tail of the first
+function setName(name,cx,mid,maxW,maxH,max){
+  const ls=nameLines(name),B=200;ctx.font=`${B}px ${FORMAL}`;ctx.direction='rtl';ctx.textAlign='center';
+  const m=ls.map(l=>{const t=ctx.measureText(l||' ');return {l:t.actualBoundingBoxLeft,r:t.actualBoundingBoxRight,a:t.actualBoundingBoxAscent,d:t.actualBoundingBoxDescent}});
+  const drop=ls.length>1?m[0].d+m[1].a+B*.03:0,h=m[0].a+drop+m.at(-1).d||1,k=Math.min(max/B,maxW/Math.max(1,...m.map(x=>x.l+x.r)),maxH/h),top=mid-h*k/2;
+  return ls.map((l,i)=>`<text x="${f1(cx+(m[i].l-m[i].r)/2*k)}" y="${f1(top+(m[0].a+(i?drop:0))*k)}" text-anchor="middle" direction="rtl" font-family="${FORMAL}" font-size="${f1(B*k)}" fill="${CC.ink}">${esc(l)}</text>`).join(' ');
+}
+// a circle whose edge is cut in n even waves (medal) or teeth (seal)
+const waves=(n,r,bump)=>{let d='';for(let i=0;i<=n;i++){const a=i/n*2*Math.PI,x=f2(r*Math.cos(a)),y=f2(r*Math.sin(a));d+=i?`A${bump} ${bump} 0 0 1 ${x} ${y}`:`M${x} ${y}`}return d+'Z'};
+const teeth=(n,r1,r2)=>{let d='';for(let i=0;i<n*2;i++){const a=i/n*Math.PI,r=i%2?r2:r1;d+=(i?'L':'M')+f2(r*Math.cos(a))+' '+f2(r*Math.sin(a))}return d+'Z'};
+const medal=fill=>{const tail=`<path d="M-54 50Q-62 82-82 93L-55 92L-61 119Q-34 100-22 66Z" fill="${CC.forest}" stroke="${CC.ink}" stroke-width="1.5" stroke-linejoin="round"/><path d="M-47 56Q-54 82-71 92.5M-29 66Q-39 95-57.5 109" fill="none" stroke="${CC.pale}" stroke-width="2.6"/>`;
+  return `${tail}<g transform="scale(-1 1)">${tail}</g><path d="${waves(30,74,9)}" fill="${fill}" stroke="${CC.ink}" stroke-width="2"/><circle r="64" fill="none" stroke="${CC.ink}" stroke-width="5"/><g transform="translate(-32 -36) scale(2.12)"><path d="M8 1H27a2 2 0 0 1 2 2V31a2 2 0 0 1-2 2H8L1 17Z" fill="${CC.forest}"/><path d="${almond(17.5,17,6.2,10,5)}" fill="${fill}"/></g>`};
+// words on the ring are placed as whole joined pieces, so Arabic letters stay connected on the curve
+const pieces=s=>s.match(/[^\sاأإآدذرزوؤةىء]*[اأإآدذرزوؤةىء]|[^\sاأإآدذرزوؤةىء]+|\s/g)||[];
+const onRing=(txt,r,size,below)=>{const ps=pieces(txt),ws=ps.map(p=>width(p,size,BODY,700)/r*180/Math.PI),dir=below?1:-1;let at=-dir*ws.reduce((a,b)=>a+b,0)/2,o='';
+  ps.forEach((p,i)=>{at+=dir*ws[i]/2;if(p.trim())o+=`<text transform="rotate(${f2(at)}) translate(0 ${below?r:-r})" text-anchor="middle" direction="rtl" font-size="${size}" font-weight="700" fill="${CC.green}">${p}</text>`;at+=dir*ws[i]/2});return o};
+const okSeal=()=>`<path d="${teeth(40,57,53)}" fill="${CC.green}"/><circle r="49.5" fill="${CC.paper}"/><circle r="47" fill="none" stroke="${CC.green}" stroke-width="1.5"/>${onRing('شهادة موثقة',32,13)}${onRing(BRAND,40.5,13,1)}<g fill="${CC.green}"><circle cx="-37" cy="3" r="2"/><circle cx="37" cy="3" r="2"/><circle r="25"/></g><path d="M-11.5 1.5-3.8 9.6 12.4-9" fill="none" stroke="${CC.paper}" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+function certFrame(W,H){
+  const o=30,i=50,r=46,h=H/2,sq=(x,y,on)=>`<rect x="${x}" y="${y}" width="11" height="11" ${on?`fill="${CC.ink}"`:'fill="none"'}/>`;
+  const corner=(x,y,sx,sy)=>`<g transform="translate(${x} ${y}) scale(${sx} ${sy})"><path d="M20 0V49M0 20H49"/>${sq(4.7,4.7)}${sq(25.3,4.7,1)}${sq(4.7,25.3,1)}${sq(25.3,25.3)}</g>`;
+  const dia=x=>`<path d="M${x} ${h-16}L${x+16} ${h}L${x} ${h+16}L${x-16} ${h}Z"/><path d="M${x} ${h-6.5}L${x+6.5} ${h}L${x} ${h+6.5}L${x-6.5} ${h}Z" fill="${CC.ink}"/>`;
+  return `<path d="M${i+r} ${i}H${W-i-r}A${r} ${r} 0 0 0 ${W-i} ${i+r}V${H-i-r}A${r} ${r} 0 0 0 ${W-i-r} ${H-i}H${i+r}A${r} ${r} 0 0 0 ${i} ${H-i-r}V${i+r}A${r} ${r} 0 0 0 ${i+r} ${i}Z" fill="none" stroke="${CC.gold}" stroke-width="3"/>
+  <g fill="none" stroke="${CC.ink}" stroke-width="2.6"><path d="M${o} ${h-38}V${o}H${W-o}V${h-38}M${W-o} ${h+38}V${H-o}H${o}V${h+38}"/>${corner(o,o,1,1)}${corner(W-o,o,-1,1)}${corner(o,H-o,1,-1)}${corner(W-o,H-o,-1,-1)}${dia(o)}${dia(W-o)}</g>`;
+}
+function certificate(o){
+  const W=1000,H=1414,cx=W/2,hi=o.grade>=HONOUR,fem=o.gender==='f',n=o.name||'',her=fem?'ها':'ه',whole=`«${o.c.title.replace(/ /g,NB)}»`,course=width(whole,30,BODY)<430?whole:`«${o.c.title}»`;
+  const T=(y,s,w,f,txt,x=cx,font='')=>`<text x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-size="${s}" font-weight="${w}" fill="${f}"${font?` font-family="${font}"`:''}>${txt}</text>`;
+  const why=`${hi?`تقديرًا لاجتهاد${her} في دورة ${course}، فقد ${fem?'أتمّت':'أتمّ'} جميع دروسها ${fem?'واجتازت':'واجتاز'} اختبارها بتقدير${NB}ممتاز.`:`لإتمام${her} جميع دروس دورة ${course} واجتياز اختبارها${NB}بنجاح.`} نسأل${NB}الله أن ينفع${her} بما ${fem?'تعلّمت':'تعلّم'}، وأن يزيد${her} علمًا${NB}وعملًا.`;
+  const lines=evenLines(why,30,640),y0=954+(4-lines.length)*21,date=dateAr(o.date);
+  // the two facts sit where a certificate usually carries two signatures: same size, same line, same width
+  const fact=(x,v,k)=>`${T(1216,38,700,CC.ink,v,x)}<path d="M${x-132} 1240H${x+132}" stroke="${CC.ink}" stroke-opacity=".55" stroke-width="2"/>${T(1283,27,400,CC.soft,k,x)}`;
+  return `<svg class="cert" viewBox="0 0 ${W} ${H}" role="img" aria-label="${hi?'شهادة تقدير':'شهادة إتمام'} باسم ${esc(n)} في دورة ${esc(o.c.title)}، بدرجة ${pct(o.grade)}" font-family="${BODY}" text-rendering="geometricPrecision"><rect width="${W}" height="${H}" fill="${CC.paper}"/>${certFrame(W,H)}
+  <g transform="translate(${cx} 188)">${medal(hi?CC.pale:CC.mist)}</g>
+  ${T(352,32,500,CC.ink,`منصة ${BRAND}`)}${T(478,160,400,CC.ink,hi?'شهادة تقدير':'شهادة إتمام',cx,FORMAL)}
+  ${T(604,31,400,CC.ink,`تُمنح هذه الشهادة إلى ${fem?'الطالبة':'الطالب'}`)}${setName(n,cx,750,720,222,236)}
+  <path d="M176 884H824" stroke="${CC.ink}" stroke-width="2.2"/>${lines.map((l,i)=>T(y0+i*49,30,400,CC.soft,esc(l))).join('')}
+  ${fact(764,`${ar(o.grade)} من ${ar(100)}`,'الدرجة')}${fact(236,date,'تاريخ الإصدار')}<g transform="translate(${cx} 1228) scale(1.36)">${okSeal()}</g>
+  <text x="${cx}" y="1340" text-anchor="middle" direction="ltr" font-size="20" font-weight="500" letter-spacing="1" fill="${CC.ink}">${o.no}</text>${o.sample?T(86,20,700,CC.green,'نموذج تصميم، ليس شهادة صادرة'):''}</svg>`;
+}
+
+/* ---------- sample content ---------- */
+const R={},ACT={},AFTER={},TYPE={};
+const L=s=>s.split('|').map(x=>{const [t,m]=x.split('~');return {t:t.trim(),m:+m}});
+const COURSES={
+  salah:{goal:'salah',title:'فقه الطهارة والصلاة',word:'الصلاة',leather:'forest',lobes:9,by:'د. خالد حسن',
+    say:'من الوضوء إلى التسليم، خطوة بعد خطوة.',
+    lessons:L('أنواع المياه~9|الوضوء خطوة بخطوة~14|نواقض الوضوء~11|المسح على الخفين~8|الغُسل~12|التيمم~9|أوقات الصلاة~13|شروط الصلاة~12|أركان الصلاة~16|واجبات الصلاة وسننها~15|سجود السهو~11|صلاة الجماعة~12'),
+    out:['تتوضأ وتصلّي وأنت مطمئن إلى صحة كل خطوة','تعرف ما يُبطل الصلاة وما يُجبَر بسجود السهو','تعرف ماذا تفعل إذا تأخرت عن الجماعة'],
+    ask:['أي ماء يصحّ الوضوء به؟',['ماء الورد','ماء المطر','العصير'],1]},
+  siyam:{goal:'salah',title:'فقه الصيام',word:'الصيام',leather:'sun',lobes:8,by:'د. خالد حسن',say:'كل ما تحتاجه قبل رمضان وفيه وبعده.',
+    lessons:L('فضل رمضان~10|على من يجب الصيام؟~11|النية والسحور~9|مفطرات الصيام~14|ما لا يُفطر~12|أعذار الفطر والقضاء~13|زكاة الفطر~9|صيام التطوع~11'),
+    out:['تعرف ما يُفطر وما لا يُفطر','تقضي ما فاتك بطريقة صحيحة','تُخرج زكاة الفطر في وقتها'],ask:['بأي شهر يرتبط صيام الفرض؟',['رمضان','رجب','محرّم'],0]},
+  zakah:{goal:'salah',title:'فقه الزكاة',word:'الزكاة',leather:'taupe',lobes:10,by:'د. خالد حسن',say:'تحسب زكاتك بنفسك وتعرف لمن تعطيها.',
+    lessons:L('منزلة الزكاة~9|على من تجب؟~12|زكاة المال~15|زكاة الذهب والفضة~13|زكاة التجارة~14|زكاة الزروع~11|مصارف الزكاة~12'),
+    out:['تعرف متى تجب عليك الزكاة','تحسب زكاة مالك وتجارتك','تعرف من يستحقها'],ask:['ما حكم الزكاة لمن وجبت عليه؟',['سنّة','فرض','مباحة'],1]},
+  makharij:{goal:'tajweed',title:'مخارج الحروف',word:'المخارج',leather:'mint',lobes:8,by:'أ. محمود رشاد',say:'تنطق الحرف من مكانه قبل أن تتعلّم أحكامه.',
+    lessons:L('كيف يخرج الحرف؟~8|الجوف~7|الحلق~12|أقصى اللسان~10|وسط اللسان~10|حافة اللسان~11|طرف اللسان~14|الشفتان~9|الخيشوم~8'),
+    out:['تنطق كل حرف من مخرجه الصحيح','تفرّق بين الحروف المتقاربة','تبدأ أحكام التجويد وأنت جاهز لها'],ask:['من أين يخرج حرف الباء؟',['من الحلق','من طرف اللسان','من الشفتين'],2]},
+  ahkam:{goal:'tajweed',title:'أحكام التجويد',word:'التجويد',leather:'olive',lobes:9,by:'أ. محمود رشاد',say:'الأحكام التي تسمعها من القارئ، تطبّقها بنفسك.',
+    lessons:L('الاستعاذة والبسملة~9|الإظهار~11|الإدغام~14|الإقلاب~8|الإخفاء~13|الميم الساكنة~12|النون والميم المشددتان~9|المد الطبيعي~10|المد المتصل والمنفصل~15|المد اللازم~14|التفخيم والترقيق~13|أحكام الراء~14|القلقلة~9|الوقف والابتداء~16'),
+    out:['تطبّق أحكام النون والميم','تضبط مقادير المدود','تعرف أين تقف وأين تبدأ'],ask:['بماذا نبدأ قبل القراءة؟',['بالاستعاذة','بالتكبير','بالتسليم'],0]},
+  amma:{goal:'tafsir',title:'تفسير جزء عمّ',word:'عمّ',leather:'sage',lobes:8,by:'د. إبراهيم نور',say:'السور التي تقرؤها كل يوم، بمعانيها.',
+    lessons:L('النبأ~15|النازعات~15|عبس~13|التكوير~12|الانفطار~10|المطففين~14|الانشقاق~11|البروج والطارق~16|الأعلى والغاشية~16|الفجر والبلد~17|الشمس والليل~14|الضحى والشرح~13|التين والعلق~14|من القدر إلى القارعة~18|من التكاثر إلى الكوثر~18|من الكافرون إلى الناس~17'),
+    out:['تفهم السور التي تقرؤها في صلاتك','تعرف موضوع كل سورة','تتدبّر ما تتلوه بدل أن تمرّ عليه'],ask:['بأي سورة يبدأ جزء عمّ؟',['الملك','النبأ','الناس'],1]},
+  tabarak:{goal:'tafsir',title:'تفسير جزء تبارك',word:'تبارك',leather:'mint',lobes:9,by:'د. إبراهيم نور',say:'الخطوة التالية بعد جزء عمّ.',
+    lessons:L('الملك~18|القلم~17|الحاقة~15|المعارج~14|نوح~12|الجن~14|المزمل~12|المدثر~15|القيامة~13|الإنسان~14|المرسلات~13'),
+    out:['تفهم سور الجزء سورةً سورة','تعرف الرابط بين موضوعاتها','تستعد لما بعده من الأجزاء'],ask:['بأي سورة يبدأ جزء تبارك؟',['الملك','القلم','نوح'],0]},
+  seerah:{goal:'seerah',title:'السيرة النبوية للمبتدئين',word:'السيرة',leather:'sun',lobes:10,by:'د. محمد علي',say:'حياة النبي ﷺ مرتّبة من المولد إلى الوداع.',
+    lessons:L('نسبه ومولده ﷺ~12|نشأته وشبابه~11|زواجه من خديجة رضي الله عنها~10|نزول الوحي~13|الدعوة سرًّا ثم جهرًا~14|الهجرة إلى الحبشة~12|عام الحزن والإسراء~15|بيعتا العقبة~11|الهجرة إلى المدينة~16|غزوة بدر~15|صلح الحديبية~12|فتح مكة وحجة الوداع~17'),
+    out:['تحكي السيرة مرتّبة من المولد إلى الوداع','تفهم لماذا وقع كل حدث وماذا تغيّر بعده','تخرج من كل موقف بدرس تعيش به'],
+    ask:['في أي مدينة وُلد النبي ﷺ؟',['مكة','المدينة','الطائف'],0],ask4:['أين نزل الوحي على النبي ﷺ أول مرة؟',['غار ثور','غار حراء','المسجد الحرام'],1]},
+  mawaqif:{goal:'seerah',title:'مواقف من السيرة',word:'مواقف',leather:'forest',lobes:9,by:'د. محمد علي',say:'خُلُق واحد في كل درس، من حياته ﷺ.',
+    lessons:L('الرحمة بالصغار~10|الوفاء~11|حُسن الجوار~10|العفو عند المقدرة~13|الشورى~12|الصدق في التجارة~11|التواضع~10|إكرام الضيف~10|المزاح~9|الوداع~14'),
+    out:['ترى الخُلُق في موقف حقيقي','تطبّق كل درس في يومك','تحكي الموقف لأولادك بسهولة'],ask:['عمّ تتحدث هذه الدورة؟',['مواقف من السيرة','أحكام التجويد','الزكاة'],0]},
+  usul:{goal:'usul',title:'مدخل إلى أصول الفقه',word:'الأصول',leather:'taupe',lobes:10,by:'د. أحمد سالم',say:'من أين جاء الحكم، ولماذا اختلفوا فيه.',
+    lessons:L('ما أصول الفقه؟~10|القرآن الكريم~13|السنة النبوية~14|الإجماع~11|القياس~14|الأحكام التكليفية~15|الأحكام الوضعية~12|الأمر والنهي~13|العام والخاص~12|لماذا يختلف الفقهاء؟~16'),
+    out:['تعرف من أين تُؤخذ الأحكام','تفهم سبب اختلاف الفقهاء','تقرأ كتاب فقه وأنت تعرف مصطلحاته'],ask:['ما المصدر الأول للأحكام؟',['القياس','العُرف','القرآن الكريم'],2]}};
+for(const [k,c] of Object.entries(COURSES)){c.id=k;c.total=c.lessons.reduce((a,l)=>a+l.m,0)}
+const GOALS=[
+  {id:'salah',field:'الفقه',say:'أصلّي صلاة صحيحة',path:['salah','siyam','zakah']},
+  {id:'tajweed',field:'التجويد',say:'أقرأ القرآن بالتجويد',path:['makharij','ahkam']},
+  {id:'tafsir',field:'التفسير',say:'أفهم معاني القرآن',path:['amma','tabarak']},
+  {id:'seerah',field:'السيرة',say:'أعرف سيرة النبي ﷺ',path:['seerah','mawaqif']},
+  {id:'usul',field:'أصول الفقه',say:'أفهم أصول الفقه',path:['usul']}];
+const TIMES=[[10,'عشر دقائق'],[15,'ربع ساعة'],[30,'نصف ساعة'],[60,'ساعة كاملة']];
+const PASS=70,HONOUR=90,WATCHED=.9;
+const about=c=>{const h=Math.round(c.total/60);return `${lessonsN(c.lessons.length)}، ${h<1?minutesN(c.total):hoursN(h)}`};
+/* the sample exam: five of the course's own questions, each tied to the lesson it came from */
+const EXAM=[
+  {l:0,q:'في أي مدينة وُلد النبي ﷺ؟',o:['المدينة','مكة','الطائف','تبوك'],a:1},
+  {l:2,q:'كم كان عمر النبي ﷺ حين تزوّج خديجة رضي الله عنها؟',o:['٢٥ سنة','٢٠ سنة','٣٠ سنة','٤٠ سنة'],a:0},
+  {l:5,q:'من كان ملك الحبشة حين هاجر إليها المسلمون؟',o:['هرقل','كسرى','النجاشي','المقوقس'],a:2},
+  {l:8,q:'من رافق النبي ﷺ في هجرته إلى المدينة؟',o:['عمر بن الخطاب','عثمان بن عفان','علي بن أبي طالب','أبو بكر الصديق'],a:3},
+  {l:9,q:'في أي سنة من الهجرة وقعت غزوة بدر؟',o:['الأولى','الثانية','الثالثة','الخامسة'],a:1}];
+
+const S={screen:'home',device:'full',name:'مريم محمود',gender:'f',goal:'salah',minutes:15,perWeek:3,course:'seerah',find:'',
+  guest:false,signed:false,earned:false,later:['mawaqif','amma','siyam'],active:{c:'seerah',i:3,at:.43,pick:null},week:2,
+  join:{step:'new',mail:''},exam:{step:'terms',i:0,picks:[]},grade:96,share:'',
+  notes:[{k:'seerah-3',p:.167,l:'نزول الوحي',at:'٢:١٠',t:'أول ما نزل: صدر سورة العلق.'},{k:'seerah-3',p:.365,l:'نزول الوحي',at:'٤:٤٥',t:'أسأل: كم كان عمره ﷺ حين نزل الوحي؟'}]};
+const NO='ZA-2026-0418';
+/* every certificate has its own serial number: the record and the graduates list read from here */
+const CERTS={[NO]:{c:'seerah',ago:0},'ZA-2026-0307':{c:'makharij',grade:94,ago:34},'ZA-2026-0193':{c:'salah',grade:88,ago:79}};
+const certOf=no=>{const k=CERTS[no];return {no,c:COURSES[k.c],grade:k.grade??S.grade,date:addDays(new Date(),-k.ago)}};
+S.no=NO;
+const g=(m,f)=>S.gender==='f'&&!S.guest?f:m;
+const who=()=>S.name.trim()||'اسمك هنا';
+const first=()=>who().split(/\s+/)[0];
+const clock=m=>{const t=Math.round(m*60);return ar(`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const plain=s=>s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
+const seg=(key,opts,cur,label)=>`<div class="seg" role="radiogroup" aria-label="${label}">${opts.map(([v,t])=>`<label><input type="radio" name="${key}" data-set="${key}" value="${v}" ${v===cur?'checked':''}>${t}</label>`).join('')}</div>`;
+
+/* ---------- shared pieces ---------- */
+const cur=(a,b)=>a===b?'aria-current="page"':'';
+const guestBar=c=>`<header class="bar pad"><button class="brand" data-go="home">${mark}<span>${BRAND}</span></button>
+  <button class="nav" data-go="library" ${cur(c,'library')}>الدورات</button><button class="nav" data-go="about" ${cur(c,'about')}>من نحن</button><button class="nav" data-go="join" ${cur(c,'join')}>دخول</button></header>`;
+const studentBar=c=>`<header class="bar pad"><button class="brand" data-go="today">${mark}<span>${BRAND}</span></button>
+  ${[['today','يومي'],['library','الدورات'],['record','سجلّي']].map(([i,t])=>`<button class="nav only-wide" data-go="${i}" ${cur(c,i)}>${t}</button>`).join('')}</header>`;
+const tabs=c=>`<nav class="tabs only-slim" aria-label="صفحات الطالب">${[['today','يومي'],['library','الدورات'],['record','سجلّي']].map(([i,t])=>`<button data-go="${i}" ${cur(c,i)}>${t}</button>`).join('')}</nav>`;
+const bar=c=>S.signed?studentBar(c):guestBar(c);
+const foot=`<footer class="foot pad small"><span>${BRAND}: مشروع خيري مجاني لتعلّم العلوم الإسلامية.</span><button class="quiet" data-go="about">من نحن</button><button class="quiet" data-act="contact">تواصل معنا</button><div class="contact" id="contact" aria-live="polite"></div></footer>`;
+const certFor=({no=NO,...o}={})=>certificate({name:who(),gender:S.gender,...certOf(no),...o});
+const ORDER=['الدورة الأولى','الدورة الثانية','الدورة الثالثة'];
+const shelf=(list,meta=c=>about(c))=>`<div class="rowwrap"><ul class="row">${list.map((c,i)=>`<li><button class="bk" data-go="course" data-course="${c.id}">${book(c,c.p,'100%')}<span class="t">${c.title}</span><span class="m">${meta(c,i)}</span></button></li>`).join('')}</ul></div>`;
+ACT.contact=()=>{const b=$('#contact');if(b.innerHTML)return void(b.innerHTML='');
+  b.innerHTML=`<form data-form="message"><div class="field"><label for="ms">رسالتك</label><textarea id="ms" class="input" rows="3" required></textarea></div><div class="field"><label for="mb">بريدك، ليصلك الرد</label><input id="mb" class="input" type="email" dir="ltr" placeholder="name@example.com" autocomplete="off"></div><button class="line-btn">${S.signed?g('أرسل الرسالة','أرسلي الرسالة'):'أرسل الرسالة'}</button></form>`;b.scrollIntoView({block:'nearest'});$('#ms').focus({preventScroll:true})};
+ACT.message=()=>{$('#contact').innerHTML='<p>وصلت الرسالة إلى الإدارة، ويأتيك الرد على بريدك.</p>'};
+const genderSeg=()=>seg('gender',[['m','طالب'],['f','طالبة']],S.gender,'الصيغة على الشهادة');
+
+/* ---------- 1. الرئيسية ---------- */
+R.home=()=>{
+  const goal=GOALS.find(x=>x.id===S.goal),c=COURSES[goal.path[0]],days=Math.ceil(c.total/S.minutes);
+  return `${guestBar()}<main>
+  <section class="hero">
+    <div class="say pad">
+      <h1 tabindex="-1">أريد أن <span class="pick"><select data-set="goal" aria-label="ماذا تريد أن تتعلم؟">${GOALS.map(x=>`<option value="${x.id}" ${x.id===S.goal?'selected':''}>${x.say}</option>`).join('')}</select></span> وعندي <span class="pick"><select data-set="minutes" aria-label="كم عندك من الوقت كل يوم؟">${TIMES.map(([v,t])=>`<option value="${v}" ${v===S.minutes?'selected':''}>${t}</option>`).join('')}</select></span> كل يوم.</h1>
+      <p class="plan">ابدأ بدورة <b>«${c.title}»</b>: ${lessonsN(c.lessons.length)}، تنهيها في ${daysN(days)} على مهلك.</p>
+      <div class="acts"><button class="flap" data-act="firstLesson" data-course="${c.id}">${I.play}شاهد الدرس الأول</button><span class="soft">مجاني وبدون تسجيل</span></div>
+    </div>
+    <div class="show">${niche(LEATHER[c.leather])}${book(c)}</div>
+  </section>
+  <section class="after pad on-mint">${wave("var(--mint)")}
+    <h2>ماذا يحدث بعد الدرس الأول؟</h2>
+    <ol class="steps">
+      <li><div class="bit">${book(COURSES.seerah,.42,'112px')}</div><h3>مكانك محفوظ</h3><p class="soft">تعود من أي جهاز، فتجد الشريط عند آخر دقيقة وقفت عندها.</p></li>
+      <li><div class="bit"><div class="note"><span class="at num">عند ${S.notes[1].at}</span><span>${S.notes[1].t}</span></div></div><h3>تكتب على الهامش</h3><p class="soft">كل ملاحظة مربوطة بالدقيقة التي كتبتها عندها.</p></li>
+      <li><div class="bit"><div class="mini-ask"><b>أين نزل الوحي أول مرة؟</b><span class="opt on"><span class="k">أ</span>غار حراء</span><span class="opt"><span class="k">ب</span>غار ثور</span></div></div><h3>تختبر فهمك</h3><p class="soft">لكل دورة أسئلتها الخاصة، من دروسها فقط.</p></li>
+      <li><div class="bit"><div class="seal"><svg viewBox="-58 -58 116 116" aria-hidden="true">${okSeal()}</svg><span><b>${S.grade>=HONOUR?'شهادة تقدير':'شهادة إتمام'}</b><span class="num">${ar(S.grade)} من ${ar(100)}</span></span></div></div><h3>تخرج بشهادة باسمك</h3><p class="soft">عليها درجتك وتاريخها، وتشاركها مع من تحب.</p></li>
+    </ol>
+  </section>
+  <section class="yours pad on-forest" data-tone="deep">${wave("#1C483D")}
+    <div class="yours-say"><h2>اكتب اسمك وشاهد شهادتك</h2>
+      <div class="field"><label class="vh" for="nm">اسمك</label><input id="nm" class="input" data-type="name" value="${esc(S.name)}" placeholder="اسمك بالعربية" maxlength="34" autocomplete="off"></div>
+      ${genderSeg()}</div>
+    <div class="sheet-big" data-live="cert">${certFor()}</div>
+  </section>
+  <section class="shelf-sec pad">
+    <h2>أو اختر من الرف</h2>${shelf(GOALS.map(x=>COURSES[x.path[0]]))}
+  </section></main>${foot}`};
+ACT.firstLesson=d=>{if(S.signed){const old=S.active.c;S.later=[...new Set([...(old===d.course?[]:[old]),...S.later])].filter(k=>k!==d.course)}else S.guest=true;if(!S.signed||S.active.c!==d.course)S.active={c:d.course,i:0,at:.04,pick:null};go('lesson')};
+TYPE.name=v=>{S.name=v;for(const b of stage.querySelectorAll('[data-live=cert]'))b.innerHTML=certFor()};
+
+/* ---------- من نحن: المشروع كله ---------- */
+/* a course seen from its spine: the more lessons it has, the thicker the book */
+const thick=c=>5+c.lessons.length,TALL=[1,.93,.97,.9,.95];
+function spine(c,t){
+  const k=LEATHER[c.leather],w=thick(c)*5,h=Math.round(300*t),m=w/2,id='s'+(++uid);
+  const band=y=>`<rect y="${y}" width="${w}" height="9" fill="${k.edge}"/><path d="M0 ${y}H${w}M0 ${y+9}H${w}" stroke="${k.tool}" stroke-opacity=".45" stroke-width="1.2"/>`,gem=y=>`<path d="${almond(m,y,6.5,11,4)}" fill="${k.tool}"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}"><stop offset="0" stop-color="#081F19" stop-opacity=".26"/><stop offset=".24" stop-color="#081F19" stop-opacity=".02"/><stop offset=".42" stop-color="#FFFDF5" stop-opacity=".13"/><stop offset=".7" stop-color="#FFFDF5" stop-opacity="0"/><stop offset="1" stop-color="#081F19" stop-opacity=".22"/></linearGradient></defs>
+  <rect width="${w}" height="${h}" rx="3" fill="${k.bg}"/>${band(24)}${band(h-33)}${gem(51)}${gem(h-51)}
+  <path d="${almond(m,h/2,w*.43,66,9)}" fill="${k.med}" stroke="${k.tool}" stroke-width="1.3"/>${pen(c.word,m,h/2,w*.67,62,72,k.word)}
+  <rect width="${w}" height="${h}" rx="3" fill="url(#${id})"/></svg>`;
+}
+const knot=n=>`<svg class="knot" viewBox="0 0 44 58" aria-hidden="true" focusable="false"><path d="${almond(22,29,20,27,7)}" fill="var(--sunk)" stroke="var(--sun)" stroke-width="2.5"/><text x="22" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="var(--ink)">${ar(n)}</text></svg>`;
+const slot=`<svg class="slot" viewBox="0 0 200 236" aria-hidden="true" focusable="false"><g fill="none" stroke="var(--edge)" stroke-width="2.5"><path d="${arch(3,3,194,230)}" stroke-dasharray="8 8"/><circle cx="100" cy="138" r="36"/><path d="${almond(100,138,14,20,7)}"/></g></svg>`;
+
+R.about=()=>{
+  const all=Object.values(COURSES),sum=f=>all.reduce((s,c)=>s+f(c),0),ms=all.flatMap(c=>c.lessons.map(l=>l.m)),first=COURSES[GOALS.find(x=>x.id===S.goal).path[0]];
+  const start=S.signed?`<button class="flap" data-go="today">${g('أكمل درسك','أكملي درسك')}</button>`:`<button class="flap" data-act="firstLesson" data-course="${first.id}">${I.play}شاهد الدرس الأول</button>`;
+  const way=[
+    ['تختار هدفك','تقول ماذا تريد أن تتعلّم وكم عندك من الوقت، فنقترح عليك أول دورة.'],
+    ['تجرّب أول درس','بدون حساب. إن أعجبك، سجّل ببريدك ليُحفظ مكانك، ولا توجد كلمة مرور.'],
+    ['تكمل بالترتيب',`يُفتح الدرس التالي بعد أن تشاهد ${pct(WATCHED*100)} من درسك وتجيب عن سؤاله.`],
+    ['تختبر نفسك',`${questionsN(15)} من دروس الدورة. النجاح من ${pct(PASS)}، ومن لم ينجح يعيده بعد يوم بأسئلة أخرى.`],
+    ['تستلم شهادتك',`تصدر باسمك فور نجاحك. ومن ${pct(HONOUR)} فأكثر تكون شهادة تقدير.`]];
+  const who=[
+    ['صاحب المشروع','اسمه وصورته، ولماذا بدأ المشروع ومتى.'],
+    ['من يراجع المحتوى','اسمه ومؤهّله، وماذا يراجع قبل النشر.'],
+    ['أصحاب الدروس','أسماء المعلّمين، ومن أين جاءت دروسهم.']];
+  const qa=[
+    ['هل كل شيء مجاني؟',`نعم: الدروس والاختبارات والشهادات. ${BRAND} مشروع خيري.`],
+    ['هل أحتاج إلى معرفة سابقة؟','لا. أول دورة في كل علم تبدأ معك من الأساس.'],
+    ['كم أحتاج من الوقت؟',`أقصر درس ${minutesN(Math.min(...ms))}، وأطول درس ${minutesN(Math.max(...ms))}. وأنت تختار عدد دروسك في الأسبوع.`],
+    ['هل أتعلّم من الهاتف؟','نعم، من المتصفح. وتجد مكانك محفوظًا على أي جهاز تدخل منه.'],
+    ['ماذا تثبت الشهادة؟','أنك أتممت دروس الدورة واجتزت اختبارها، بدرجتك وتاريخ نجاحك.'],
+    ['لم أجد ما أريد أن أتعلّمه','اكتب لنا اسم الدورة أو الموضوع، فنعرف ماذا نضيف بعد ذلك.']];
+  return `${bar('about')}<main class="about">
+  <section class="intro pad"><h1 tabindex="-1"><span>نحن مشروع خيري مجاني،</span> <span>يرتّب لك طريق العلم</span> <span>درسًا بعد درس.</span></h1>
+    <div class="intro-say"><p class="lead">الدروس كثيرة، والصعب أن تعرف من أين تبدأ، وأن تكمل بعد أن تبدأ. لذلك رتّبنا لكل علم دورة أولى ثم التي تليها، ولكل دورة أسئلتها وشهادتها.</p>
+    <div class="acts">${start}${S.signed?'':'<span class="soft">بدون تسجيل</span>'}</div></div></section>
+  <section class="set pad"><div class="set-top"><h2>كل ما نعلّمه</h2><p class="soft">${coursesN(all.length)} في ${count(GOALS.length,['علم واحد','علمين','علوم','علمًا'])}: ${lessonsN(sum(c=>c.lessons.length))}، نحو ${hoursN(Math.round(sum(c=>c.total)/60))}. كلما زادت الدروس زاد سُمك الكتاب.</p></div>
+    <ul class="bays">${GOALS.map((x,i)=>`<li class="bay"><div class="books">${x.path.map(k=>COURSES[k]).map(c=>`<button class="spine" style="--n:${thick(c)}" data-go="course" data-course="${c.id}" aria-label="${c.title}، ${lessonsN(c.lessons.length)}" title="${c.title}">${spine(c,TALL[i])}</button>`).join('')}</div><p class="tag"><b>${x.field}</b><span class="soft small">${coursesN(x.path.length)}</span></p></li>`).join('')}</ul></section>
+  <section class="journey pad on-forest" data-tone="deep">${wave('#1C483D')}<h2>من أول درس إلى الشهادة</h2>
+    <ol class="way">${way.map(([t,d],i)=>`<li>${knot(i+1)}<h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
+  <section class="who pad"><div class="who-top"><h2>من وراء ${BRAND}</h2><p class="note">هذه الأماكن محجوزة لبيانات المشروع الحقيقية.</p></div>
+    <ul class="slots">${who.map(([t,d])=>`<li>${slot}<div><h3>${t}</h3><p class="soft">${d}</p></div></li>`).join('')}</ul></section>
+  <section class="faq pad on-mint">${wave('var(--mint)')}<h2>أسئلة قبل أن تبدأ</h2>
+    <dl class="qa">${qa.map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
+    <div class="acts">${start}<button class="line-btn" data-act="contact">تواصل معنا</button></div></section>
+  </main>${foot}${S.signed?tabs(''):''}`};
+
+/* ---------- 2. الدورات ---------- */
+const cases=()=>GOALS.map(x=>`<section class="case"><h2>${x.say}</h2>${shelf(x.path.map(k=>COURSES[k]),(c,i)=>`${x.path.length>1?ORDER[i]+'<br>':''}${about(c)}`)}</section>`).join('');
+const found=()=>{const q=plain(S.find),hits=[];
+  for(const c of Object.values(COURSES)){if(plain(c.title).includes(q))hits.push({c,t:c.title,m:about(c)});c.lessons.forEach((l,i)=>{if(plain(l.t).includes(q))hits.push({c,t:l.t,m:`الدرس ${ar(i+1)} من «${c.title}»، ${minutesN(l.m)}`})})}
+  return hits.length?`<ul class="hits">${hits.slice(0,12).map(h=>`<li><button data-go="course" data-course="${h.c.id}">${book(h.c,null,'46px')}<span><b>${h.t}</b><span class="soft small">${h.m}</span></span></button></li>`).join('')}</ul>`:`<p class="none">لا يوجد درس بهذا الاسم. جرّب كلمة أقصر، مثل «الوضوء» أو «المد».</p>`};
+R.library=()=>`${bar('library')}<main class="pad">
+  <div class="lib-top"><h1 tabindex="-1">ماذا تريد أن تتعلّم؟</h1>
+  <div class="field"><label class="vh" for="fd">ابحث عن درس</label><input id="fd" type="search" class="input" data-type="find" value="${esc(S.find)}" placeholder="ابحث عن درس، مثل: سجود السهو" autocomplete="off"></div></div>
+  <div class="cases" id="cases" aria-live="polite">${S.find.trim()?found():cases()}</div></main>${S.signed?tabs('library'):foot}`;
+TYPE.find=v=>{S.find=v;$('#cases').innerHTML=v.trim()?found():cases()};
+
+/* ---------- 3. صفحة الدورة ---------- */
+const leader=(n,t,d,x='')=>`<span class="n num">${n}</span><span class="t">${t}</span><span class="dots"></span><span class="d num">${d}</span>${x}`;
+R.course=()=>{const c=COURSES[S.course],wk=Math.ceil(c.lessons.length/S.perWeek),end=addDays(new Date(),wk*7);
+  const mine=S.signed&&S.active.c===c.id;return `${bar('library')}<main class="pad"><div class="spread">
+  <section class="leaf">
+    <div class="title-row"><div><h1 tabindex="-1">${c.title}</h1><p class="say2">${c.say}</p><p class="soft">مع ${c.by}</p></div>${book(c,null,'var(--cw)')}</div>
+    <div class="acts"><button class="flap" data-act="firstLesson" data-course="${c.id}">${I.play}${mine?`${g('أكمل','أكملي')} الدرس ${ar(S.active.i+1)}`:S.signed?g('ابدأ الدرس الأول','ابدئي الدرس الأول'):'ابدأ الدرس الأول'}</button>${mine?'':S.signed?`<button class="quiet" data-act="later" data-course="${c.id}" ${S.later.includes(c.id)?'disabled':''}>${S.later.includes(c.id)?'محفوظة لوقت لاحق':g('احفظها لوقت لاحق','احفظيها لوقت لاحق')}</button>`:'<span class="soft">مجاني وبدون تسجيل</span>'}</div>
+    <h2 class="h3">بعد هذه الدورة</h2>
+    <ul class="gains">${c.out.map(o=>`<li><svg viewBox="0 0 20 24" aria-hidden="true"><path d="${almond(10,12,7.5,11,4)}" fill="var(--accent)"/></svg><span>${o}</span></li>`).join('')}</ul>
+    <div class="planner"><h2 class="h3">متى تنتهي منها؟</h2>${seg('perWeek',[[2,'درسان في الأسبوع'],[3,'ثلاثة'],[5,'خمسة']],S.perWeek,'كم درسًا في الأسبوع؟')}
+    <p>تنهيها يوم <b class="num">${dateAr(end)}</b>، ثم الاختبار والشهادة.</p></div>
+  </section>
+  <section class="leaf"><h2>الفهرس</h2>
+    <ol class="fihris">${c.lessons.map((l,i)=>`<li class="${i?'':'open'}">${i?`<div>${leader(ar(i+1),l.t,minutesN(l.m))}</div>`:`<button data-act="firstLesson" data-course="${c.id}">${leader(ar(1),l.t,'مفتوح الآن')}</button>`}</li>`).join('')}
+    <li class="end"><div>${leader('','الاختبار',questionsN(15))}</div></li><li class="end"><div>${leader('','الشهادة باسمك','من '+pct(PASS))}</div></li></ol>
+  </section></div></main>${S.signed?tabs('library'):foot}`};
+ACT.later=d=>{S.later=[d.course,...S.later];draw()};
+
+/* ---------- 4. الحساب ---------- */
+R.join=()=>{const j=S.join,c=COURSES[S.guest?S.active.c:'seerah'];
+  const forms={
+   new:`<h1 tabindex="-1">احفظ مكانك</h1><p class="lead">أنهيت الدرس الأول من «${c.title}». سجّل لتكمل من هنا، ولتصدر الشهادة باسمك.</p>
+     <div class="field"><label for="nm">اسمك كما سيُكتب على الشهادة</label><input id="nm" class="input" data-type="name" value="${esc(S.name)}" placeholder="الاسم بالعربية" maxlength="34" autocomplete="off"></div>
+     ${genderSeg()}
+     <div class="field"><label for="ml">بريدك الإلكتروني</label><input id="ml" class="input" type="email" dir="ltr" data-type="mail" value="${esc(j.mail)}" placeholder="name@example.com" autocomplete="off"></div>
+     <div class="acts"><button class="flap" data-act="toCode">احفظ مكاني</button><button class="quiet" data-act="haveOne">لي حساب من قبل</button></div>`,
+   back:`<h1 tabindex="-1">أهلًا بعودتك</h1><p class="lead">اكتب بريدك، ونرسل لك رمز الدخول. لا توجد كلمة مرور لتتذكّرها.</p>
+     <div class="field"><label for="ml">بريدك الإلكتروني</label><input id="ml" class="input" type="email" dir="ltr" data-type="mail" value="${esc(j.mail)}" placeholder="name@example.com" autocomplete="off"></div>
+     <div class="acts"><button class="flap" data-act="toCode">أرسل الرمز</button><button class="quiet" data-act="newOne">ليس لي حساب</button></div>`,
+   code:`<h1 tabindex="-1">اكتب الرمز</h1><p class="lead">أرسلنا رمزًا من ٦ أرقام إلى <bdi dir="ltr">${esc(j.mail||'name@example.com')}</bdi>.</p>
+     <div class="field"><label class="vh" for="cd">الرمز</label><input id="cd" class="input code num" dir="ltr" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off"></div>
+     <div class="acts"><button class="flap" data-act="enter">ادخل</button><button class="quiet" data-act="newOne">غيّر البريد</button></div>`};
+  return `${guestBar('join')}<main class="join"><section class="join-form pad">${forms[j.step]}</section>
+  <aside class="join-cert pad" data-tone="deep">${toolLines}<div class="sheet-big" data-live="cert">${certFor({c})}</div></aside></main>`};
+TYPE.mail=v=>{S.join.mail=v};
+ACT.toCode=()=>{S.join.step='code';draw(true);$('#cd')?.focus({preventScroll:true})};
+ACT.haveOne=()=>{S.join.step='back';draw(true)};
+ACT.newOne=()=>{S.join.step='new';draw(true)};
+ACT.enter=()=>{if(S.guest){S.guest=false;S.active={c:S.active.c,i:1,at:0,pick:null};S.week=1;S.notes=S.notes.filter(n=>n.k!=='seerah-3')}S.join.step='new';go('today')};
+
+/* ---------- 5. يومي ---------- */
+const pan=c=>`--pan:${LEATHER[c.leather].pan}`;
+const stamp=(on,inner='')=>`<svg class="gem ${on?'on':''}" viewBox="0 0 60 74" aria-hidden="true"><path d="${almond(30,37,25,33,7)}"/>${inner||(on?'<path class="ck" d="M20 38 27.5 45.5 41 29.5"/>':'')}</svg>`;
+const leaves=(c,i,at)=>`<ol class="leaves" role="img" aria-label="أنهيت ${ar(i)} من ${lessonsN(c.lessons.length)}">${c.lessons.map((l,k)=>`<li class="${k<i?'done':k===i?'on':''}" ${k===i?`style="--p:${at}"`:''} title="${ar(k+1)}. ${l.t}"></li>`).join('')}</ol>`;
+const PERWEEK=[[2,'درسان'],[3,'ثلاثة'],[5,'خمسة']];
+R.today=()=>{const a=S.active,c=COURSES[a.c],l=c.lessons[a.i],n=c.lessons.length,mid=a.at>.02,left=Math.max(1,Math.ceil(l.m*(1-a.at))),rest=Math.max(0,S.perWeek-S.week);
+  return `${studentBar('today')}<main>
+  <section class="now pad" data-tone="deep" style="${pan(c)}">${toolLines}
+    <div class="now-say"><p>أهلًا يا ${esc(first())}. ${mid?`وقفت عند الدقيقة ${ar(Math.max(1,Math.floor(l.m*a.at)))} من:`:'درسك التالي جاهز:'}</p>
+      <h1 tabindex="-1">${l.t}</h1><p class="soft">الدرس ${ar(a.i+1)} من «${c.title}»</p>
+      <div class="acts"><button class="flap" data-go="lesson">${I.play}${mid?g('أكمل الدرس','أكملي الدرس'):g('ابدأ الدرس','ابدئي الدرس')}</button><span class="soft">الباقي ${minutesN(left)}</span></div></div>
+    ${book(c,(a.i+a.at)/n)}
+  </section>
+  <section class="day pad">
+    <div class="road"><h2>الطريق إلى الشهادة</h2>${leaves(c,a.i,a.at)}
+      <div class="road-end"><p>أنهيت <b>${a.i?lessonsN(a.i):'٠ درس'}</b>، والباقي <b>${lessonsN(n-a.i)}</b> ثم الاختبار.</p><button class="quiet" data-go="course" data-course="${c.id}">${g('افتح الفهرس','افتحي الفهرس')}</button></div></div>
+    <div class="week"><h2>هدف هذا الأسبوع</h2><div class="gems" role="img" aria-label="أنهيت ${ar(Math.min(S.week,S.perWeek))} من ${ar(S.perWeek)}">${Array.from({length:S.perWeek},(_,i)=>stamp(i<S.week)).join('')}</div>
+      <p>${rest?`${lessonsN(rest)} ويكتمل هدفك.`:'اكتمل هدف الأسبوع.'}</p>${seg('perWeek',PERWEEK,S.perWeek,'هدفك من الدروس كل أسبوع')}</div>
+  </section>
+  <section class="shelf-sec pad" style="padding-top:0"><h2>لوقت لاحق</h2><p class="soft" style="margin-top:-14px">${g('تبدأ','تبدئين')} واحدة منها بعد أن تنهي دورتك الحالية.</p>${shelf(S.later.map(k=>COURSES[k]))}</section></main>${tabs('today')}`};
+
+/* ---------- 6. الدرس ---------- */
+let timer=0;
+const key=()=>`${S.active.c}-${S.active.i}`;
+const quick=()=>{const a=S.active,c=COURSES[a.c];return a.c==='seerah'&&a.i===3?c.ask4:a.i===0?c.ask:null};
+const passed=()=>{const a=S.active,q=quick();return a.at>=WATCHED&&(!q||a.pick===q[2])};
+const nextText=()=>{const a=S.active,n=COURSES[a.c].lessons.length;return a.review?g('ارجع إلى نتيجتك','ارجعي إلى نتيجتك'):S.guest?'احفظ مكانك وأكمل':a.i===n-1?g('ادخل الاختبار','ادخلي الاختبار'):'الدرس التالي'};
+const gate=()=>{const a=S.active,q=quick();return a.at<WATCHED?`يُفتح بعد مشاهدة ${pct(90)} من الدرس. شاهدت ${pct(Math.round(a.at*100))}.`:passed()?'اكتمل الدرس.':g('أجب عن سؤال الدرس لتنتقل لما بعده.','أجيبي عن سؤال الدرس لتنتقلي لما بعده.')};
+const askBox=()=>{const a=S.active,q=quick();if(!q||a.at<WATCHED)return'';const ok=a.pick===q[2];
+  return `<section class="ask"><h2 class="h3">سؤال الدرس: ${q[0]}</h2><div class="opts">${q[1].map((o,i)=>`<button class="opt ${a.pick===i?(ok?'on':'no'):''}" data-act="pick" data-i="${i}" ${ok?'disabled':''}><span class="k">${'أبجد'[i]}</span>${o}${ok&&i===a.pick?`<span class="tick">${I.check}</span>`:''}</button>`).join('')}</div>
+  <p aria-live="polite">${a.pick==null?'':ok?g('أحسنت.','أحسنتِ.'):g('ليست هذه. ارجع للدرس لحظة ثم جرّب مرة أخرى.','ليست هذه. ارجعي للدرس لحظة ثم جرّبي مرة أخرى.')}</p></section>`};
+const noteList=()=>{const mine=S.notes.filter(n=>n.k===key());return mine.length?mine.map(n=>`<li><button class="at num" data-act="seek" data-at="${n.p}">${n.at}</button><span>${esc(n.t)}</span></li>`).join(''):`<li class="soft">لا ملاحظات بعد. ${g('اكتب','اكتبي')} أول ما يلفت نظرك.</li>`};
+R.lesson=()=>{const a=S.active,c=COURSES[a.c],l=c.lessons[a.i],n=c.lessons.length;
+  return `<header class="bar pad focus"><button class="quiet" data-go="${a.review?'exam':S.guest?'home':'today'}">${a.review?'رجوع إلى النتيجة':S.guest?'خروج':'رجوع إلى يومي'}</button><span class="where">${c.title}</span><span class="soft num">${ar(a.i+1)} من ${ar(n)}</span></header>
+  <main class="study pad"><div class="watch">
+    <div class="player ${timer?'playing':''}" id="player" data-tone="deep" style="${pan(c)}">
+      <svg class="poster" viewBox="0 0 960 540" aria-hidden="true"><g transform="rotate(90 480 246)" fill="none" stroke="var(--sun)"><path d="${almond(480,246,176,360,21)}" stroke-width="2.5"/><path d="${almond(480,246,160,334,21)}" opacity=".5"/></g>${pen(l.t,480,222,520,170,190,'#FBF8F0')}</svg>
+      <button class="play" data-act="play" aria-label="${timer?'أوقف الدرس':'شغّل الدرس'}">${timer?I.pause:I.play}</button>
+      <span class="demo">فيديو الدرس (عرض مُسرَّع)</span>
+      <div class="scrub"><i id="fill" style="width:${a.at*100}%"></i><span class="gate90" title="٩٠٪"></span></div><span class="time num" id="time">${clock(l.m*a.at)} / ${clock(l.m)}</span></div>
+    <div class="under"><div><h1 tabindex="-1">${l.t}</h1><p class="soft">مع ${c.by}</p></div>
+      <div class="go"><button class="flap" id="next" data-act="next" ${passed()?'':'disabled'}>${nextText()}</button></div><p class="small soft" id="gate" aria-live="polite">${gate()}</p></div>
+    <div id="ask">${askBox()}</div>
+  </div>
+  <aside class="hashiya"><h2>حاشيتي</h2><ul id="notes">${noteList()}</ul>
+    <form data-form="note"><label for="nt" id="ntl">ملاحظة عند <span class="num" id="ntAt">${clock(l.m*a.at)}</span></label><textarea id="nt" class="input" rows="2" placeholder="${g('اكتب ما لفت نظرك','اكتبي ما لفت نظرك')}"></textarea><button class="line-btn">${g('أضف للحاشية','أضيفي للحاشية')}</button></form><div class="help"><button class="quiet small" data-act="contact">في الدرس مشكلة؟ ${g('أخبرنا','أخبرينا')}</button><div class="contact" id="contact" aria-live="polite"></div></div></aside></main>`};
+const live=()=>{const a=S.active,l=COURSES[a.c].lessons[a.i];if(!$('#player'))return;$('#fill').style.width=a.at*100+'%';$('#time').textContent=`${clock(l.m*a.at)} / ${clock(l.m)}`;$('#ntAt').textContent=clock(l.m*a.at);$('#gate').textContent=gate();$('#next').disabled=!passed()};
+const stop=()=>{clearInterval(timer);timer=0;const p=$('#player');if(p){p.classList.remove('playing');const b=$('.play',p);b.innerHTML=I.play;b.setAttribute('aria-label','شغّل الدرس')}};
+ACT.play=(d,b)=>{if(timer)return stop();if(S.active.at>=1)S.active.at=0;b.innerHTML=I.pause;b.setAttribute('aria-label','أوقف الدرس');$('#player').classList.add('playing');
+  timer=setInterval(()=>{const a=S.active,was=a.at;a.at=Math.min(1,a.at+.0085);live();if(was<WATCHED&&a.at>=WATCHED)$('#ask').innerHTML=askBox();if(a.at>=1)stop()},100)};
+ACT.pick=d=>{S.active.pick=+d.i;$('#ask').innerHTML=askBox();live()};
+ACT.seek=d=>{S.active.at=+d.at;live()};
+ACT.note=f=>{const t=$('textarea',f),a=S.active,l=COURSES[a.c].lessons[a.i];if(!t.value.trim())return t.focus();S.notes.push({k:key(),p:a.at,at:clock(l.m*a.at),l:l.t,t:t.value.trim()});t.value='';$('#notes').innerHTML=noteList();t.focus()};
+ACT.next=()=>{const a=S.active,n=COURSES[a.c].lessons.length;if(a.review){a.review=false;return go('exam')}if(S.guest)return go('join');S.week++;if(a.i===n-1)return go('exam');S.active={c:a.c,i:a.i+1,at:0,pick:null};go('lesson')};
+ACT.leave=()=>{stop();clearInterval(clockT)};
+
+/* ---------- 7. الاختبار ---------- */
+let clockT=0,left=1200;
+const score=()=>Math.round(S.exam.picks.reduce((s,p,i)=>s+(p===EXAM[i].a),0)/EXAM.length*100);
+R.exam=()=>{const e=S.exam,c=COURSES.seerah,top=(r='')=>`<header class="bar pad focus"><button class="quiet" data-go="today">رجوع إلى يومي</button><span class="where">اختبار «${c.title}»</span>${r}</header>`;
+  if(e.step==='terms')return `${top()}<main class="pad quiz"><h1 tabindex="-1">قبل أن ${g('تبدأ','تبدئي')}</h1>
+    <dl class="terms"><div><dt class="num">${ar(15)}</dt><dd>سؤالًا، كلها من دروس هذه الدورة.</dd></div><div><dt class="num">${ar(20)}</dt><dd>دقيقة، والوقت ظاهر أمامك.</dd></div><div><dt class="num">${pct(PASS)}</dt><dd>درجة النجاح. ومن ${pct(HONOUR)} تصدر شهادة تقدير.</dd></div><div><dt class="num">${ar(1)}</dt><dd>يوم واحد قبل الإعادة، وتكون بأسئلة مختلفة.</dd></div></dl>
+    <div class="acts"><button class="flap" data-act="examStart">${g('ابدأ الاختبار','ابدئي الاختبار')}</button><span class="soft">هذه تجربة من ${questionsN(EXAM.length)}</span></div></main>`;
+  if(e.step==='q'){const x=EXAM[e.i],last=e.i===EXAM.length-1;return `${top(`<span class="num clock" id="clock">${clock(left/60)}</span>`)}<main class="pad quiz">
+    <div class="pips" role="img" aria-label="السؤال ${ar(e.i+1)} من ${ar(EXAM.length)}">${EXAM.map((_,i)=>`<i class="${i<e.i?'done':i===e.i?'on':''}"></i>`).join('')}</div>
+    <p class="soft">السؤال ${ar(e.i+1)} من ${ar(EXAM.length)}</p><h1 tabindex="-1">${x.q}</h1>
+    <div class="opts" role="radiogroup" aria-label="${x.q}">${x.o.map((o,i)=>`<button class="opt big ${e.picks[e.i]===i?'on':''}" role="radio" aria-checked="${e.picks[e.i]===i}" data-act="answer" data-i="${i}"><span class="k">${'أبجد'[i]}</span>${o}</button>`).join('')}</div>
+    <div class="acts"><button class="flap" data-act="examNext" ${e.picks[e.i]==null?'disabled':''}>${last?g('أنهِ الاختبار','أنهي الاختبار'):'السؤال التالي'}</button>${e.i?'<button class="quiet" data-act="examBack">السؤال السابق</button>':''}</div></main>`}
+  const s=score(),ok=s>=PASS,miss=EXAM.filter((x,i)=>e.picks[i]!==x.a);
+  return `${top()}<main class="pad quiz"><p class="soft">${ar(EXAM.length-miss.length)} من ${ar(EXAM.length)} إجابات صحيحة</p>
+    <h1 tabindex="-1">${ok?`نجحت بدرجة ${pct(s)}`:`درجتك ${pct(s)}، والنجاح من ${pct(PASS)}`}</h1>
+    ${ok?`<div class="acts"><button class="flap" data-act="claim">${g('استلم شهادتك','استلمي شهادتك')}</button><span class="soft">${s>=HONOUR?'شهادة تقدير':'شهادة إتمام'}</span></div>`:`<p class="lead">أمامك خطوة قصيرة: ${g('راجع','راجعي')} ${miss.length>2?'هذه الدروس':miss.length===2?'هذين الدرسين':'هذا الدرس'}، ويُفتح الاختبار غدًا بأسئلة مختلفة.</p>`}
+    ${miss.length?`<div class="review">${ok?'<h2 class="h3">للمراجعة في وقتك</h2>':''}<ul>${miss.map(x=>`<li><span class="n num">${ar(x.l+1)}</span><span class="t">${c.lessons[x.l].t}</span><button class="${ok?'quiet':'line-btn'}" data-act="reviewIt" data-i="${x.l}">${g('راجعه','راجعيه')}</button></li>`).join('')}</ul></div>`:''}
+    ${ok?'':'<button class="quiet" data-act="examReset">إعادة تجربة النموذج</button>'}</main>`};
+const runClock=()=>{clearInterval(clockT);clockT=setInterval(()=>{left=Math.max(0,left-1);const k=$('#clock');if(k)k.textContent=clock(left/60);if(!left){S.exam.step='end';draw(true)}},1000)};
+ACT.examStart=()=>{S.exam={step:'q',i:0,picks:[]};left=1200;draw(true);runClock()};
+ACT.answer=d=>{S.exam.picks[S.exam.i]=+d.i;draw();$(`.opt[data-i="${d.i}"]`,stage).focus({preventScroll:true})};
+ACT.examNext=()=>{const e=S.exam;if(e.i<EXAM.length-1)e.i++;else{e.step='end';clearInterval(clockT)}draw(true);$('h1',stage).focus({preventScroll:true})};
+ACT.examBack=()=>{S.exam.i--;draw(true)};
+ACT.examReset=()=>{S.exam={step:'terms',i:0,picks:[]};draw(true)};
+ACT.claim=()=>{S.grade=score();S.exam={step:'terms',i:0,picks:[]};S.earned=true;go('cert')};
+ACT.reviewIt=d=>{S.active={c:'seerah',i:+d.i,at:0,pick:null,review:true};go('lesson')};
+
+/* ---------- 8. الشهادة ---------- */
+const petals=(()=>{let r=77;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,C=[CC.sun,CC.mint,CC.cream,CC.sage];return Array.from({length:34},(_,i)=>`<i style="left:${f1(rnd()*100)}%;--s:${f1(9+rnd()*12)}px;--c:${C[i%4]};--d:${f1(6+rnd()*5)}s;--w:${f1(rnd()*5)}s;--dx:${f1(rnd()*160-80)}px;--r:${Math.round(rnd()*900-450)}deg"></i>`).join('')})();
+const SHARE=()=>{const k=certOf(S.no);return `الحمد لله، أتممت دورة «${k.c.title}» على ${BRAND} بدرجة ${pct(k.grade)}. الدورة مجانية، وأول درس فيها مفتوح بدون تسجيل.`};
+R.cert=()=>{const k=certOf(S.no),c=k.c,path=GOALS.find(x=>x.id===c.goal).path,nx=COURSES[path[path.indexOf(c.id)+1]||S.later.find(x=>x!==c.id)];return `${studentBar('')}<main>
+  <section class="joy pad" data-tone="deep"><div class="petals" aria-hidden="true">${petals}</div>
+    <div class="joy-say"><h1 tabindex="-1" class="mabrouk">مبارك يا ${esc(first())}</h1><p class="lead">أتممت «${c.title}» بدرجة ${pct(k.grade)}.</p>
+      <div class="acts"><button class="flap" data-act="shareOpen">${g('شارك شهادتك','شاركي شهادتك')}</button><button class="quiet" data-act="download">${g('نزّلها','نزّليها')}</button></div>
+      <div id="share" aria-live="polite">${S.share?shareBox():''}</div></div>
+    <div class="joy-cert sheet-big">${certFor({no:k.no})}</div></section>
+  <section class="after pad nextbook">${book(nx,null,'clamp(96px,14cqi,150px)')}<div><h2>الدورة التالية</h2><p><b>${nx.title}</b>: ${nx.say}</p><p class="soft">${about(nx)}</p><button class="line-btn" data-go="course" data-course="${nx.id}">${g('افتح الدورة','افتحي الدورة')}</button></div></section></main>${tabs('')}`};
+const shareBox=()=>`<div class="sharebox"><p>${SHARE()}</p><div class="acts"><button class="line-btn" data-act="copy">${g('انسخ الرسالة','انسخي الرسالة')}</button><button class="line-btn" data-act="wa">${g('أرسلها لصديق','أرسليها لصديقة')}</button></div><p class="small soft">${S.share==='copied'?'نُسخت الرسالة.':S.share==='sent'?'هنا تفتح تطبيقات المشاركة على الجهاز، ومعها الرسالة وصورة الشهادة ورابط الدورة.':''}</p></div>`;
+ACT.shareOpen=()=>{S.share=S.share?'':'open';$('#share').innerHTML=S.share?shareBox():''};
+ACT.copy=async()=>{try{await navigator.clipboard.writeText(SHARE());S.share='copied'}catch{S.share='open'}$('#share').innerHTML=shareBox()};
+ACT.wa=()=>{S.share='sent';$('#share').innerHTML=shareBox()};
+ACT.download=async(d,b)=>{const was=b.textContent;b.textContent='لحظة…';try{const svg=certFor({no:S.no,sample:true}).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2828" `),img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();const k=document.createElement('canvas');k.width=2000;k.height=2828;k.getContext('2d').drawImage(img,0,0,2000,2828);const a=document.createElement('a');a.download=`شهادة ${who()}.png`;a.href=k.toDataURL('image/png');a.click();b.textContent='نزلت على جهازك'}catch{b.textContent=was}};
+
+/* ---------- 9. سجلّي ---------- */
+R.record=()=>{const done=['ZA-2026-0193','ZA-2026-0307',...(S.earned?[NO]:[])].map(certOf),a=S.active,on=COURSES[a.c],open=!done.some(k=>k.c===on),ls=done.reduce((s,k)=>s+k.c.lessons.length,0)+(open?a.i:0),mn=done.reduce((s,k)=>s+k.c.total,0),nx=COURSES[S.later[0]];
+  const marks=[['أول درس','✓'],['أول دورة','✓'],['أول تقدير','✓'],[`${ar(50)} درسًا`,ls>=50?'✓':ar(ls)]];
+  return `${studentBar('record')}<main class="pad rec"><div class="rec-top"><div><h1 tabindex="-1">سجلّ ${esc(who())}</h1><p class="soft">${coursesN(done.length)}، ${lessonsN(ls)}، ${hoursN(Math.round(mn/60))} من العلم</p></div>
+    <button class="flap" data-go="course" data-course="${nx.id}">${g('ابدأ دورتك التالية','ابدئي دورتك التالية')}</button></div>
+  <section class="rec-shelf"><div class="rowwrap"><ul class="row">${done.map(k=>`<li><button class="bk" data-go="cert" data-no="${k.no}"><span class="sheet" aria-hidden="true">${certFor({no:k.no})}</span><span class="t">${k.c.title}</span><span class="m">${pct(k.grade)}، ${k.grade>=HONOUR?'شهادة تقدير':'شهادة إتمام'}</span></button></li>`).join('')}${open?`<li><button class="bk" data-go="today"><span class="sheet next" aria-hidden="true"><svg viewBox="-60 -62 120 124">${`<circle r="44"/><path d="${almond(0,0,17,24,7)}"/>`}</svg></span><span class="t">${on.title}</span><span class="m">الباقي ${lessonsN(on.lessons.length-a.i)}</span></button></li>`:''}</ul></div></section>
+  <div class="rec-grid"><section><h2>حاشيتي</h2><ul class="allnotes">${S.notes.map(n=>`<li><span class="at">${n.l} <span class="num">${n.at}</span></span><span>${esc(n.t)}</span></li>`).join('')||'<li class="soft">ملاحظاتك في الدروس تتجمّع هنا.</li>'}</ul></section>
+    <section><h2>محطات</h2><ul class="marks">${marks.map(([t,v])=>`<li>${v==='✓'?stamp(1):stamp(0,`<text x="30" y="45" text-anchor="middle" font-size="21" font-weight="700" fill="var(--ink)">${v}</text>`)}<span>${t}</span></li>`).join('')}</ul></section>
+    <section class="acc"><h2>حسابي</h2><div class="field"><label for="nm">اسمي على الشهادات القادمة</label><input id="nm" class="input" data-type="name" value="${esc(S.name)}" maxlength="34" autocomplete="off"></div>
+      <div class="field"><span class="lab">هدفي كل أسبوع</span>${seg('perWeek',PERWEEK,S.perWeek,'هدفي كل أسبوع')}</div>
+      <label class="check"><input type="checkbox" checked> ذكّرني بالبريد إذا توقفت أسبوعًا</label>
+      <button class="quiet" data-go="about">من نحن</button></section></div></main>${tabs('record')}`};
+
+/* ---------- admin ---------- */
+const TEAM=[['desk','متابعة اليوم'],['studio','استوديو الدورة'],['people','الطلاب']];
+const adminBar=c=>`<header class="bar pad"><button class="brand" data-go="desk">${mark}<span>${BRAND} <small>الإدارة</small></span></button>${TEAM.map(([i,t])=>`<button class="nav only-wide" data-go="${i}" ${cur(c,i)}>${t}</button>`).join('')}</header>`;
+const adminTabs=c=>`<nav class="tabs only-slim" aria-label="صفحات الإدارة">${TEAM.map(([i,t])=>`<button data-go="${i}" ${cur(c,i)}>${t}</button>`).join('')}</nav>`;
+const big=n=>ar(n.toLocaleString('en-US')).replaceAll(',','٬');
+const studentsN=n=>count(n,['طالب واحد','طالبان','طلاب','طالبًا']);
+const stoppedN=n=>`${studentsN(n)} ${n===1?'توقف':n===2?'توقفا':'توقفوا'}`;
+const MIN_Q=30,PER_LESSON=3;
+S.counts=[4,4,4,4,4,4,2,0];S.draft=0;S.published=false;S.done={};S.view='stuck';S.picked=[0,1,2];S.sent=[];S.revoked=[];
+const total=()=>S.counts.reduce((a,b)=>a+b,0),missing=()=>Math.max(MIN_Q-total(),S.counts.reduce((a,b)=>a+Math.max(0,PER_LESSON-b),0));
+
+/* ---------- 11. متابعة اليوم ---------- */
+const STUCK=[{n:'أحمد سمير',c:'seerah',at:10,d:9},{n:'سارة عادل',f:1,c:'salah',at:11,d:7},{n:'عمر خالد',c:'seerah',at:10,d:12},{n:'هبة مصطفى',f:1,c:'makharij',at:5,d:7},{n:'نور علي',f:1,c:'ahkam',at:3,d:8},{n:'زياد فؤاد',c:'amma',at:2,d:14}];
+const need=()=>{const w=STUCK.filter((_,i)=>!S.sent.includes(i)),m=missing();return [
+  {id:'near',t:`${stoppedN(w.length)} أسبوعًا أو أكثر${w.length>1?`، وأقربهم بينه وبين الشهادة ${lessonsN(Math.min(...w.map(s=>COURSES[s.c].lessons.length-s.at)))}`:''}.`,b:'ذكّرهم',go:'people',ok:w.length?'':'وصل التذكير لكل من توقف.'},
+  {id:'quiz',t:m?`دورة «فقه الصيام» ${m<3?'ينقصها':'تنقصها'} ${questionsN(m)} لتُنشر.`:'دورة «فقه الصيام» اكتملت، وتنتظر النشر.',b:m?'أكمل الأسئلة':'راجع وانشر',go:'studio',ok:S.published?'نُشرت دورة «فقه الصيام».':''},
+  {id:'name',t:'كريم سامي يطلب تصحيح اسمه على الشهادة إلى «كريم سامي عبد الله».',b:'وافق',ok:S.done.name?'صُحّح الاسم وأُعيد إصدار الشهادة.':''},
+  {id:'sound',t:`${ar(3)} رسائل عن صوت منخفض في درس «الميم الساكنة».`,b:'اطلب تسجيلًا أوضح',ok:S.done.sound?'أُرسل الطلب إلى أ. محمود رشاد.':''}]};
+const PATH=[['شاهدوا أول درس',4960,12400,'زائر'],['حفظوا مكانهم',1320,4960,'شاهدوا درسًا'],['أنهوا دورة',210,1320,'سجّلوا'],['شاركوا الشهادة',95,210,'تخرّجوا']].map(([t,n,of,w])=>({t,n,of,w,r:n/of}));
+const weak=PATH.reduce((a,b)=>b.r<a.r?b:a);
+R.desk=()=>{const rows=need(),open=rows.filter(r=>!r.ok),lead=open[0];
+  return `${adminBar('desk')}<main class="pad desk-pg"><section class="todo"><h1 tabindex="-1">${open.length?`${count(open.length,['أمر واحد ينتظر','أمران ينتظران','أمور تنتظر','أمرًا ينتظر'])} قرارك`:'لا شيء ينتظرك اليوم'}</h1>
+    <ul>${rows.map(r=>r.ok?`<li class="ok"><span class="tick">${I.check}</span><p>${r.ok}</p></li>`:`<li><p>${r.t}</p><button class="${r===lead?'flap':'line-btn'}" ${r.go?`data-go="${r.go}"`:`data-act="settle" data-id="${r.id}"`}>${r.b}</button></li>`).join('')}</ul></section>
+  <section class="flow"><h2>رحلة الطالب هذا الشهر</h2><p>أضعف خطوة: <b>إنهاء الدورة</b>. من كل ${ar(100)} ${weak.w}، ${ar(Math.round(weak.r*100))} فقط أنهوا دورة.</p>
+    <ol>${PATH.map(p=>`<li class="${p===weak?'weak':''}"><div><span>${p.t}</span><b>${pct(Math.round(p.r*100))}</b></div><span class="meter"><i style="width:${p.r*100}%"></i></span><span class="small soft">${big(p.n)} من ${big(p.of)} ${p.w}</span></li>`).join('')}</ol>
+    <button class="quiet" data-go="people">من توقف قبل النهاية؟</button></section></main>${adminTabs('desk')}`};
+ACT.settle=d=>{S.done[d.id]=1;draw()};
+
+/* ---------- 12. استوديو الدورة ---------- */
+const DRAFTS=[{l:6,q:'متى تُخرج زكاة الفطر؟',o:['قبل صلاة العيد','بعد العيد بأسبوع','يوم عرفة','أول المحرّم'],a:0},
+  {l:7,q:'كم يومًا من شوال يُستحب صيامها بعد رمضان؟',o:['ثلاثة','ستة','عشرة','خمسة عشر'],a:1},
+  {l:7,q:'أي يومين من كل أسبوع يُستحب صيامهما؟',o:['السبت والأحد','الثلاثاء والأربعاء','الاثنين والخميس','الجمعة والسبت'],a:2},
+  {l:7,q:'أي يوم يُستحب صيامه لغير الحاج؟',o:['يوم عيد الفطر','يوم عيد الأضحى','أول أيام التشريق','يوم عرفة'],a:3}];
+R.studio=()=>{const c=COURSES.siyam,m=missing(),t=total(),x=DRAFTS[S.draft]||{l:7,q:'',o:['','','',''],a:0};
+  const steps=[['الدروس',`${lessonsN(c.lessons.length)}، بالترتيب`,1],['الأسئلة',m?`${ar(t)} من ${ar(MIN_Q)}`:`${questionsN(t)}`,!m],['الشهادة','جاهزة باسم الدورة',1],['النشر',S.published?'الدورة على الرف الآن':m?`الناقص ${questionsN(m)}`:'جاهزة للنشر',S.published]];
+  return `${adminBar('studio')}<main class="pad studio"><div class="st-top">${book(c,null,'clamp(74px,8.5cqi,96px)')}<div><h1 tabindex="-1">${c.title}</h1><p class="soft">مع ${c.by}، ضمن هدف «${GOALS[0].say}»</p></div>
+    <button class="${m||S.published?'line-btn':'flap'}" data-act="publish" ${m||S.published?'disabled':''}>${S.published?'نُشرت':m?`انشر بعد ${questionsN(m)}`:'انشر الدورة'}</button></div>
+  <ol class="stages">${steps.map(([a,b,ok],i)=>`<li class="${ok?'ok':i===(m?1:3)?'on':''}">${ok?`<span class="tick">${I.check}</span>`:`<span class="no num">${ar(i+1)}</span>`}<span><b>${a}</b><span class="small">${b}</span></span></li>`).join('')}</ol>
+  <div class="st-grid">${m?`<form class="editor" data-form="saveQ"><h2>سؤال جديد</h2>
+      <div class="field"><label for="ql">من أي درس؟</label><select id="ql" class="input">${c.lessons.map((l,i)=>`<option value="${i}" ${i===x.l?'selected':''}>${ar(i+1)}. ${l.t}</option>`).join('')}</select></div>
+      <div class="field"><label for="qq">السؤال</label><input id="qq" class="input" value="${x.q}" autocomplete="off"></div>
+      <fieldset class="answers"><legend>الإجابات. علّم على الصحيحة</legend>${x.o.map((o,i)=>`<div class="ans"><label><input type="radio" name="right" value="${i}" ${i===x.a?'checked':''}><span class="k">${'أبجد'[i]}</span><span class="vh">الإجابة الصحيحة ${'أبجد'[i]}</span></label><input class="input" aria-label="الإجابة ${'أبجد'[i]}" value="${o}" autocomplete="off"></div>`).join('')}</fieldset>
+      <div class="save"><button class="flap">احفظ السؤال</button><span class="soft" id="qmsg" aria-live="polite">${S.draft?'حُفظ. ':''}الناقص ${questionsN(m)}</span></div></form>`
+    :`<section class="editor ready"><h2>${S.published?'الدورة على الرف الآن':'اكتمل بنك الأسئلة'}</h2><p>${S.published?'يراها الطالب في صفحة الدورات، وأول درس فيها مفتوح للجميع.':'كل درس له ثلاثة أسئلة على الأقل، والإعادة ستأتي بأسئلة مختلفة. راجع الدورة ثم انشرها.'}</p>${S.published?'<button class="line-btn" data-go="library">شاهدها على الرف</button>':'<button class="flap" data-act="publish">انشر الدورة</button>'}</section>`}
+    <section class="cover-q"><h2>أسئلة كل درس</h2><p class="soft">ثلاثة على الأقل لكل درس.</p><ol>${c.lessons.map((l,i)=>`<li class="${S.counts[i]<PER_LESSON?'low':''}"><span class="t">${l.t}</span><span class="dotsq" aria-hidden="true">${Array.from({length:Math.max(PER_LESSON,S.counts[i])},(_,k)=>`<i class="${k<S.counts[i]?'f':''}"></i>`).join('')}</span><b class="num">${ar(S.counts[i])}</b></li>`).join('')}</ol></section></div></main>${adminTabs('studio')}`};
+ACT.saveQ=f=>{const q=$('#qq',f),blank=[q,...f.querySelectorAll('.ans .input')].find(i=>!i.value.trim());if(blank){$('#qmsg').textContent='اكتب السؤال والإجابات الأربع أولًا.';return blank.focus()}
+  S.counts[+$('#ql',f).value]++;S.draft++;draw();($('#qq')||$('.editor .flap'))?.focus({preventScroll:true})};
+ACT.publish=()=>{S.published=true;draw(true)};
+
+/* ---------- 13. الطلاب ---------- */
+const GRADS=[['منى إبراهيم','تفسير جزء عمّ',92,'ZA-2026-0417'],['كريم سامي','مخارج الحروف',84,'ZA-2026-0416'],['ليلى حسن','فقه الطهارة والصلاة',96,'ZA-2026-0415']];
+const CREW=[['مدير المنصة','ينشر الدورات ويتابع الطلاب'],['د. محمد علي','يضيف الدروس والأسئلة في دوراته فقط'],['أ. محمود رشاد','يراجع الأسئلة قبل النشر']];
+const msg=s=>{const c=COURSES[s.c],n=c.lessons.length-s.at;return `أهلًا ${s.n.split(' ')[0]}، بينك وبين شهادة «${c.title}» ${lessonsN(n)}${n<3?' فقط':''}. مكانك محفوظ عند درس «${c.lessons[s.at].t}».`};
+R.people=()=>{const wait=STUCK.filter((_,i)=>!S.sent.includes(i)).length,pk=S.picked.filter(i=>!S.sent.includes(i)),v=S.view;
+  const head={stuck:wait?`${stoppedN(wait)} أسبوعًا أو أكثر`:'وصل التذكير للجميع',grads:'آخر من تخرّجوا',crew:'فريق المنصة'}[v];
+  const body={stuck:()=>`<div class="pp-grid"><ul class="pp">${STUCK.map((s,i)=>{const c=COURSES[s.c],n=c.lessons.length,sent=S.sent.includes(i);return `<li class="${sent?'sent':''}"><label><input type="checkbox" data-pick="${i}" ${sent?'disabled':''} ${pk.includes(i)?'checked':''}><span class="w"><b>${s.n}</b><span class="small soft">${sent?'أُرسل التذكير اليوم':`${s.f?'وقفت':'وقف'} عند «${c.lessons[s.at].t}» منذ ${daysN(s.d)}`}</span></span></label><span class="r"><span class="small">الباقي ${lessonsN(n-s.at)}</span><span class="meter" aria-hidden="true"><i style="width:${s.at/n*100}%"></i></span></span></li>`}).join('')}</ul>
+      <aside class="send">${pk.length?`<h2>الرسالة التي ستصل</h2><p class="bubble">${msg(STUCK[pk[0]])}</p><button class="flap" data-act="remind">${`أرسل التذكير إلى ${studentsN(pk.length)}`.replace('طالبان','طالبين')}</button>`:`<h2>${wait?'اختر من تذكّره':'انتهى العمل هنا'}</h2><p class="soft">${wait?'علّم على الأسماء، وتظهر لك الرسالة قبل إرسالها.':'يظهر الطالب هنا مرة أخرى إذا توقف أسبوعًا كاملًا.'}</p>`}</aside></div>`,
+   grads:()=>`<ul class="pp">${GRADS.map(([n,c,s,no],i)=>`<li class="${S.revoked.includes(i)?'sent':''}"><span class="w"><b>${n}</b><span class="small soft">${c}، ${pct(s)}، <bdi dir="ltr" class="num">${no}</bdi></span></span><span class="r2">${S.revoked.includes(i)?'<span class="small">أُلغيت، ولم تعد في سجلّ الطالب</span>':`<button class="quiet" data-act="revoke" data-i="${i}">ألغِ الشهادة</button>`}</span></li>`).join('')}</ul>`,
+   crew:()=>`<ul class="pp">${CREW.map(([n,r])=>`<li><span class="w"><b>${n}</b><span class="small soft">${r}</span></span></li>`).join('')}</ul>`}[v]();
+  return `${adminBar('people')}<main class="pad people"><div class="pp-top"><h1 tabindex="-1">${head}</h1>${seg('view',[['stuck','توقفوا'],['grads','تخرّجوا'],['crew','الفريق']],v,'من تريد أن ترى؟')}</div>${body}</main>${adminTabs('people')}`};
+document.addEventListener('change',e=>{const i=e.target.dataset.pick;if(i==null)return;S.picked=e.target.checked?[...S.picked,+i].sort():S.picked.filter(x=>x!==+i);draw();stage.querySelector(`[data-pick="${i}"]`)?.focus({preventScroll:true})});
+ACT.remind=()=>{S.sent=[...S.sent,...S.picked.filter(i=>!S.sent.includes(i))];S.picked=[];draw()};
+ACT.revoke=d=>{S.revoked.push(+d.i);draw()};
+
+/* ---------- each page: one job ---------- */
+const PAGES=[
+ {id:'home',group:'الزائر',name:'الرئيسية',job:'توصّل الزائر لأول درس يناسبه في أقل من دقيقة.',who:'زائر مش عارف يبدأ منين',act:'شاهد الدرس الأول',rule:'أول درس في أي دورة مفتوح من غير حساب'},
+ {id:'library',group:'الزائر',name:'الدورات',job:'تخلّيه يختار بالهدف اللي عايزه، مش باسم العلم.',who:'زائر أو طالب بيدوّر',act:'يفتح دورة',rule:'كل هدف له دورات بترتيب: الأولى قبل التانية'},
+ {id:'course',group:'الزائر',name:'صفحة الدورة',job:'تقنعه إن الدورة تستاهل وقته، وتقوله هيخلّص إمتى.',who:'واحد محتار يبدأ ولا لأ',act:'ابدأ الدرس الأول',rule:'الفهرس كله ظاهر، والدروس بتتفتح بالترتيب'},
+ {id:'join',group:'الزائر',name:'الحساب',job:'تحفظ مكانه بعد ما يجرّب، مش تقفل الباب قبلها.',who:'زائر خلّص أول درس',act:'احفظ مكاني',rule:'من غير كلمة سر: رمز بيوصل على الإيميل'},
+ {id:'about',group:'الزائر',name:'من نحن',job:'تشرح المشروع كله في صفحة واحدة، وتطمّنه يبدأ.',who:'زائر أول مرة يسمع عننا',act:'شاهد الدرس الأول',rule:'أي رقم فيها بيتحسب من الدورات نفسها'},
+ {id:'today',group:'الطالب',name:'يومي',job:'ترجّعه لمكانه في ضغطة واحدة.',who:'طالب راجع يكمّل',act:'أكمل الدرس',rule:'دورة واحدة شغّالة، والباقي محفوظ لوقت لاحق'},
+ {id:'lesson',group:'الطالب',name:'الدرس',job:'تخلّيه يركّز ويخلّص الدرس للآخر.',who:'طالب بيتفرّج',act:'الدرس التالي',rule:'الدرس يتحسب لما يتفرّج على ٩٠٪ منه'},
+ {id:'exam',group:'الطالب',name:'الاختبار',job:'تتأكد إنه فهم، ولو وقع تقوله يراجع إيه.',who:'طالب خلّص دروس الدورة',act:'السؤال التالي',rule:'النجاح من ٧٠٪، والإعادة بعد يوم بأسئلة تانية'},
+ {id:'cert',group:'الطالب',name:'الشهادة',job:'تفرّحه وتخلّيه يشاركها.',who:'طالب لسه ناجح',act:'شارك شهادتك',rule:'٩٠٪ أو أكتر: شهادة تقدير. أقل: شهادة إتمام'},
+ {id:'record',group:'الطالب',name:'سجلّي',job:'تجمع كل اللي أنجزه في مكان واحد يفتخر بيه.',who:'طالب عايز يشوف حصيلته',act:'ابدأ دورتك التالية',rule:'الشهادات والملاحظات والإعدادات كلها هنا'},
+  {id:'desk',group:'الإدارة',name:'متابعة اليوم',job:'تقولك إيه اللي محتاج قرارك النهارده.',who:'مدير المنصة',act:'زرار القرار في كل سطر',rule:'اللي مش محتاج قرار مبيظهرش'},
+ {id:'studio',group:'الإدارة',name:'استوديو الدورة',job:'تطلّع دورة كاملة: دروس وأسئلة وشهادة.',who:'اللي بيجهّز المحتوى',act:'احفظ السؤال',rule:'مفيش نشر قبل ٣٠ سؤال، ٣ على الأقل لكل درس'},
+ {id:'people',group:'الإدارة',name:'الطلاب',job:'تعرّفك مين وقف وفين، وترجّعه.',who:'مدير المنصة',act:'أرسل التذكير',rule:'تذكير واحد في الأسبوع لكل طالب'}];
+const $=(s,r=document)=>r.querySelector(s),stage=$('#stage');
+const ready=PAGES.filter(p=>R[p.id]);
+const pair=(k,opts)=>`<div class="two" role="group" aria-label="الجهاز">${opts.map(([v,t])=>`<button data-act="view" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('')}</div>`;
+function frame(){
+  const groups=[...new Set(ready.map(p=>p.group))],p=PAGES.find(x=>x.id===S.screen);
+  $('#pages').innerHTML=groups.map(x=>`<section><h2>${x}</h2><ul>${ready.filter(p=>p.group===x).map(p=>`<li><button data-go="${p.id}" ${cur(p.id,S.screen)}>${p.name}</button></li>`).join('')}</ul></section>`).join('');
+  $('#jump').innerHTML=groups.map(x=>`<optgroup label="${x}">${ready.filter(p=>p.group===x).map(p=>`<option value="${p.id}" ${p.id===S.screen?'selected':''}>${p.name}</option>`).join('')}</optgroup>`).join('');
+  $('#sw-rail').innerHTML=pair('device',[['full','كمبيوتر'],['phone','موبايل']]);
+  $('#job').innerHTML=`<b>${p.name}</b><span>${p.job}</span>`;
+  $('#facts').innerHTML=[['لمين',p.who],['الزرار الأساسي',p.act],['القاعدة',p.rule]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('#wrap').dataset.device=S.device;
+}
+const mark_url=()=>{try{history.replaceState(null,'',`#${S.screen}/${S.device}`)}catch{}};
+function draw(top){
+  const y=stage.scrollTop;
+  stage.innerHTML=`<div class="screen" data-screen="${S.screen}">${R[S.screen]()}</div>`;frame();mark_url();
+  stage.scrollTo({top:top?0:y,behavior:'instant'});AFTER[S.screen]?.(!!top);
+}
+function visitorOrStudent(id){const mine=['today','exam','cert','record'].includes(id);if(['home','join'].includes(id))S.signed=false;if(mine)S.guest=false;if(mine||(id==='lesson'&&!S.guest))S.signed=true}
+function go(id,d={}){if(!R[id])return;if(d.course)S.course=d.course;if(id==='cert'){S.no=d.no||NO;S.share=''}ACT.leave?.(id);visitorOrStudent(id);S.screen=id;draw(true);stage.querySelector('h1')?.focus({preventScroll:true})}
+ACT.view=d=>{S[d.k]=d.v;frame();mark_url();$(`#sw-rail [data-v="${d.v}"]`)?.focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-act]');if(!b||b.disabled||b.matches('form'))return;if(b.dataset.act)ACT[b.dataset.act]?.(b.dataset,b);if(b.dataset.go)go(b.dataset.go,b.dataset)});
+document.addEventListener('submit',e=>{e.preventDefault();ACT[e.target.dataset.form]?.(e.target)});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='jump')return go(t.value);
+  if(t.dataset.set){const k=t.dataset.set;S[k]=/^\d+$/.test(t.value)?+t.value:t.value;draw();stage.querySelector(`[data-set="${k}"]${t.type==='radio'?`[value="${t.value}"]`:''}`)?.focus({preventScroll:true})}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.type)TYPE[t.dataset.type]?.(t.value,t)});
+addEventListener('hashchange',()=>{read();draw(true)});
+function read(){const [s,d]=location.hash.slice(1).split('/');if(R[s]){S.screen=s;visitorOrStudent(s)}if(d==='full'||d==='phone')S.device=d}
+document.title=`${BRAND}: الشكل والمنطق الجديد`;read();draw(true);
+
+</script>
+</body>
+</html>
