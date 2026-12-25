@@ -9,7 +9,10 @@
 
 <section class="page-heading courses-page-heading">
     <div><span class="eyebrow">المحتوى التعليمي</span><h1>إدارة الكورسات</h1><p>راجع محتوى المنصة وعدّله أو أضف كورساً جديداً.</p></div>
-    <a asp-action="Create" asp-controller="Course" class="btn btn-primary"><i class="fas fa-plus ms-2"></i>إضافة كورس جديد</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" asp-controller="CourseQuiz" class="btn btn-secondary"><i class="fas fa-list-check ms-2"></i>اختبارات الكورسات</a>
+        <a asp-action="Create" asp-controller="Course" class="btn btn-primary"><i class="fas fa-plus ms-2"></i>إضافة كورس جديد</a>
+    </div>
 </section>
 
 <section class="course-summary" aria-label="ملخص الكورسات">

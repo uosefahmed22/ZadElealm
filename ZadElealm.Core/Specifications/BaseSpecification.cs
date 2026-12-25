@@ -17,6 +17,7 @@ namespace ZadElealm.Core.Specifications
         public int Skip { get; set; }
         public bool IsPagingEnabled { get; set; }
         public bool IsSplitQuery { get; private set; }
+        public bool ReadsRemovedRelations { get; private set; }
 
         public BaseSpecification()
         {
@@ -34,6 +35,14 @@ namespace ZadElealm.Core.Specifications
         protected void ApplySplitQuery()
         {
             IsSplitQuery = true;
+        }
+        /// <summary>
+        /// Also reads related rows that were removed since. For what a student earned, which outlives the quiz it
+        /// was earned in. Removed rows of the entity itself stay hidden.
+        /// </summary>
+        protected void IncludeRemovedRelations()
+        {
+            ReadsRemovedRelations = true;
         }
         public void AddOrderBy(Expression<Func<T, object>> orderBy)
         {

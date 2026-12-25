@@ -20,7 +20,9 @@ namespace ZadElealm.Core.Specifications
             }
 
             // 2. Start with the input query
-            var query = inputQuery;
+            var query = specification.ReadsRemovedRelations
+                ? inputQuery.IgnoreQueryFilters().Where(entity => !entity.IsDeleted)
+                : inputQuery;
 
             // 3. Apply the criteria from the specification if it exists
             if (specification.Criteria != null)

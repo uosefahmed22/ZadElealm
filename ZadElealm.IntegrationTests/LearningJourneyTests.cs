@@ -302,6 +302,49 @@ public class LearningJourneyTests : IClassFixture<ZadElealmApiFactory>
             .AnyAsync(certificate => certificate.Name == "شهادة سابقة" && certificate.QuizId == seeded.QuizId));
     }
 
+    [Fact]
+    public async Task RemovingACourseQuiz_HidesItAndKeepsWhatStudentsEarned()
+    {
+        using var client = CreateAuthenticatedClient();
+        var seeded = await SeedLearningJourneyAsync();
+        await client.PostAsync($"/api/Enrollment/{seeded.CourseId}", null);
+        await UpdateProgressAsync(client, seeded.FirstVideoId, 85);
+        await UpdateProgressAsync(client, seeded.SecondVideoId, 85);
+        var answer = await ReadFirstQuizAnswerAsync(await client.GetAsync($"/api/Quiz/{seeded.QuizId}"));
+        var submission = await client.PostAsJsonAsync("/api/Quiz/submit", new
+        {
+            quizId = seeded.QuizId,
+            studentAnswers = new[] { new { questionId = answer.QuestionId, choiceId = answer.ChoiceId } }
+        });
+        Assert.Equal(HttpStatusCode.OK, submission.StatusCode);
+
+        string[] earned = ["/api/Certificate/user", "/api/Achievements/mine", "/api/Rank/calculate"];
+        var before = new List<string>();
+        foreach (var page in earned)
+            before.Add(await client.GetStringAsync(page));
+        Assert.Contains("اختبار رحلة التعلم", JsonDocument.Parse(before[0]).RootElement.GetProperty("data")[0].GetProperty("quizName").GetString());
+
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await dbContext.Quizzes.SingleAsync(quiz => quiz.Id == seeded.QuizId)).IsDeleted = true;
+            await dbContext.SaveChangesAsync();
+        }
+
+        for (var index = 0; index < earned.Length; index++)
+            Assert.Equal(before[index], await client.GetStringAsync(earned[index]));
+
+        using var certificates = JsonDocument.Parse(before[0]);
+        var address = certificates.RootElement.GetProperty("data")[0].GetProperty("pdfUrl").GetString();
+        // The tests issue certificates without a file, so this answer means the certificate itself was found.
+        using var file = JsonDocument.Parse(await (await client.GetAsync(address)).Content.ReadAsStringAsync());
+        Assert.Equal("ملف الشهادة غير موجود", file.RootElement.GetProperty("message").GetString());
+
+        using var course = JsonDocument.Parse(await client.GetStringAsync($"/api/Course/{seeded.CourseId}"));
+        Assert.Empty(course.RootElement.GetProperty("data").GetProperty("quizzes").EnumerateArray());
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/Quiz/{seeded.QuizId}")).StatusCode);
+    }
+
     private static async Task<QuizAnswer> ReadFirstQuizAnswerAsync(HttpResponseMessage response)
     {
         using var quiz = JsonDocument.Parse(await response.Content.ReadAsStringAsync());

@@ -15,5 +15,6 @@ namespace ZadElealm.Core.Specifications
         public int Skip { get; set; }
         public bool IsPagingEnabled { get; set; }
         public bool IsSplitQuery { get; }
+        public bool ReadsRemovedRelations { get; }
     }
 }

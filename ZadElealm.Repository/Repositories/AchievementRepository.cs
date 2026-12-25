@@ -18,9 +18,11 @@ public sealed class AchievementRepository : IAchievementRepository
         string userId,
         CancellationToken cancellationToken)
     {
+        // A quiz removed from its course still counts for the students who passed it.
         var completedProgresses = await _dbContext.Progresses
+            .IgnoreQueryFilters()
             .AsNoTracking()
-            .Where(progress => progress.AppUserId == userId && progress.IsCompleted)
+            .Where(progress => !progress.IsDeleted && progress.AppUserId == userId && progress.IsCompleted)
             .Select(progress => new
             {
                 progress.Score,

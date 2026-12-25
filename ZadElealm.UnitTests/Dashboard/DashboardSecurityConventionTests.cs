@@ -19,6 +19,7 @@ public sealed class DashboardSecurityConventionTests
     [InlineData(typeof(CourseQuizController), "SuggestTopic")]
     [InlineData(typeof(CourseQuizController), "WriteQuestions")]
     [InlineData(typeof(CourseQuizController), "Publish")]
+    [InlineData(typeof(CourseQuizController), "Remove")]
     [InlineData(typeof(DashboardAdminController), "Logout")]
     public void StateChangingActions_RequirePost(Type controllerType, string actionName)
     {

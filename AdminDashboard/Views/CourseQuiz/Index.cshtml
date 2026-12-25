@@ -1,0 +1,44 @@
+@model IReadOnlyList<PublishedCourseQuiz>
+@{
+    ViewData["Title"] = "اختبارات الكورسات";
+}
+
+<section class="page-heading">
+    <div><span class="eyebrow">الكورسات</span><h1>اختبارات الكورسات</h1><p>كل الاختبارات الظاهرة للطلاب على الكورسات. القديمة محددة مسبقًا، فراجعها ثم أزلها.</p></div>
+    <a asp-controller="Course" asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-right ms-2"></i>العودة للكورسات</a>
+</section>
+
+@if (Model.Count == 0)
+{
+    <div class="courses-empty surface-card"><span><i class="fas fa-list-check"></i></span><h2>لا توجد اختبارات على الكورسات</h2><p>يمكنك إضافة اختبار من صفحة تعديل الكورس.</p></div>
+}
+else
+{
+    <form asp-action="Remove" method="post" id="removeQuizzes">
+        <ul class="course-quiz-list">
+            @foreach (var quiz in Model)
+            {
+                <li class="surface-card">
+                    <label>
+                        <input type="checkbox" name="quizIds" value="@quiz.Id" checked="@quiz.IsOld" class="form-check-input" />
+                        <span>
+                            <strong>@quiz.CourseName</strong>
+                            <small>@quiz.Name</small>
+                            <small>عدد الأسئلة: @ArabicNumerals.Format(quiz.QuestionCount) · طلاب أدّوه: @ArabicNumerals.Format(quiz.StudentCount)</small>
+                        </span>
+                    </label>
+                    <span class="status-pill @(quiz.IsOld ? "status-paused" : "status-active")">@(quiz.IsOld ? "قديم" : "جديد")</span>
+                    <a asp-controller="Course" asp-action="Edit" asp-route-id="@quiz.CourseId" asp-fragment="quiz" class="btn btn-secondary">فتح</a>
+                </li>
+            }
+        </ul>
+        <section class="surface-card quiz-actions">
+            <p>تختفي الاختبارات المحددة من صفحات الكورسات. نتائج الطلاب وشهاداتهم تبقى كما هي.</p>
+            <button type="submit" class="btn btn-danger"><i class="fas fa-trash ms-2"></i>إزالة المحدد</button>
+        </section>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/pages/course-quiz-list.js" asp-append-version="true"></script>
+}

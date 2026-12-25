@@ -9,6 +9,13 @@ public sealed class CourseQuizPageModel
     public CourseQuizForm Form { get; init; } = new();
 }
 
+/// <summary>A quiz students can see now, as listed for removal.</summary>
+public sealed record PublishedCourseQuiz(int Id, string Name, int CourseId, string CourseName, int QuestionCount, int StudentCount)
+{
+    /// <summary>Made before quizzes were written on the course page.</summary>
+    public bool IsOld => !CourseQuizRules.IsOwnName(Name);
+}
+
 /// <summary>What the page posts. A draft may be incomplete, so nothing is checked until it is published.</summary>
 public sealed class CourseQuizForm
 {

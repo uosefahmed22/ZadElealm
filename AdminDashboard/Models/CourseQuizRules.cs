@@ -17,8 +17,11 @@ public static class CourseQuizRules
     /// <summary>Printed on the certificate too.</summary>
     public static string NameFor(string? topic) => NamePrefix + topic?.Trim();
 
+    /// <summary>Whether a quiz got its name from <see cref="NameFor"/>, and so was published from the course page.</summary>
+    public static bool IsOwnName(string quizName) => quizName.StartsWith(NamePrefix, StringComparison.Ordinal);
+
     public static string? TopicFrom(string quizName)
-        => quizName.StartsWith(NamePrefix) && quizName.Length - NamePrefix.Length <= TopicLength
+        => IsOwnName(quizName) && quizName.Length - NamePrefix.Length <= TopicLength
             ? quizName[NamePrefix.Length..]
             : null;
 

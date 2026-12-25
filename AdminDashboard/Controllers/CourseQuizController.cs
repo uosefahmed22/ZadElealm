@@ -1,14 +1,16 @@
 using AdminDashboard.Commands.CourseQuizCommand;
 using AdminDashboard.Models;
+using AdminDashboard.Queries.CourseQuizQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ZadElealm.Core.Errors;
+using ZadElealm.Core.Localization;
 
 namespace AdminDashboard.Controllers;
 
 /// <summary>
-/// The quiz part of the course page. Every button saves the form first, so nothing typed is lost when the step after it fails.
+/// The quiz part of the course page, and the list of all course quizzes. Every button on the course page saves the form first, so nothing typed is lost when the step after it fails.
 /// </summary>
 [Authorize(Roles = "Admin")]
 public sealed class CourseQuizController : Controller
@@ -18,6 +20,22 @@ public sealed class CourseQuizController : Controller
     public CourseQuizController(IMediator mediator)
     {
         _mediator = mediator;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+        => View(await _mediator.Send(new GetPublishedCourseQuizzesQuery()));
+
+    [HttpPost]
+    public async Task<IActionResult> Remove(int[] quizIds)
+    {
+        var removed = await _mediator.Send(new RemoveCourseQuizzesCommand { QuizIds = quizIds });
+        if (removed == 0)
+            TempData["Error"] = "حدد اختبارًا واحدًا على الأقل.";
+        else
+            TempData["Success"] = $"أُزيلت الاختبارات المحددة، وعددها {ArabicNumerals.Format(removed)}. نتائج الطلاب وشهاداتهم باقية.";
+
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]

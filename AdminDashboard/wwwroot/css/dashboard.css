@@ -492,6 +492,11 @@ a:hover { color: var(--brand-dark); }
 .quiz-actions p { margin: 0; }
 .quiz-reviewed { margin-inline-end: auto; padding-inline-start: 12px; display: flex; align-items: center; gap: 8px; border-inline-start: 1px solid var(--line); cursor: pointer; }
 .quiz-reviewed .form-check-input { margin: 0; }
+.course-quiz-list { margin: 0 0 16px; padding: 0; display: grid; gap: 12px; list-style: none; }
+.course-quiz-list li { padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.course-quiz-list label { flex: 1 1 260px; min-width: 0; display: flex; gap: 12px; cursor: pointer; }
+.course-quiz-list label .form-check-input { flex: none; }
+.course-quiz-list strong, .course-quiz-list small { display: block; overflow-wrap: anywhere; }
 .quiz-with-course { margin: 0; padding: 0; border: 0; }
 @media (max-width: 767.98px) {
     .quiz-topic-row, .quiz-actions { flex-direction: column; align-items: stretch; }

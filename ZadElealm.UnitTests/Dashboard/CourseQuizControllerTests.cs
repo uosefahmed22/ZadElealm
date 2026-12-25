@@ -188,6 +188,40 @@ public sealed class CourseQuizControllerTests : DashboardTestBase
     }
 
     [Fact]
+    public async Task TheList_MarksOldQuizzes_AndRemovesOnlyTheChosenOnes()
+    {
+        await SeedCourseAsync();
+        DbContext.Quizzes.AddRange(
+            new Quiz { Id = 1, Name = "اختبار قديم", Description = "وصف", CourseId = 1, Questions = [new Question { Text = "س", Choices = [] }] },
+            new Quiz { Id = 2, Name = CourseQuizRules.NameFor("الزكاة"), Description = "وصف", CourseId = 1, Questions = [] });
+        DbContext.Progresses.Add(new Progress { QuizId = 1, AppUserId = "student", Score = 90, IsCompleted = true });
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var before = await ListAsync();
+        await Controller().Remove([1]);
+        DbContext.ChangeTracker.Clear();
+
+        Assert.Equal([(1, true, 1, 1), (2, false, 0, 0)], before.Select(quiz => (quiz.Id, quiz.IsOld, quiz.QuestionCount, quiz.StudentCount)));
+        Assert.Equal(2, Assert.Single(await ListAsync()).Id);
+        Assert.Equal(1, await DbContext.Progresses.CountAsync());
+        Assert.Equal(2, await DbContext.Quizzes.IgnoreQueryFilters().CountAsync());
+    }
+
+    [Fact]
+    public async Task Remove_WithNothingChosen_ExplainsWhatIsMissing()
+    {
+        var controller = Controller();
+
+        await controller.Remove([]);
+
+        Assert.Equal("حدد اختبارًا واحدًا على الأقل.", controller.TempData["Error"]);
+    }
+
+    private async Task<IReadOnlyList<PublishedCourseQuiz>> ListAsync()
+        => Assert.IsAssignableFrom<IReadOnlyList<PublishedCourseQuiz>>(Assert.IsType<ViewResult>(await Controller().Index()).Model);
+
+    [Fact]
     public async Task EveryButton_ReturnsToTheQuizOnTheCoursePage()
     {
         await SeedCourseAsync();

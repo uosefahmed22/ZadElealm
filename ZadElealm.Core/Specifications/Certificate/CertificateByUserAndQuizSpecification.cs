@@ -30,6 +30,7 @@
             Includes.Add(c => c.Quiz);
             Includes.Add(c => c.Assessment);
             OrderByDescending = c => c.CreatedAt;
+            IncludeRemovedRelations();
         }
     }
 }
