@@ -138,6 +138,8 @@ namespace AdminDashboard.Extensions
             services.Configure<AdminSettings>(configuration.GetSection(AdminSettings.SectionName));
             services.Configure<AdminBootstrapOptions>(configuration.GetSection(AdminBootstrapOptions.SectionName));
             services.AddScoped<PrimaryAdminSeeder>();
+            services.AddScoped<PrimaryAdminPolicy>();
+            services.AddScoped<AdminSignInService>();
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(ApplicationServiceExtensions).Assembly));
         }
 

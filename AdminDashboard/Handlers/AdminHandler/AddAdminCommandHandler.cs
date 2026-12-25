@@ -19,6 +19,12 @@ namespace AdminDashboard.Handlers.AdminHandler
 
         public async Task<ApiResponse> Handle(AddAdminCommand request, CancellationToken cancellationToken)
         {
+            if (string.IsNullOrWhiteSpace(request.RequestedByEmail) ||
+                await _userManager.FindByEmailAsync(request.RequestedByEmail) == null)
+            {
+                return new ApiResponse(401, "المستخدم غير موجود");
+            }
+
             var existingUser = await _userManager.FindByEmailAsync(request.Email);
             if (existingUser != null)
             {

@@ -1,38 +1,29 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using AdminDashboard.Commands.AdminCommand;
+using AdminDashboard.Dto;
+using AdminDashboard.Queries.AdminQuery;
+using AdminDashboard.Services;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
-using ZadElealm.Core.Models.Identity;
-using MediatR;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using System.Threading.Tasks;
-using AdminDashboard.Dto;
-using AdminDashboard.Options;
-using ZadElealm.Core.Errors;
-using AdminDashboard.Commands.AdminCommand;
-using AdminDashboard.Queries.AdminQuery;
 
 namespace AdminDashboard.Controllers
 {
     public class AdminController : Controller
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
-        private readonly string _primaryAdminEmail;
+        private readonly PrimaryAdminPolicy _primaryAdmin;
+        private readonly AdminSignInService _signIn;
 
         public AdminController(
             IMediator mediator,
-            UserManager<AppUser> userManager,
-            IOptions<AdminSettings> adminSettings)
+            PrimaryAdminPolicy primaryAdmin,
+            AdminSignInService signIn)
         {
             _mediator = mediator;
-            _userManager = userManager;
-            _primaryAdminEmail = adminSettings.Value.PrimaryAdminEmail;
+            _primaryAdmin = primaryAdmin;
+            _signIn = signIn;
         }
 
         [HttpGet]
@@ -70,7 +61,7 @@ namespace AdminDashboard.Controllers
                 return View(model);
             }
 
-            await SetupUserAuthentication(result.User);
+            await _signIn.SignInAsync(HttpContext, result.User);
             return RedirectToAction("Index", "Home");
         }
 
@@ -78,7 +69,7 @@ namespace AdminDashboard.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AddAdmin(CancellationToken cancellationToken)
         {
-            if (!IsPrimaryAdmin())
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return RedirectToAction(nameof(AccessDenied));
 
             await UpdateStatsViewBag(cancellationToken);
@@ -91,7 +82,7 @@ namespace AdminDashboard.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddAdmin(AdminDto model, CancellationToken cancellationToken)
         {
-            if (!IsPrimaryAdmin())
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return RedirectToAction(nameof(AccessDenied));
 
             if (!ModelState.IsValid)
@@ -100,22 +91,17 @@ namespace AdminDashboard.Controllers
                 return View(model);
             }
 
-            var email = User.FindFirstValue(ClaimTypes.Email);
-            if (string.IsNullOrWhiteSpace(email))
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
-
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
-
             var command = new AddAdminCommand
             {
                 DisplayName = model.DisplayName,
                 Email = model.Email,
-                Password = model.Password
+                Password = model.Password,
+                RequestedByEmail = User.FindFirstValue(ClaimTypes.Email)
             };
 
             var result = await _mediator.Send(command, cancellationToken);
+            if (result.StatusCode == 401)
+                return Unauthorized(result);
 
             if (result.StatusCode != 200)
             {
@@ -133,7 +119,7 @@ namespace AdminDashboard.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await _signIn.SignOutAsync(HttpContext);
             return RedirectToAction("Login");
         }
 
@@ -141,34 +127,11 @@ namespace AdminDashboard.Controllers
         [Authorize]
         public IActionResult AccessDenied() => View();
 
-        private bool IsPrimaryAdmin()
-        {
-            var email = User.FindFirstValue(ClaimTypes.Email);
-            return !string.IsNullOrWhiteSpace(_primaryAdminEmail) &&
-                   string.Equals(email, _primaryAdminEmail, StringComparison.OrdinalIgnoreCase);
-        }
-
         private async Task UpdateStatsViewBag(CancellationToken cancellationToken)
         {
             var stats = await _mediator.Send(new GetAdminStatsQuery(), cancellationToken);
             ViewBag.AdminCount = stats.CurrentAdminCount;
             ViewBag.MaxAdminCount = stats.MaxAdminCount;
-        }
-        private async Task SetupUserAuthentication(AppUser user)
-        {
-            var roles = await _userManager.GetRolesAsync(user);
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, user.UserName ?? user.Email ?? user.Id),
-                new Claim(ClaimTypes.Email, user.Email ?? string.Empty)
-            };
-
-            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
-
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
-
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claimsPrincipal);
         }
     }
 }

@@ -103,7 +103,7 @@ public sealed class ReportControllerTests : DashboardTestBase
         email.Setup(service => service.SendEmailAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
             .Callback<EmailMessage, CancellationToken>((message, _) => _emails.Add(message))
             .ReturnsAsync(new ApiDataResponse(200));
-        return new ReportController(CreateMediator(services => services.AddSingleton(email.Object)));
+        return CreateController<ReportController>(CreateServices(services => services.AddSingleton(email.Object)));
     }
 
     private static void AssertModel(string expectedJson, IActionResult result)

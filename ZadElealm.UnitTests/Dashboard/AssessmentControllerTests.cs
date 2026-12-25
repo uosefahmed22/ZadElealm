@@ -1,10 +1,7 @@
 using AdminDashboard.Controllers;
 using AdminDashboard.Models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
-using Moq;
 using Xunit;
 using ZadElealm.Core.Models;
 
@@ -89,10 +86,7 @@ public sealed class AssessmentControllerTests : DashboardTestBase
     }
 
     private AssessmentController CreateController()
-        => new(CreateMediator())
-        {
-            TempData = new TempDataDictionary(new DefaultHttpContext(), Mock.Of<ITempDataProvider>())
-        };
+        => CreateController<AssessmentController>(CreateServices());
 
     private Task<bool> IsActiveAsync(int id)
         => DbContext.Set<Assessment>().AsNoTracking().Where(item => item.Id == id).Select(item => item.IsActive).SingleAsync();

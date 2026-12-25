@@ -1,11 +1,10 @@
 ﻿using AdminDashboard.Commands.RoleCommand;
 using AdminDashboard.Models;
 using AdminDashboard.Queries.RoleQuery;
+using AdminDashboard.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using ZadElealm.Core.Models.Identity;
 
 namespace AdminDashboard.Controllers
 {
@@ -13,19 +12,13 @@ namespace AdminDashboard.Controllers
     public class RoleController : Controller
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
-        private readonly string _primaryAdminEmail;
+        private readonly PrimaryAdminPolicy _primaryAdmin;
 
-        public RoleController(
-            IMediator mediator,
-            UserManager<AppUser> userManager,
-            IConfiguration configuration)
+        public RoleController(IMediator mediator, PrimaryAdminPolicy primaryAdmin)
         {
             _mediator = mediator;
-            _userManager = userManager;
-            _primaryAdminEmail = configuration["AdminSettings:PrimaryAdminEmail"];
+            _primaryAdmin = primaryAdmin;
         }
-
 
         [HttpPost]
         public async Task<IActionResult> Create(RoleFormViewModel model)
@@ -33,12 +26,8 @@ namespace AdminDashboard.Controllers
             if (!ModelState.IsValid)
                 return RedirectToAction(nameof(Index));
 
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser == null || currentUser.Email != _primaryAdminEmail)
-            {
-                TempData["ErrorMessage"] = "غير مسموح لك بإضافة أدوار للنظام.";
-                return RedirectToAction("AccessDenied", "Admin");
-            }
+            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+                return Deny("غير مسموح لك بإضافة أدوار للنظام.");
 
             var result = await _mediator.Send(new CreateRoleCommand { Name = model.Name });
 
@@ -54,25 +43,18 @@ namespace AdminDashboard.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser == null || currentUser.Email != _primaryAdminEmail)
-            {
-                TempData["ErrorMessage"] = "غير مسموح لك بإدارة الأدوار في النظام.";
-                return RedirectToAction("AccessDenied", "Admin");
-            }
+            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+                return Deny("غير مسموح لك بإدارة الأدوار في النظام.");
 
             var roles = await _mediator.Send(new GetRolesQuery());
             return View(roles);
         }
+
         [HttpPost]
         public async Task<IActionResult> Delete(string id)
         {
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser == null || currentUser.Email != _primaryAdminEmail)
-            {
-                TempData["ErrorMessage"] = "غير مسموح لك بحذف الأدوار من النظام.";
-                return RedirectToAction("AccessDenied", "Admin");
-            }
+            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+                return Deny("غير مسموح لك بحذف الأدوار من النظام.");
 
             var result = await _mediator.Send(new DeleteRoleCommand { Id = id });
 
@@ -90,12 +72,8 @@ namespace AdminDashboard.Controllers
 
         public async Task<IActionResult> Update(string id)
         {
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser == null || currentUser.Email != _primaryAdminEmail)
-            {
-                TempData["ErrorMessage"] = "غير مسموح لك بتعديل الأدوار في النظام.";
-                return RedirectToAction("AccessDenied", "Admin");
-            }
+            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+                return Deny("غير مسموح لك بتعديل الأدوار في النظام.");
 
             var role = await _mediator.Send(new GetRoleByIdQuery { Id = id });
             if (role == null)
@@ -118,12 +96,8 @@ namespace AdminDashboard.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser == null || currentUser.Email != _primaryAdminEmail)
-            {
-                TempData["ErrorMessage"] = "غير مسموح لك بتعديل الأدوار في النظام.";
-                return RedirectToAction("AccessDenied", "Admin");
-            }
+            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+                return Deny("غير مسموح لك بتعديل الأدوار في النظام.");
 
             var result = await _mediator.Send(new UpdateRoleCommand
             {
@@ -139,6 +113,12 @@ namespace AdminDashboard.Controllers
 
             TempData["ErrorMessage"] = result.Message;
             return View(model);
+        }
+
+        private IActionResult Deny(string message)
+        {
+            TempData["ErrorMessage"] = message;
+            return RedirectToAction("AccessDenied", "Admin");
         }
     }
 }

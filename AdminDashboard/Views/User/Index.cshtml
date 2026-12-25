@@ -1,11 +1,8 @@
 ﻿@model IEnumerable<UserViewModel>
-@inject Microsoft.Extensions.Options.IOptions<AdminDashboard.Options.AdminSettings> AdminSettings
+@inject AdminDashboard.Services.PrimaryAdminPolicy PrimaryAdmin
 @{
     ViewData["Title"] = "إدارة المستخدمين";
-    var isPrimaryAdmin = string.Equals(
-        User.FindFirstValue(System.Security.Claims.ClaimTypes.Email),
-        AdminSettings.Value.PrimaryAdminEmail,
-        StringComparison.OrdinalIgnoreCase);
+    var isPrimaryAdmin = PrimaryAdmin.IsPrimaryAdmin(User);
 }
 
 <div class="dashboard-container">
