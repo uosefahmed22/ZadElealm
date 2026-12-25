@@ -1,0 +1,22 @@
+<div class="zad-container journey-layout">
+  <div class="section-heading section-heading--center">
+    <span class="eyebrow">كيف تبدأ</span>
+    <h2 id="journey-title">رحلتك في طلب العلم</h2>
+    <p>ثلاث خطوات واضحة تنقلك من اختيار الدورة إلى إتمامها.</p>
+  </div>
+  <ol class="journey-list">
+    @for (step of journeySteps; track step.number) {
+      <li class="journey-step">
+        <span class="step-number" aria-hidden="true">{{ step.number }}</span
+        ><span class="journey-icon" aria-hidden="true"
+          ><svg viewBox="0 0 24 24" focusable="false">
+            <use [attr.href]="'assets/icons/sprite.svg#' + step.icon"></use></svg
+        ></span>
+        <div>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.description }}</p>
+        </div>
+      </li>
+    }
+  </ol>
+</div>

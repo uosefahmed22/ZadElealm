@@ -1,27 +1,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { normalizeApiError } from '../../core/api/api-error.utils';
 import {
   formatArabicDateTime,
   formatArabicNumber,
 } from '../../core/i18n/arabic-number-format.util';
-import { RankApiService } from '../../core/rank/rank-api.service';
-import {
-  LeaderboardEntry,
-  RankDashboard,
-  RankTier,
-  RankTierDefinition,
-} from '../../core/rank/rank.models';
+import { LeaderboardEntry, RankTier, RankTierDefinition } from '../../core/rank/rank.models';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
+import { LeaderboardStateService } from './leaderboard-state.service';
 
 const rankLabels: Record<RankTier, string> = {
   Bronze: 'برونزي',
@@ -34,28 +26,28 @@ const rankLabels: Record<RankTier, string> = {
 @Component({
   selector: 'app-leaderboard',
   imports: [ArabicNumberPipe],
+  providers: [LeaderboardStateService],
   templateUrl: './leaderboard.component.html',
   styleUrl: './leaderboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LeaderboardComponent implements OnInit {
-  readonly formatArabicDateTime = formatArabicDateTime;
-  private readonly rankApi = inject(RankApiService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly state = inject(LeaderboardStateService);
 
-  readonly dashboard = signal<RankDashboard | null>(null);
-  readonly isLoading = signal(true);
-  readonly errorMessage = signal('');
+  readonly formatArabicDateTime = formatArabicDateTime;
+  readonly dashboard = this.state.dashboard;
+  readonly isLoading = this.state.loading.isLoading;
+  readonly errorMessage = this.state.loading.errorMessage;
   readonly brokenImages = signal<readonly number[]>([]);
   readonly podiumLeaders = computed(() => this.dashboard()?.leaders.slice(0, 3) ?? []);
   readonly remainingLeaders = computed(() => this.dashboard()?.leaders.slice(3, 10) ?? []);
 
   ngOnInit(): void {
-    this.loadDashboard();
+    this.state.load();
   }
 
   retry(): void {
-    this.loadDashboard();
+    this.state.load();
   }
 
   rankLabel(rank: RankTier): string {
@@ -105,23 +97,5 @@ export class LeaderboardComponent implements OnInit {
 
   imageIsAvailable(entry: LeaderboardEntry): boolean {
     return Boolean(entry.imageUrl) && !this.brokenImages().includes(entry.position);
-  }
-
-  private loadDashboard(): void {
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.rankApi
-      .getDashboard()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          this.dashboard.set(response.data);
-          this.isLoading.set(false);
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(normalizeApiError(error).message);
-          this.isLoading.set(false);
-        },
-      });
   }
 }

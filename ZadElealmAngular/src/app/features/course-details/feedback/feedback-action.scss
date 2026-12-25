@@ -1,0 +1,19 @@
+.feedback-action {
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-3);
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.feedback-action.active {
+  color: var(--color-danger);
+}
+
+.feedback-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

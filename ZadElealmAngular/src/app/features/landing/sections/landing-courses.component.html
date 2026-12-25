@@ -1,0 +1,52 @@
+<div class="zad-container">
+  <div class="courses-heading">
+    <div class="section-heading">
+      <span class="eyebrow">المسارات التعليمية</span>
+      <h2 id="courses-title">ابدأ من دورة تناسب رحلتك</h2>
+      <p>أحدث الدورات المتاحة من كتالوج المنصة.</p>
+    </div>
+    <a class="zad-btn zad-btn--ghost" routerLink="/app/courses">استكشف جميع الدورات</a>
+  </div>
+  <div class="course-region" aria-live="polite" [attr.aria-busy]="state() === 'loading'">
+    @switch (state()) {
+      @case ('loading') {
+        <span class="sr-only">جارٍ تحميل الدورات</span>
+        <div class="course-grid" aria-hidden="true">
+          @for (skeleton of courseSkeletons; track skeleton) {
+            <article class="zad-card course-card course-card--skeleton">
+              <div class="zad-skeleton skeleton-media"></div>
+              <div class="course-body">
+                <span class="zad-skeleton skeleton-line skeleton-line--short"></span
+                ><span class="zad-skeleton skeleton-line"></span
+                ><span class="zad-skeleton skeleton-line"></span
+                ><span class="zad-skeleton skeleton-line skeleton-line--medium"></span>
+              </div>
+            </article>
+          }
+        </div>
+      }
+      @case ('success') {
+        <div class="course-grid">
+          @for (course of courses(); track course.id) {
+            <app-course-card [course]="course" tone="ink" />
+          }
+        </div>
+      }
+      @case ('empty') {
+        <div class="course-message" role="status">
+          <h3>لا توجد دورات متاحة الآن</h3>
+          <p>نعمل على إضافة محتوى جديد. يمكنك العودة لاحقًا.</p>
+        </div>
+      }
+      @case ('error') {
+        <div class="course-message" role="alert">
+          <h3>تعذر تحميل الدورات</h3>
+          <p>حدثت مشكلة مؤقتة أثناء جلب المحتوى.</p>
+          <button class="zad-btn zad-btn--primary" type="button" (click)="retry.emit()">
+            إعادة المحاولة
+          </button>
+        </div>
+      }
+    }
+  </div>
+</div>

@@ -1,24 +1,25 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
 
-import { normalizeApiError } from '../../../core/api/api-error.utils';
 import { AuthApiService } from '../../../core/auth/auth-api.service';
+import { ActionState } from '../../../core/requests/action-state';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authApi = inject(AuthApiService);
   private readonly router = inject(Router);
+  // Leaving the page must not cancel a request the visitor already sent.
+  private readonly submission = new ActionState({ outlivesOwner: true });
 
-  readonly isSubmitting = signal(false);
+  readonly isSubmitting = this.submission.isPending;
   readonly successMessage = signal('');
   readonly serverMessage = signal('');
 
@@ -33,20 +34,16 @@ export class ForgotPasswordComponent {
     }
 
     const email = this.form.controls.email.value;
-    this.isSubmitting.set(true);
     this.serverMessage.set('');
 
-    this.authApi
-      .forgotPassword(email)
-      .pipe(finalize(() => this.isSubmitting.set(false)))
-      .subscribe({
-        next: (response) => {
-          this.successMessage.set(response.message ?? 'تم إرسال رمز التحقق.');
-          void this.router.navigate(['/verify-otp'], { queryParams: { email } });
-        },
-        error: (error: unknown) => {
-          this.serverMessage.set(normalizeApiError(error).message);
-        },
-      });
+    this.submission.run('submit', this.authApi.forgotPassword(email), {
+      success: (response) => {
+        this.successMessage.set(response.message ?? 'تم إرسال رمز التحقق.');
+        void this.router.navigate(['/verify-otp'], { queryParams: { email } });
+      },
+      failure: (error) => {
+        this.serverMessage.set(error.message);
+      },
+    });
   }
 }

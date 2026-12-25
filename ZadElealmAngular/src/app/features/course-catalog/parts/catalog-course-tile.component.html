@@ -1,0 +1,29 @@
+<button
+  class="favorite-heart"
+  type="button"
+  [class.active]="isFavorite()"
+  [disabled]="isFavoritePending()"
+  [attr.aria-pressed]="isFavorite()"
+  [attr.aria-label]="
+    isFavorite()
+      ? 'إزالة ' + course().name + ' من المفضلة'
+      : 'إضافة ' + course().name + ' إلى المفضلة'
+  "
+  (click)="toggleFavorite.emit()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
+    />
+  </svg>
+</button>
+<app-course-card [course]="course()" />
+<button
+  class="enroll-button"
+  type="button"
+  [class.enrolled]="isEnrolled()"
+  [disabled]="isEnrolled() || isEnrolling()"
+  (click)="enroll.emit()"
+>
+  {{ isEnrolling() ? 'جارٍ التسجيل…' : isEnrolled() ? 'مسجل بالفعل' : 'التسجيل في الدورة' }}
+</button>

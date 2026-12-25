@@ -1,0 +1,12 @@
+.eyebrow {
+  color: var(--accent-on-paper);
+  font-family: var(--font-kufi);
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+:host(.on-ink) .eyebrow,
+:host(.zad-section--ink) .eyebrow {
+  color: var(--gold-300);
+}

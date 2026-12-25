@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
@@ -7,6 +7,7 @@ import { AuthFacadeService } from '../../core/auth/auth-facade.service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { AchievementStateService } from '../../core/achievements/achievement-state.service';
 import { NotificationApiService } from '../../core/notifications/notification-api.service';
+import { NotificationStateService } from '../../core/notifications/notification-state.service';
 import { UserNotificationDto } from '../../core/notifications/notification.models';
 import { StudentLayoutComponent } from './student-layout.component';
 
@@ -53,6 +54,12 @@ describe('StudentLayoutComponent notifications', () => {
       ],
     }).compileComponents();
   });
+
+  function notificationsOf(
+    fixture: ComponentFixture<StudentLayoutComponent>,
+  ): NotificationStateService {
+    return fixture.debugElement.injector.get(NotificationStateService);
+  }
 
   it('loads the real unread count and refreshes when the panel opens', () => {
     const fixture = TestBed.createComponent(StudentLayoutComponent);
@@ -122,11 +129,11 @@ describe('StudentLayoutComponent notifications', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    component.markAsRead(component.notifications()[0]);
+    notificationsOf(fixture).markAsRead(notificationsOf(fixture).notifications()[0]);
 
     expect(notificationApi.markAsRead).toHaveBeenCalledWith(12);
     expect(component.unreadCount()).toBe(0);
-    expect(component.notifications()[0].isRead).toBe(true);
+    expect(notificationsOf(fixture).notifications()[0].isRead).toBe(true);
     expect(notificationApi.getNotifications).toHaveBeenCalledTimes(1);
   });
 
@@ -135,13 +142,13 @@ describe('StudentLayoutComponent notifications', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    component.markAllAsRead();
-    component.deleteNotification(component.notifications()[0]);
+    notificationsOf(fixture).markAllAsRead();
+    notificationsOf(fixture).delete(notificationsOf(fixture).notifications()[0]);
 
     expect(notificationApi.markAllAsRead).toHaveBeenCalledTimes(1);
     expect(notificationApi.deleteNotification).toHaveBeenCalledWith(12);
     expect(component.unreadCount()).toBe(0);
-    expect(component.notifications()).toEqual([]);
+    expect(notificationsOf(fixture).notifications()).toEqual([]);
   });
 });
 

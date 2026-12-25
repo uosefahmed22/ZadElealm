@@ -1,0 +1,57 @@
+<header>
+  @if (review().imageUrl) {
+    <img [src]="review().imageUrl" [alt]="'صورة ' + review().displayName" width="48" height="48" />
+  } @else {
+    <span class="review-avatar" aria-hidden="true">{{ review().displayName.charAt(0) }}</span>
+  }
+  <div>
+    <h3>{{ review().displayName }}</h3>
+    <time [attr.datetime]="review().createdAt">{{ review().createdAt | arabicDate }}</time>
+  </div>
+  @if (review().isOwnedByCurrentUser) {
+    @if (isConfirmingDelete()) {
+      <div class="delete-confirmation">
+        <span>متأكد؟</span>
+        <button type="button" [disabled]="isDeleting()" (click)="confirmDelete()">
+          {{ isDeleting() ? 'جارٍ الحذف…' : 'نعم، احذف' }}
+        </button>
+        <button type="button" [disabled]="isDeleting()" (click)="cancelDelete()">تراجع</button>
+      </div>
+    } @else {
+      <button class="delete-review" type="button" (click)="requestDelete()">حذف مراجعتي</button>
+    }
+  }
+</header>
+<p>{{ review().text }}</p>
+<div class="review-actions">
+  <button
+    type="button"
+    class="feedback-action"
+    [class.active]="review().isLikedByCurrentUser"
+    [disabled]="isEnrolled() !== true || isLiking()"
+    [attr.aria-pressed]="review().isLikedByCurrentUser"
+    (click)="toggleLike()"
+  >
+    <span aria-hidden="true">♥</span>
+    {{ review().likesCount | arabicNumber }} إعجاب
+  </button>
+  <button
+    type="button"
+    class="feedback-action"
+    [attr.aria-expanded]="isExpanded()"
+    (click)="toggleReplies()"
+  >
+    <span aria-hidden="true">↩</span>
+    {{ review().repliesCount | arabicNumber }} رد
+  </button>
+</div>
+
+@if (isExpanded()) {
+  <section
+    class="replies-panel"
+    app-review-replies
+    [attr.aria-label]="'ردود مراجعة ' + review().displayName"
+    [reviewId]="review().id"
+    [isEnrolled]="isEnrolled()"
+  ></section>
+}

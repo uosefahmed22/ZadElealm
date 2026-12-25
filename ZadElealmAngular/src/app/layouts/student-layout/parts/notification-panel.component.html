@@ -1,0 +1,70 @@
+<header class="notification-heading">
+  <div>
+    <strong id="notification-title">الإشعارات</strong>
+    <small>{{ notifications().length | arabicNumber }} إشعار</small>
+  </div>
+  <div class="notification-heading-actions">
+    @if (unreadCount() > 0) {
+      <button type="button" [disabled]="isMarkingAll()" (click)="markAllAsRead()">
+        {{ isMarkingAll() ? 'جارٍ التحديث…' : 'تحديد الكل كمقروء' }}
+      </button>
+    }
+    <button type="button" class="notification-close" (click)="closed.emit()">إغلاق</button>
+  </div>
+</header>
+
+@if (errorMessage()) {
+  <p class="notification-state notification-state--error" role="alert">
+    {{ errorMessage() }}
+  </p>
+}
+
+@if (isLoading()) {
+  <p class="notification-state" aria-live="polite">جارٍ تحميل الإشعارات…</p>
+} @else if (notifications().length === 0) {
+  <div class="notification-empty">
+    <span aria-hidden="true">✓</span>
+    <strong>أنت على اطلاع بكل شيء</strong>
+    <p>لا توجد إشعارات حاليًا.</p>
+  </div>
+} @else {
+  <ol class="notification-list">
+    @for (notification of notifications(); track notification.id) {
+      <li [class.unread]="!notification.isRead">
+        <span
+          class="notification-icon"
+          [attr.data-type]="notification.type"
+          aria-hidden="true"
+          app-notification-icon
+          [type]="notification.type"
+        ></span>
+        <div class="notification-copy">
+          <strong>{{ notification.title }}</strong>
+          <p>{{ notification.description }}</p>
+          <time [attr.datetime]="notification.createdAt">{{
+            notification.createdAt | arabicDate: 'dateTime'
+          }}</time>
+        </div>
+        <div class="notification-actions">
+          @if (!notification.isRead) {
+            <button
+              type="button"
+              [disabled]="readingIds().has(notification.id)"
+              (click)="markAsRead(notification)"
+            >
+              {{ readingIds().has(notification.id) ? 'جارٍ…' : 'تحديد كمقروء' }}
+            </button>
+          }
+          <button
+            type="button"
+            class="notification-delete"
+            [disabled]="deletingIds().has(notification.id)"
+            (click)="delete(notification)"
+          >
+            {{ deletingIds().has(notification.id) ? 'جارٍ الحذف…' : 'حذف' }}
+          </button>
+        </div>
+      </li>
+    }
+  </ol>
+}

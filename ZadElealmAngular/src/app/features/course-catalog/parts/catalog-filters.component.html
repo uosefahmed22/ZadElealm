@@ -1,0 +1,44 @@
+<div class="field field-search">
+  <label for="course-search">ابحث عن دورة</label>
+  <input
+    id="course-search"
+    type="search"
+    formControlName="search"
+    placeholder="اسم الدورة أو وصفها"
+    autocomplete="off"
+  />
+</div>
+<div class="field">
+  <label for="course-author">المحاضر</label>
+  <input id="course-author" type="text" formControlName="author" placeholder="اسم المحاضر" />
+</div>
+<div class="field">
+  <label for="course-language">اللغة</label>
+  <select id="course-language" formControlName="language">
+    <option value="">كل اللغات</option>
+    <option value="العربية">العربية</option>
+    <option value="الإنجليزية">الإنجليزية</option>
+  </select>
+</div>
+<div class="field">
+  <label for="course-rating">التقييم</label>
+  <select id="course-rating" formControlName="minRating">
+    <option [ngValue]="0">كل التقييمات</option>
+    <option [ngValue]="4">٤ فأكثر</option>
+    <option [ngValue]="3">٣ فأكثر</option>
+  </select>
+</div>
+<div class="field">
+  <label for="course-sort">الترتيب</label>
+  <select id="course-sort" formControlName="sort">
+    <option value="date-desc">الأحدث أولًا</option>
+    <option value="rating-desc">الأعلى تقييمًا</option>
+    <option value="name-asc">الاسم أبجديًا</option>
+  </select>
+</div>
+<div class="filter-actions">
+  <button class="button button-primary" type="submit" [disabled]="isLoading()">تطبيق</button>
+  <button class="button button-secondary" type="button" (click)="resetFilters.emit()">
+    إعادة ضبط
+  </button>
+</div>

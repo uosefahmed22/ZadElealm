@@ -1,0 +1,34 @@
+.email-fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.email-fields > div {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.otp-note {
+  margin-block-end: var(--space-2);
+}
+
+.otp-input {
+  max-inline-size: 13rem;
+  font-size: var(--fs-card-emphasis);
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.button-row {
+  margin-block-start: var(--space-4);
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .email-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

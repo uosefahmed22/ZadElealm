@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { FavoritesApiService } from '../../core/favorites/favorites-api.service';
 import { FavoritesComponent } from './favorites.component';
 
 describe('FavoritesComponent', () => {
@@ -21,7 +21,7 @@ describe('FavoritesComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [FavoritesComponent],
-      providers: [provideRouter([]), { provide: LearningApiService, useValue: learningApi }],
+      providers: [provideRouter([]), { provide: FavoritesApiService, useValue: learningApi }],
     }).compileComponents();
   });
 

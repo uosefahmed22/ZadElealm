@@ -1,0 +1,26 @@
+<button
+  type="button"
+  (click)="pageChange.emit(currentPage() - 1)"
+  [disabled]="!hasPrevious()"
+  aria-label="الصفحة السابقة"
+>
+  السابق
+</button>
+@for (page of pages(); track page) {
+  <button
+    type="button"
+    (click)="pageChange.emit(page)"
+    [class.current]="page === currentPage()"
+    [attr.aria-current]="page === currentPage() ? 'page' : null"
+  >
+    {{ page | arabicNumber }}
+  </button>
+}
+<button
+  type="button"
+  (click)="pageChange.emit(currentPage() + 1)"
+  [disabled]="!hasNext()"
+  aria-label="الصفحة التالية"
+>
+  التالي
+</button>

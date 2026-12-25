@@ -1,0 +1,16 @@
+svg {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+@media (max-width: 40rem) {
+  svg {
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+  }
+}

@@ -2,11 +2,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
-import { ForgotPasswordComponent } from './features/auth/forgot-password/forgot-password.component';
 import { LandingPageComponent } from './features/landing/landing-page.component';
-import { RegisterComponent } from './features/auth/register/register.component';
-import { ResetPasswordComponent } from './features/auth/reset-password/reset-password.component';
-import { VerifyOtpComponent } from './features/auth/verify-otp/verify-otp.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { StudentLayoutComponent } from './layouts/student-layout/student-layout.component';
 
@@ -32,10 +28,38 @@ export const routes: Routes = [
             (component) => component.LoginComponent,
           ),
       },
-      { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
-      { path: 'forgot-password', component: ForgotPasswordComponent, canActivate: [guestGuard] },
-      { path: 'verify-otp', component: VerifyOtpComponent, canActivate: [guestGuard] },
-      { path: 'reset-password', component: ResetPasswordComponent, canActivate: [guestGuard] },
+      {
+        path: 'register',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./features/auth/register/register.component').then(
+            (component) => component.RegisterComponent,
+          ),
+      },
+      {
+        path: 'forgot-password',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./features/auth/forgot-password/forgot-password.component').then(
+            (component) => component.ForgotPasswordComponent,
+          ),
+      },
+      {
+        path: 'verify-otp',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./features/auth/verify-otp/verify-otp.component').then(
+            (component) => component.VerifyOtpComponent,
+          ),
+      },
+      {
+        path: 'reset-password',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./features/auth/reset-password/reset-password.component').then(
+            (component) => component.ResetPasswordComponent,
+          ),
+      },
       {
         path: 'confirm-email',
         loadComponent: () =>

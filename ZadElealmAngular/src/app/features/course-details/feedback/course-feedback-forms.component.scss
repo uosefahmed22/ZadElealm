@@ -1,0 +1,83 @@
+:host {
+  margin-block: var(--space-8);
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.7fr) minmax(0, 1.3fr);
+  gap: var(--space-6);
+}
+
+.feedback-form-card {
+  padding: var(--space-6);
+  border: var(--rule-hairline);
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  background: var(--surface-paper);
+}
+
+.feedback-form-card h3,
+.feedback-form-card p {
+  margin: 0;
+}
+
+.feedback-form-card p,
+.feedback-form-card label,
+.review-field-meta {
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+}
+
+.feedback-form-card textarea {
+  inline-size: 100%;
+  min-block-size: 8rem;
+  padding: var(--space-4);
+  border: var(--rule-hairline);
+  resize: vertical;
+  color: var(--text-body);
+  background: var(--surface-paper-raised);
+  font: inherit;
+}
+
+.feedback-form-card textarea:focus-visible {
+  outline: var(--rule-accent);
+  outline-offset: var(--space-1);
+}
+
+.review-field-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.field-error {
+  color: var(--color-danger);
+}
+
+.star-picker {
+  display: flex;
+  direction: ltr;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.star-picker button {
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  padding: 0;
+  border: var(--rule-hairline);
+  color: var(--paper-500);
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.7rem;
+}
+
+.star-picker button.selected,
+.star-picker button:hover {
+  border-color: var(--gold-800);
+  color: var(--gold-800);
+}
+
+@media (max-width: 64rem) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+}

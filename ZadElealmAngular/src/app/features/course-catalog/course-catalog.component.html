@@ -10,52 +10,14 @@
   </div>
 </section>
 
-<form class="filters" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
-  <div class="field field-search">
-    <label for="course-search">ابحث عن دورة</label>
-    <input
-      id="course-search"
-      type="search"
-      formControlName="search"
-      placeholder="اسم الدورة أو وصفها"
-      autocomplete="off"
-    />
-  </div>
-  <div class="field">
-    <label for="course-author">المحاضر</label>
-    <input id="course-author" type="text" formControlName="author" placeholder="اسم المحاضر" />
-  </div>
-  <div class="field">
-    <label for="course-language">اللغة</label>
-    <select id="course-language" formControlName="language">
-      <option value="">كل اللغات</option>
-      <option value="العربية">العربية</option>
-      <option value="الإنجليزية">الإنجليزية</option>
-    </select>
-  </div>
-  <div class="field">
-    <label for="course-rating">التقييم</label>
-    <select id="course-rating" formControlName="minRating">
-      <option [ngValue]="0">كل التقييمات</option>
-      <option [ngValue]="4">٤ فأكثر</option>
-      <option [ngValue]="3">٣ فأكثر</option>
-    </select>
-  </div>
-  <div class="field">
-    <label for="course-sort">الترتيب</label>
-    <select id="course-sort" formControlName="sort">
-      <option value="date-desc">الأحدث أولًا</option>
-      <option value="rating-desc">الأعلى تقييمًا</option>
-      <option value="name-asc">الاسم أبجديًا</option>
-    </select>
-  </div>
-  <div class="filter-actions">
-    <button class="button button-primary" type="submit" [disabled]="isLoading()">تطبيق</button>
-    <button class="button button-secondary" type="button" (click)="resetFilters()">
-      إعادة ضبط
-    </button>
-  </div>
-</form>
+<form
+  class="filters"
+  app-catalog-filters
+  [formGroup]="filterForm"
+  [isLoading]="isLoading()"
+  (ngSubmit)="applyFilters()"
+  (resetFilters)="resetFilters()"
+></form>
 
 @if (categoriesError()) {
   <p class="inline-warning" role="status">{{ categoriesError() }}</p>
@@ -98,74 +60,30 @@
 } @else {
   <div class="courses-grid">
     @for (course of courses(); track course.id) {
-      <div class="course-tile">
-        <button
-          class="favorite-heart"
-          type="button"
-          [class.active]="favoriteIds().has(course.id)"
-          [disabled]="pendingFavoriteIds().has(course.id)"
-          [attr.aria-pressed]="favoriteIds().has(course.id)"
-          [attr.aria-label]="
-            favoriteIds().has(course.id)
-              ? 'إزالة ' + course.name + ' من المفضلة'
-              : 'إضافة ' + course.name + ' إلى المفضلة'
-          "
-          (click)="toggleFavorite(course)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
-            />
-          </svg>
-        </button>
-        <app-course-card [course]="course" />
-        <button
-          class="enroll-button"
-          type="button"
-          [class.enrolled]="enrolledCourseIds().has(course.id)"
-          [disabled]="enrolledCourseIds().has(course.id) || pendingEnrollmentIds().has(course.id)"
-          (click)="enroll(course)"
-        >
-          {{
-            pendingEnrollmentIds().has(course.id)
-              ? 'جارٍ التسجيل…'
-              : enrolledCourseIds().has(course.id)
-                ? 'مسجل بالفعل'
-                : 'التسجيل في الدورة'
-          }}
-        </button>
-      </div>
+      <div
+        class="course-tile"
+        app-catalog-course-tile
+        [course]="course"
+        [isFavorite]="favoriteIds().has(course.id)"
+        [isFavoritePending]="pendingFavoriteIds().has(course.id)"
+        [isEnrolled]="enrolledCourseIds().has(course.id)"
+        [isEnrolling]="pendingEnrollmentIds().has(course.id)"
+        (toggleFavorite)="toggleFavorite(course)"
+        (enroll)="enroll(course)"
+      ></div>
     }
   </div>
 
   @if (visiblePages().length > 0) {
-    <nav class="pagination" aria-label="صفحات الدورات">
-      <button
-        type="button"
-        (click)="changePage(pageNumber() - 1)"
-        [disabled]="!metadata()?.previousPage"
-        aria-label="الصفحة السابقة"
-      >
-        السابق
-      </button>
-      @for (page of visiblePages(); track page) {
-        <button
-          type="button"
-          (click)="changePage(page)"
-          [class.current]="page === pageNumber()"
-          [attr.aria-current]="page === pageNumber() ? 'page' : null"
-        >
-          {{ page | arabicNumber }}
-        </button>
-      }
-      <button
-        type="button"
-        (click)="changePage(pageNumber() + 1)"
-        [disabled]="!metadata()?.nextPage"
-        aria-label="الصفحة التالية"
-      >
-        التالي
-      </button>
-    </nav>
+    <nav
+      class="pagination"
+      aria-label="صفحات الدورات"
+      app-catalog-pagination
+      [pages]="visiblePages()"
+      [currentPage]="pageNumber()"
+      [hasPrevious]="!!metadata()?.previousPage"
+      [hasNext]="!!metadata()?.nextPage"
+      (pageChange)="changePage($event)"
+    ></nav>
   }
 }

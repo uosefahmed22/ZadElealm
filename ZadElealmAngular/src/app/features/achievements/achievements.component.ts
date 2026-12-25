@@ -1,15 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 
 import { AchievementItem } from '../../core/achievements/achievement.models';
 import { AchievementStateService } from '../../core/achievements/achievement-state.service';
+import { LoadState } from '../../core/requests/load-state';
 import { AchievementBadgeComponent } from '../../shared/components/achievement-badge/achievement-badge.component';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 
@@ -22,34 +15,21 @@ import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 })
 export class AchievementsComponent implements OnInit {
   private readonly achievementState = inject(AchievementStateService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly loading = new LoadState();
 
   readonly dashboard = this.achievementState.dashboard;
-  readonly isLoading = signal(true);
-  readonly errorMessage = signal('');
+  readonly isLoading = this.loading.isLoading;
+  readonly errorMessage = this.loading.errorMessage;
 
   ngOnInit(): void {
-    this.loadAchievements(false);
+    this.loading.run(this.achievementState.load(), () => undefined);
   }
 
   retry(): void {
-    this.loadAchievements(true);
+    this.loading.run(this.achievementState.reload(), () => undefined);
   }
 
   isNew(achievement: AchievementItem): boolean {
     return this.dashboard()?.newlyUnlocked.includes(achievement.code) ?? false;
-  }
-
-  private loadAchievements(forceReload: boolean): void {
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    const request = forceReload ? this.achievementState.reload() : this.achievementState.load();
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => this.isLoading.set(false),
-      error: (error: unknown) => {
-        this.isLoading.set(false);
-        this.errorMessage.set(this.achievementState.errorMessage());
-      },
-    });
   }
 }

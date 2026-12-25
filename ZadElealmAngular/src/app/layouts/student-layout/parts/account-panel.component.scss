@@ -1,0 +1,75 @@
+.account-panel-heading {
+  padding: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+  display: grid;
+  gap: var(--space-1);
+  background: var(--surface-sand);
+}
+
+.account-panel-heading small {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  direction: ltr;
+  font-size: var(--fs-eyebrow);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+nav {
+  padding: var(--space-2);
+  display: grid;
+  gap: var(--space-1);
+}
+
+nav a {
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a.active {
+  color: var(--color-primary-dark);
+  background: var(--color-accent-soft);
+}
+
+.menu-icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+  color: var(--color-primary-dark);
+}
+
+.logout-button {
+  inline-size: calc(100% - var(--space-4));
+  min-block-size: 2.75rem;
+  margin: 0 var(--space-2) var(--space-2);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-danger);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 700;
+  text-align: start;
+}
+
+.logout-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+}
+
+.logout-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

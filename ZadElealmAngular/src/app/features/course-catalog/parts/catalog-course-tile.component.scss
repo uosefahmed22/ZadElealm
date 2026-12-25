@@ -1,0 +1,75 @@
+:host {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-3);
+}
+
+.favorite-heart {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-700);
+  background: rgb(255 253 248 / 92%);
+  box-shadow: 0 0.45rem 1rem rgb(8 42 32 / 18%);
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+}
+
+.favorite-heart svg {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  fill: transparent;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.favorite-heart.active {
+  color: var(--color-danger);
+}
+
+.favorite-heart.active svg {
+  fill: currentcolor;
+}
+
+.favorite-heart:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.enroll-button {
+  min-height: var(--target-min);
+  padding-inline: var(--space-4);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.enroll-button:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.enroll-button.enrolled {
+  color: var(--ink-700);
+  background: var(--surface-sage);
+  border-color: var(--color-border-strong);
+}
+
+.enroll-button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}

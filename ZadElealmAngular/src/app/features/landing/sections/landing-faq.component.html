@@ -1,0 +1,37 @@
+<div class="zad-container faq-layout">
+  <div class="section-heading section-heading--center">
+    <span class="eyebrow">إجابات مختصرة</span>
+    <h2 id="faq-title">الأسئلة الشائعة</h2>
+    <p>أهم ما قد تحتاج معرفته قبل أن تبدأ.</p>
+  </div>
+  <div class="faq-list">
+    @for (faq of faqItems; track faq.question; let index = $index) {
+      <article class="faq-item" [class.is-open]="openIndex() === index">
+        <h3>
+          <button
+            class="faq-trigger"
+            [id]="'faq-trigger-' + index"
+            type="button"
+            [attr.aria-expanded]="openIndex() === index"
+            [attr.aria-controls]="'faq-panel-' + index"
+            (click)="toggle(index)"
+          >
+            <span>{{ faq.question }}</span
+            ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <use href="assets/icons/sprite.svg#chevron"></use>
+            </svg>
+          </button>
+        </h3>
+        <div
+          class="faq-panel"
+          [id]="'faq-panel-' + index"
+          role="region"
+          [attr.aria-labelledby]="'faq-trigger-' + index"
+          [hidden]="openIndex() !== index"
+        >
+          <p>{{ faq.answer }}</p>
+        </div>
+      </article>
+    }
+  </div>
+</div>

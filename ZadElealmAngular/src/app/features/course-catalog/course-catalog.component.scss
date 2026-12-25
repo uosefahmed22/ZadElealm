@@ -55,89 +55,6 @@ h1 {
   text-underline-offset: var(--space-2);
 }
 
-.filters {
-  display: grid;
-  grid-template-columns: minmax(14rem, 2fr) repeat(4, minmax(8rem, 1fr));
-  gap: 1rem;
-  padding: 1.25rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 0.8rem 2.6rem rgba(39, 59, 51, 0.07);
-}
-
-.field {
-  min-width: 0;
-  display: grid;
-  align-content: start;
-  gap: 0.45rem;
-}
-
-.field label {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.field input,
-.field select {
-  width: 100%;
-  min-height: 2.85rem;
-  padding-inline: 0.8rem;
-  color: var(--color-text);
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-}
-
-.field input::placeholder {
-  color: var(--color-text-subtle);
-}
-
-.filter-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-}
-
-.button {
-  min-height: 2.75rem;
-  padding-inline: 1.2rem;
-  border-radius: var(--radius-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.button-primary {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-}
-
-.button-primary:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-}
-
-.button-secondary {
-  color: var(--color-primary-dark);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-}
-
-.button-secondary:hover {
-  background: var(--color-accent-soft);
-}
-
 .inline-warning {
   margin: 0.8rem 0 0;
   color: var(--color-warning);
@@ -151,87 +68,11 @@ h1 {
   margin-top: 2rem;
 }
 
-.course-tile {
-  position: relative;
-  min-width: 0;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: var(--space-3);
-}
-
 .favorite-message,
 .enrollment-message {
   margin: var(--space-4) 0 0;
   color: var(--color-primary-dark);
   font-weight: 700;
-}
-
-.favorite-heart {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: var(--space-3);
-  inset-inline-end: var(--space-3);
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 1px solid rgb(255 255 255 / 75%);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--ink-700);
-  background: rgb(255 253 248 / 92%);
-  box-shadow: 0 0.45rem 1rem rgb(8 42 32 / 18%);
-  cursor: pointer;
-  backdrop-filter: blur(5px);
-}
-
-.favorite-heart svg {
-  inline-size: 1.35rem;
-  block-size: 1.35rem;
-  fill: transparent;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.favorite-heart.active {
-  color: var(--color-danger);
-}
-
-.favorite-heart.active svg {
-  fill: currentcolor;
-}
-
-.favorite-heart:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
-.enroll-button {
-  min-height: var(--target-min);
-  padding-inline: var(--space-4);
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.enroll-button:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-}
-
-.enroll-button.enrolled {
-  color: var(--ink-700);
-  background: var(--surface-sage);
-  border-color: var(--color-border-strong);
-}
-
-.enroll-button:disabled {
-  opacity: 0.65;
-  cursor: default;
 }
 
 .course-card {
@@ -411,50 +252,9 @@ h1 {
   height: 1.2rem;
 }
 
-.pagination {
-  display: flex;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-top: 2rem;
-}
-
-.pagination button {
-  min-width: 2.7rem;
-  min-height: 2.7rem;
-  padding-inline: 0.75rem;
-  color: var(--color-primary-dark);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 0.65rem;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.pagination button:hover:not(:disabled),
-.pagination button.current {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.pagination button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 @keyframes shimmer {
   to {
     background-position: -200% 0;
-  }
-}
-
-@media (max-width: 68rem) {
-  .filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .field-search {
-    grid-column: span 2;
   }
 }
 
@@ -475,41 +275,16 @@ h1 {
     inline-size: 100%;
     justify-content: space-between;
   }
-
-  .filters {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .field-search {
-    grid-column: 1 / -1;
-  }
-
-  .filter-actions {
-    justify-content: stretch;
-  }
-
-  .filter-actions .button {
-    flex: 1;
-  }
 }
 
 @media (max-width: 34rem) {
-  .filters,
   .courses-grid {
     grid-template-columns: 1fr;
-  }
-
-  .field-search {
-    grid-column: auto;
   }
 
   .course-body h2,
   .description {
     min-height: auto;
-  }
-
-  .pagination {
-    flex-wrap: wrap;
   }
 }
 

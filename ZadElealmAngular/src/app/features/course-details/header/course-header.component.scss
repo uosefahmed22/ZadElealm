@@ -1,0 +1,82 @@
+:host {
+  margin-block-end: var(--space-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.38fr);
+  gap: var(--space-8);
+  align-items: end;
+}
+
+.course-title h1 {
+  margin-block: var(--space-2) var(--space-3);
+  font-size: var(--fs-title-lg);
+}
+
+.course-title p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.course-facts {
+  margin-block-start: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  color: var(--ink-700);
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.course-rating {
+  color: var(--gold-800);
+}
+
+.course-progress-card {
+  padding: var(--space-5);
+  border: var(--rule-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-paper);
+}
+
+.progress-copy {
+  margin-block-end: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.progress-track {
+  block-size: var(--space-2);
+  overflow: hidden;
+  background: var(--paper-500);
+}
+
+.progress-track span {
+  display: block;
+  block-size: 100%;
+  background: var(--accent);
+}
+
+.course-progress-card .zad-btn {
+  inline-size: 100%;
+  margin-block-start: var(--space-5);
+}
+
+.course-progress-card small {
+  display: block;
+  margin-block-start: var(--space-2);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 64rem) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 36rem) {
+  .course-facts {
+    display: grid;
+    gap: var(--space-2);
+  }
+}

@@ -1,0 +1,41 @@
+.confirmation-dialog {
+  inline-size: min(31rem, 100%);
+  max-block-size: calc(100vh - var(--space-10));
+  padding: clamp(var(--space-5), 5vw, var(--space-8));
+  border: 1px solid var(--gold-700);
+  border-radius: var(--radius-sm);
+  overflow-y: auto;
+  background: var(--surface-paper-raised);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.3);
+}
+
+.dialog-icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--paper-100);
+  background: var(--gold-800);
+  font-weight: var(--font-weight-bold);
+}
+
+.confirmation-dialog h2 {
+  margin-block: var(--space-4) var(--space-2);
+}
+
+.confirmation-dialog > p {
+  color: var(--text-muted);
+}
+
+.dialog-actions {
+  margin-block-start: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.dialog-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

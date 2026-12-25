@@ -1,23 +1,24 @@
-import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
 
-import { normalizeApiError } from '../../../core/api/api-error.utils';
 import { AuthApiService } from '../../../core/auth/auth-api.service';
 import { appEnvironment } from '../../../core/config/app-environment';
+import { ActionState } from '../../../core/requests/action-state';
 
 @Component({
   selector: 'app-confirm-email',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './confirm-email.component.html',
-  styleUrl: './confirm-email.component.scss'
+  styleUrl: './confirm-email.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmEmailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly formBuilder = inject(FormBuilder);
   private readonly authApi = inject(AuthApiService);
+  // Leaving the page must not cancel a request the visitor already sent.
+  private readonly submission = new ActionState({ outlivesOwner: true });
 
   readonly justLoggedIn = signal(this.route.snapshot.queryParamMap.get('justLoggedIn') === 'true');
   readonly registered = signal(this.route.snapshot.queryParamMap.get('registered') === 'true');
@@ -35,12 +36,12 @@ export class ConfirmEmailComponent {
     return `${appEnvironment.apiBaseUrl}/Account/confirm-email?userId=${encodedUserId}&token=${encodedToken}`;
   });
 
-  readonly isSubmitting = signal(false);
+  readonly isSubmitting = this.submission.isPending;
   readonly successMessage = signal('');
   readonly serverMessage = signal('');
 
   readonly form = this.formBuilder.nonNullable.group({
-    email: [this.email(), [Validators.required, Validators.email]]
+    email: [this.email(), [Validators.required, Validators.email]],
   });
 
   resend(): void {
@@ -49,20 +50,20 @@ export class ConfirmEmailComponent {
       return;
     }
 
-    this.isSubmitting.set(true);
     this.successMessage.set('');
     this.serverMessage.set('');
 
-    this.authApi
-      .resendConfirmationEmail(this.form.controls.email.value)
-      .pipe(finalize(() => this.isSubmitting.set(false)))
-      .subscribe({
-        next: (response) => {
+    this.submission.run(
+      'submit',
+      this.authApi.resendConfirmationEmail(this.form.controls.email.value),
+      {
+        success: (response) => {
           this.successMessage.set(response.message ?? 'تمت إعادة إرسال رسالة التفعيل.');
         },
-        error: (error: unknown) => {
-          this.serverMessage.set(normalizeApiError(error).message);
-        }
-      });
+        failure: (error) => {
+          this.serverMessage.set(error.message);
+        },
+      },
+    );
   }
 }

@@ -1,0 +1,31 @@
+.section-heading {
+  max-inline-size: var(--measure-prose);
+  margin-block-end: var(--space-10);
+}
+
+.section-heading h2 {
+  margin-block: var(--space-3) var(--space-4);
+  font-size: var(--fs-title-lg);
+}
+
+.section-heading p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.section-heading--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-heading--center p {
+  margin-inline: auto;
+}
+
+:host(.zad-section--ink) .section-heading h2 {
+  color: var(--text-on-ink);
+}
+
+:host(.zad-section--ink) .section-heading p {
+  color: var(--text-on-ink-muted);
+}

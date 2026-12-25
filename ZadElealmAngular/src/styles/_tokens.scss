@@ -1,8 +1,4 @@
-$bp-compact: 360px;
-$bp-tablet: 768px;
-$bp-desktop: 1024px;
-$bp-feature-grid: 1200px;
-$bp-wide: 1440px;
+@forward 'breakpoints';
 
 :root {
   /* Existing Ink, Gold, and Paper hues extended into complete 9-step scales. */

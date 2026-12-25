@@ -1,0 +1,50 @@
+<div class="course-title">
+  <span class="eyebrow">{{ course().category.name }}</span>
+  <h1>{{ course().name }}</h1>
+  <p>{{ course().description }}</p>
+  <div class="course-facts">
+    <span>{{ course().author }}</span>
+    <span>{{ course().courseVideosCount | arabicNumber }} درسًا</span>
+    <span>{{ course().courseLanguage }}</span>
+    <span class="course-rating" [attr.aria-label]="'تقييم الدورة ' + course().rating + ' من 5'">
+      <span aria-hidden="true">★</span> {{ course().rating | arabicNumber }}
+    </span>
+  </div>
+</div>
+<div class="course-progress-card">
+  <div class="progress-copy">
+    <strong>تقدم الدورة</strong>
+    <span>{{ completion() | arabicNumber }}٪</span>
+  </div>
+  <div
+    class="progress-track"
+    role="progressbar"
+    aria-label="تقدم الدورة"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="completion()"
+  >
+    <span [style.width.%]="completion()"></span>
+  </div>
+  @if (isEnrolled() === false) {
+    <button
+      class="zad-btn zad-btn--primary"
+      type="button"
+      [disabled]="isEnrolling()"
+      (click)="enroll.emit()"
+    >
+      {{ isEnrolling() ? 'جارٍ التسجيل...' : 'سجل في الدورة' }}
+    </button>
+  }
+  @if (isEnrolled() && isFiqhCourse()) {
+    @if (quizUnlocked()) {
+      <a class="zad-btn zad-btn--primary" routerLink="/app/assessments"
+        >الانتقال لمركز الاختبارات</a
+      >
+      <small>أكملت النسبة المطلوبة وأصبح اختبار الفقه متاحًا لك.</small>
+    } @else {
+      <button class="zad-btn zad-btn--primary" type="button" disabled>اختبار الفقه</button>
+      <small>أكمل جميع دروس الدورة لفتح اختبار التصنيف</small>
+    }
+  }
+</div>

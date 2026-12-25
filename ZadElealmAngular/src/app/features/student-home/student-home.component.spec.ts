@@ -6,7 +6,8 @@ import { of, throwError } from 'rxjs';
 import { AssessmentApiService } from '../../core/assessments/assessment-api.service';
 import { AchievementStateService } from '../../core/achievements/achievement-state.service';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
+import { FavoritesApiService } from '../../core/favorites/favorites-api.service';
 import { StudentHomeComponent } from './student-home.component';
 
 describe('StudentHomeComponent', () => {
@@ -63,7 +64,8 @@ describe('StudentHomeComponent', () => {
           provide: AuthSessionService,
           useValue: { user: signal({ displayName: 'محمد', email: 'm@test.com' }) },
         },
-        { provide: LearningApiService, useValue: learningApi },
+        { provide: EnrollmentApiService, useValue: learningApi },
+        { provide: FavoritesApiService, useValue: learningApi },
         { provide: AssessmentApiService, useValue: assessmentApi },
         { provide: AchievementStateService, useValue: achievementState },
       ],

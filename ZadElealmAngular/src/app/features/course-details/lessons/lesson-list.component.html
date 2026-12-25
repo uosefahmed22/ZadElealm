@@ -1,0 +1,40 @@
+<div class="lessons-heading">
+  <div>
+    <span class="eyebrow">محتوى الدورة</span>
+    <h2 id="lessons-title">الدروس</h2>
+  </div>
+  <span>{{ completedCount() | arabicNumber }}/{{ videos().length | arabicNumber }}</span>
+</div>
+<ol class="lesson-list">
+  @for (video of videos(); track video.id; let index = $index) {
+    <li>
+      <button
+        type="button"
+        [class.active]="activeIndex() === index"
+        [class.completed]="video.isCompleted"
+        [class.locked]="isLocked(index)"
+        [disabled]="isLocked(index)"
+        [attr.aria-current]="activeIndex() === index ? 'true' : null"
+        (click)="lessonSelected.emit(index)"
+      >
+        <span class="lesson-number">{{ index + 1 | arabicNumber }}</span>
+        <span class="lesson-copy">
+          <strong>{{ video.title }}</strong>
+          <small>{{ formatDuration(video.videoDuration) }}</small>
+        </span>
+        <span class="lesson-status" aria-hidden="true">{{
+          video.isCompleted ? '✓' : isLocked(index) ? '🔒' : activeIndex() === index ? '◉' : '○'
+        }}</span>
+        <span class="sr-only">{{
+          video.isCompleted
+            ? 'مكتمل'
+            : isLocked(index)
+              ? 'مغلق حتى إكمال الدروس السابقة'
+              : activeIndex() === index
+                ? 'جارٍ'
+                : 'لم يبدأ'
+        }}</span>
+      </button>
+    </li>
+  }
+</ol>

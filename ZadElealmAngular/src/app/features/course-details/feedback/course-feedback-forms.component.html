@@ -1,0 +1,60 @@
+<section class="feedback-form-card" aria-labelledby="rating-form-title">
+  <h3 id="rating-form-title">قيّم الدورة</h3>
+  @if (canRate() === true) {
+    <div class="star-picker" role="radiogroup" aria-label="اختر التقييم من 5">
+      @for (value of [1, 2, 3, 4, 5]; track value) {
+        <button
+          type="button"
+          role="radio"
+          [class.selected]="value <= selectedRating()"
+          [attr.aria-checked]="selectedRating() === value"
+          [attr.aria-label]="value + ' من 5'"
+          (click)="selectRating(value)"
+        >
+          ★
+        </button>
+      }
+    </div>
+    <button
+      class="zad-btn zad-btn--primary"
+      type="button"
+      [disabled]="selectedRating() === 0 || isSubmittingRating()"
+      (click)="submitRating()"
+    >
+      {{ isSubmittingRating() ? 'جارٍ الحفظ…' : 'حفظ التقييم' }}
+    </button>
+  } @else if (canRate() === false) {
+    <p>سبق أن قيّمت هذه الدورة.</p>
+  } @else {
+    <p>تعذر تحديد حالة تقييمك الآن.</p>
+  }
+</section>
+
+<form class="feedback-form-card" [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+  <h3>اكتب مراجعتك</h3>
+  @if (hasOwnedReview()) {
+    <p>لديك مراجعة منشورة. يمكنك حذفها من القائمة لكتابة مراجعة جديدة.</p>
+  } @else {
+    <label for="course-review">نص المراجعة</label>
+    <textarea
+      id="course-review"
+      rows="5"
+      maxlength="1000"
+      formControlName="reviewText"
+      placeholder="شارك تجربتك بوضوح…"
+    ></textarea>
+    <div class="review-field-meta">
+      @if (reviewForm.controls.reviewText.touched && reviewForm.controls.reviewText.invalid) {
+        <small class="field-error">المراجعة يجب أن تكون بين ١٠ أحرف وألف حرف.</small>
+      }
+      <small>{{ reviewForm.controls.reviewText.value.length | arabicNumber }}/١٬٠٠٠</small>
+    </div>
+    <button
+      class="zad-btn zad-btn--primary"
+      type="submit"
+      [disabled]="reviewForm.invalid || isSubmittingReview()"
+    >
+      {{ isSubmittingReview() ? 'جارٍ النشر…' : 'نشر المراجعة' }}
+    </button>
+  }
+</form>
