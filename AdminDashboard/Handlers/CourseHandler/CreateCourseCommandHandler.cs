@@ -14,11 +14,16 @@ namespace AdminDashboard.Handlers.CourseHandler
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly IYouTubePlaylistClient _youTube;
+        private readonly ILogger<CreateCourseCommandHandler> _logger;
 
-        public CreateCourseCommandHandler(IUnitOfWork unitOfWork, IYouTubePlaylistClient youTube)
+        public CreateCourseCommandHandler(
+            IUnitOfWork unitOfWork,
+            IYouTubePlaylistClient youTube,
+            ILogger<CreateCourseCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _youTube = youTube;
+            _logger = logger;
         }
 
         public async Task<ApiDataResponse> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
@@ -29,21 +34,21 @@ namespace AdminDashboard.Handlers.CourseHandler
 
                 var playlistId = YouTubePlaylistUrl.GetPlaylistId(form.PlaylistUrl);
                 if (string.IsNullOrEmpty(playlistId))
-                    return new ApiDataResponse(400, "Invalid playlist URL format");
+                    return Failure(400, "رابط قائمة التشغيل غير صحيح.");
 
                 var category = await _unitOfWork.Repository<Category>().GetEntityAsync(form.CategoryId);
                 if (category == null)
-                    return new ApiDataResponse(404, "Category not found");
+                    return Failure(404, "التصنيف المختار غير موجود.");
 
                 var playlist = await _youTube.GetPlaylistAsync(playlistId);
                 if (playlist == null)
-                    return new ApiDataResponse(404, "Failed to retrieve playlist details from YouTube");
+                    return Failure(404, "تعذر الحصول على بيانات قائمة التشغيل من يوتيوب.");
 
                 var course = CreateCourse(playlist, form);
 
                 var videos = await _youTube.GetVideosAsync(playlistId);
                 if (!videos.Any())
-                    return new ApiDataResponse(404, "No videos found in the playlist");
+                    return Failure(404, "لا توجد فيديوهات في قائمة التشغيل.");
 
                 course.Videos = videos.Select(video => CreateVideo(video, course)).ToList();
                 course.CourseVideosCount = videos.Count;
@@ -53,13 +58,16 @@ namespace AdminDashboard.Handlers.CourseHandler
 
                 return result > 0
                     ? new ApiDataResponse(200, course, "Course created successfully")
-                    : new ApiDataResponse(500, "Failed to save the course");
+                    : Failure(500, "تعذر حفظ الكورس.");
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                return new ApiDataResponse(500, "An error occurred while creating the course");
+                _logger.LogError(exception, "Creating a course from a playlist failed.");
+                return Failure(500, "حدث خطأ أثناء إضافة الكورس. حاول مرة أخرى.");
             }
         }
+
+        private static ApiDataResponse Failure(int statusCode, string message) => new(statusCode, null, message);
 
         private static Course CreateCourse(YouTubePlaylist playlist, PlaylistViewModel form) => new()
         {
