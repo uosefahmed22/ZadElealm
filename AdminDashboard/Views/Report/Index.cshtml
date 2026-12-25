@@ -79,58 +79,27 @@
 
 @section Scripts {
     <script>
-        $(document).ready(function() {
-            $('.delete-report').on('click', function() {
-                const reportId = $(this).data('report-id');
+        $('.delete-report').on('click', function () {
+            if (!confirm('هل أنت متأكد من حذف هذا التقرير؟')) return;
 
-                Swal.fire({
-                    title: 'تأكيد الحذف',
-                    text: 'هل أنت متأكد من حذف هذا التقرير؟',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'نعم، احذف',
-                    cancelButtonText: 'إلغاء'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: '@Url.Action("DeleteReport", "Report")',
-                            type: 'POST',
-                            data: {
-                                id: reportId,
-                                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
-                            },
-                            success: function(response) {
-                                if (response.statusCode === 200) {
-                                    $(`[data-report-id="${reportId}"]`).fadeOut(300, function() {
-                                        $(this).remove();
-                                    });
-
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'تم الحذف',
-                                        text: 'تم حذف التقرير بنجاح',
-                                        timer: 1500
-                                    });
-                                } else {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'خطأ',
-                                        text: response.message || 'حدث خطأ أثناء حذف التقرير'
-                                    });
-                                }
-                            },
-                            error: function() {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'خطأ',
-                                    text: 'حدث خطأ أثناء حذف التقرير'
-                                });
-                            }
-                        });
+            const card = $(this).closest('.col');
+            $.ajax({
+                url: '@Url.Action("DeleteReport", "Report")',
+                type: 'POST',
+                data: {
+                    id: $(this).data('report-id'),
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (response) {
+                    if (response.statusCode === 200) {
+                        card.fadeOut(300, function () { card.remove(); });
+                    } else {
+                        alert(response.message || 'حدث خطأ أثناء حذف التقرير');
                     }
-                });
+                },
+                error: function () {
+                    alert('حدث خطأ أثناء حذف التقرير');
+                }
             });
         });
     </script>
