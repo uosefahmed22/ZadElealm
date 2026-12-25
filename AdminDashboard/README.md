@@ -16,7 +16,8 @@ Controller -> MediatR command or query -> handler -> IUnitOfWork / DbContext / I
 | `Options` | Typed settings, one class per configuration section |
 | `Dto`, `Models` | What views display and forms post. Views never receive entities |
 | `Mappers` | Entity to dashboard model |
-| `Extensions` | Service registration |
+| `Extensions` | Service registration, one file per concern |
+| `wwwroot/js/pages` | Page scripts. A script stays in its view only when it needs a value from Razor, as in the report pages |
 
 ## Reading and writing data
 
