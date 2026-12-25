@@ -6,6 +6,7 @@ using ZadElealm.Core.Specifications.Quiz;
 using ZadElealm.Core.Enums;
 using ZadElealm.Core.ServiceDto;
 using ZadElealm.Core.Errors;
+using ZadElealm.Service.Quizzes;
 
 namespace ZadElealm.Service.AppServices
 {
@@ -32,7 +33,7 @@ namespace ZadElealm.Service.AppServices
 
         public async Task<ApiResponse> CreateQuizAsync(CreateQuizDto quizDto)
         {
-            var validationError = ValidateCreateQuiz(quizDto);
+            var validationError = QuizDraft.Validate(quizDto);
             if (validationError != null)
                 return validationError;
 
@@ -52,7 +53,7 @@ namespace ZadElealm.Service.AppServices
 
         public async Task<ApiDataResponse> SubmitQuizAsync(string userId, QuizSubmissionDto submission)
         {
-            var validationError = ValidateSubmission(userId, submission);
+            var validationError = QuizGrader.ValidateSubmission(userId, submission);
             if (validationError != null)
                 return validationError;
 
@@ -68,9 +69,9 @@ namespace ZadElealm.Service.AppServices
                     userId,
                     submission.QuizId,
                     context!.ExistingProgress,
-                    context.Calculation);
+                    context.Grade);
 
-                if (context.Calculation.IsCompleted)
+                if (context.Grade.IsCompleted)
                 {
                     var completion = await CreateCompletionArtifactsAsync(userId, submission.QuizId);
                     generatedCertificateFile = completion.CertificateFileName;
@@ -83,7 +84,7 @@ namespace ZadElealm.Service.AppServices
                 }
 
                 await _unitOfWork.CommitTransactionAsync();
-                return BuildSubmissionResponse(context.Quiz, progress, context.Calculation);
+                return BuildSubmissionResponse(context.Quiz, progress, context.Grade);
             }
             catch
             {
@@ -93,97 +94,15 @@ namespace ZadElealm.Service.AppServices
             }
         }
 
-        private static ApiResponse? ValidateCreateQuiz(CreateQuizDto quizDto)
-        {
-            if (quizDto == null)
-                return new ApiResponse(400, "بيانات الاختبار مطلوبة");
-
-            if (quizDto.CourseId <= 0 || string.IsNullOrWhiteSpace(quizDto.Name) ||
-                string.IsNullOrWhiteSpace(quizDto.Description) ||
-                quizDto.Questions == null || quizDto.Questions.Count == 0)
-                return new ApiResponse(400, "بيانات الاختبار غير مكتملة");
-
-            foreach (var question in quizDto.Questions)
-            {
-                var questionError = ValidateQuestion(question);
-                if (questionError != null)
-                    return questionError;
-            }
-
-            return null;
-        }
-
-        private static ApiResponse? ValidateQuestion(CreateQuestionDto question)
-        {
-            if (question == null || string.IsNullOrWhiteSpace(question.Text) ||
-                question.Choices == null || question.Choices.Count < 2)
-                return new ApiResponse(400, "يجب أن يحتوي كل سؤال على خيارين على الأقل");
-
-            if (question.CorrectChoiceIndex < 0 || question.CorrectChoiceIndex >= question.Choices.Count)
-                return new ApiResponse(400, "الإجابة الصحيحة غير موجودة في الخيارات");
-
-            return question.Choices.Any(choice => choice == null || string.IsNullOrWhiteSpace(choice.Text))
-                ? new ApiResponse(400, "نصوص الخيارات مطلوبة")
-                : null;
-        }
-
         private async Task PersistQuizAsync(CreateQuizDto quizDto)
         {
-            var quiz = BuildQuiz(quizDto);
+            var quiz = QuizDraft.Build(quizDto);
 
             await _unitOfWork.Repository<Quiz>().AddAsync(quiz);
             await _unitOfWork.Complete();
 
-            SetCorrectChoices(quiz, quizDto.Questions);
+            QuizDraft.SetCorrectChoices(quiz, quizDto.Questions);
             await _unitOfWork.Complete();
-        }
-
-        private static Quiz BuildQuiz(CreateQuizDto quizDto)
-            => new()
-            {
-                Name = quizDto.Name,
-                Description = quizDto.Description,
-                CourseId = quizDto.CourseId,
-                Questions = quizDto.Questions.Select(questionDto => new Question
-                {
-                    Text = questionDto.Text,
-                    Choices = questionDto.Choices.Select(choiceDto => new Choice
-                    {
-                        Text = choiceDto.Text
-                    }).ToList()
-                }).ToList()
-            };
-
-        private static void SetCorrectChoices(Quiz quiz, IReadOnlyList<CreateQuestionDto> questions)
-        {
-            for (var index = 0; index < questions.Count; index++)
-            {
-                var correctChoiceIndex = questions[index].CorrectChoiceIndex;
-                quiz.Questions[index].CorrectChoiceId = quiz.Questions[index].Choices[correctChoiceIndex].Id;
-            }
-        }
-
-        private static ApiDataResponse? ValidateSubmission(string userId, QuizSubmissionDto submission)
-        {
-            if (string.IsNullOrWhiteSpace(userId) || submission == null || submission.QuizId <= 0)
-                return new ApiDataResponse(400, null, "بيانات تسليم الاختبار غير صالحة");
-
-            submission.StudentAnswers ??= new List<StudentAnswerDto>();
-
-            if (submission.StudentAnswers.Any(answer =>
-                    answer == null || answer.QuestionId <= 0 || answer.ChoiceId <= 0))
-                return new ApiDataResponse(400, null, "بيانات الإجابات غير صالحة");
-
-            var duplicateQuestions = submission.StudentAnswers
-                .GroupBy(answer => answer.QuestionId)
-                .Where(group => group.Count() > 1)
-                .Select(group => group.Key)
-                .ToList();
-
-            return duplicateQuestions.Count > 0
-                ? new ApiDataResponse(400, null,
-                    $"تم تقديم إجابتين أو أكثر لنفس السؤال: {string.Join(", ", duplicateQuestions)}")
-                : null;
         }
 
         private async Task<(SubmissionContext? Context, ApiDataResponse? Error)> PrepareSubmissionAsync(
@@ -191,7 +110,7 @@ namespace ZadElealm.Service.AppServices
             QuizSubmissionDto submission)
         {
             var quiz = await GetQuizAsync(submission.QuizId);
-            var answersError = ValidateQuizAnswers(quiz, submission.StudentAnswers);
+            var answersError = QuizGrader.ValidateAnswers(quiz, submission.StudentAnswers);
             if (answersError != null)
                 return (null, answersError);
 
@@ -205,8 +124,8 @@ namespace ZadElealm.Service.AppServices
                 return (null, new ApiDataResponse(403, null,
                     "الرجاء إكمال جميع دروس الدورة للدخول للاختبار"));
 
-            var calculation = CalculateResult(quiz, submission.StudentAnswers);
-            return (new SubmissionContext(quiz, existingProgress, calculation), null);
+            var grade = QuizGrader.Grade(quiz, submission.StudentAnswers);
+            return (new SubmissionContext(quiz, existingProgress, grade), null);
         }
 
         private async Task<Quiz?> GetQuizAsync(int quizId)
@@ -216,77 +135,17 @@ namespace ZadElealm.Service.AppServices
                 .GetEntityWithSpecNoTrackingAsync(specification);
         }
 
-        private static ApiDataResponse? ValidateQuizAnswers(
-            Quiz? quiz,
-            IReadOnlyCollection<StudentAnswerDto> answers)
-        {
-            if (quiz == null)
-                return new ApiDataResponse(404, null, "الاختبار غير موجود");
-
-            if (quiz.Questions == null || quiz.Questions.Count == 0)
-                return new ApiDataResponse(400, null, "الاختبار لا يحتوي على أسئلة");
-
-            var questionsById = quiz.Questions.ToDictionary(question => question.Id);
-            foreach (var answer in answers)
-            {
-                if (!questionsById.TryGetValue(answer.QuestionId, out var question))
-                    return new ApiDataResponse(400, null, $"السؤال غير موجود: {answer.QuestionId}");
-
-                if (question.Choices == null || question.Choices.All(choice => choice.Id != answer.ChoiceId))
-                    return new ApiDataResponse(400, null, $"الخيار غير صالح للسؤال: {answer.QuestionId}");
-            }
-
-            return null;
-        }
-
         private async Task<Progress?> GetProgressAsync(int quizId, string userId)
         {
             var specification = new ProgressByQuizAndUserSpecification(quizId, userId);
             return await _unitOfWork.Repository<Progress>().GetEntityWithSpecAsync(specification);
         }
 
-        private static QuizCalculation CalculateResult(
-            Quiz quiz,
-            IReadOnlyCollection<StudentAnswerDto> answers)
-        {
-            var answerMap = answers.ToDictionary(answer => answer.QuestionId);
-            var questionResults = new List<QuestionResultDto>(quiz.Questions.Count);
-            var correctAnswers = 0;
-
-            foreach (var question in quiz.Questions)
-            {
-                var hasAnswer = answerMap.TryGetValue(question.Id, out var answer);
-                var isCorrect = hasAnswer && question.CorrectChoiceId == answer!.ChoiceId;
-                if (isCorrect)
-                    correctAnswers++;
-
-                questionResults.Add(new QuestionResultDto
-                {
-                    QuestionId = question.Id,
-                    QuestionText = question.Text,
-                    IsCorrect = isCorrect,
-                    SelectedChoice = hasAnswer ? answer!.ChoiceId : 0,
-                    CorrectChoice = question.CorrectChoiceId
-                });
-            }
-
-            var totalQuestions = quiz.Questions.Count;
-            var score = (correctAnswers * 100) / totalQuestions;
-
-            return new QuizCalculation(
-                score,
-                score >= 60,
-                totalQuestions,
-                correctAnswers,
-                totalQuestions - answerMap.Count,
-                questionResults);
-        }
-
         private async Task<Progress> SaveProgressAsync(
             string userId,
             int quizId,
             Progress? existingProgress,
-            QuizCalculation calculation)
+            QuizGrade grade)
         {
             var progress = existingProgress ?? new Progress
             {
@@ -295,8 +154,8 @@ namespace ZadElealm.Service.AppServices
                 CreatedAt = DateTime.UtcNow
             };
 
-            progress.Score = Math.Max(progress.Score, calculation.Score);
-            progress.IsCompleted = progress.IsCompleted || calculation.IsCompleted;
+            progress.Score = Math.Max(progress.Score, grade.Score);
+            progress.IsCompleted = progress.IsCompleted || grade.IsCompleted;
 
             if (existingProgress == null)
                 await _unitOfWork.Repository<Progress>().AddAsync(progress);
@@ -351,21 +210,21 @@ namespace ZadElealm.Service.AppServices
         private static ApiDataResponse BuildSubmissionResponse(
             Quiz quiz,
             Progress progress,
-            QuizCalculation calculation)
+            QuizGrade grade)
         {
             var result = new QuizResultDto
             {
                 QuizName = quiz.Name,
-                Score = calculation.Score,
-                IsCompleted = calculation.IsCompleted,
-                TotalQuestions = calculation.TotalQuestions,
-                CorrectAnswers = calculation.CorrectAnswers,
-                UnansweredQuestions = calculation.UnansweredQuestions,
+                Score = grade.Score,
+                IsCompleted = grade.IsCompleted,
+                TotalQuestions = grade.TotalQuestions,
+                CorrectAnswers = grade.CorrectAnswers,
+                UnansweredQuestions = grade.UnansweredQuestions,
                 Date = progress.CreatedAt,
-                QuestionResults = calculation.QuestionResults
+                QuestionResults = grade.QuestionResults
             };
 
-            var message = calculation.IsCompleted
+            var message = grade.IsCompleted
                 ? "تهانينا! لقد اجتزت الاختبار بنجاح"
                 : "تم تسليم الاختبار";
 
@@ -375,15 +234,7 @@ namespace ZadElealm.Service.AppServices
         private sealed record SubmissionContext(
             Quiz Quiz,
             Progress? ExistingProgress,
-            QuizCalculation Calculation);
-
-        private sealed record QuizCalculation(
-            int Score,
-            bool IsCompleted,
-            int TotalQuestions,
-            int CorrectAnswers,
-            int UnansweredQuestions,
-            List<QuestionResultDto> QuestionResults);
+            QuizGrade Grade);
 
         private sealed record CompletionArtifactsResult(
             ApiDataResponse? Error,
