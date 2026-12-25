@@ -53,6 +53,8 @@ public static class CourseQuizRules
     {
         if (string.IsNullOrWhiteSpace(question.Text))
             return "نصه فارغ.";
+        if (question.Text.Length > TextLength)
+            return "نصه أطول من المسموح.";
         if (question.Choices.Count != ChoicesPerQuestion || question.Choices.Any(string.IsNullOrWhiteSpace))
             return "اكتب إجاباته الأربع كلها.";
         if (question.Choices.Any(choice => choice!.Length > ChoiceLength))

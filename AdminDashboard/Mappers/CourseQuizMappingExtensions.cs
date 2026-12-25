@@ -21,6 +21,9 @@ public static class CourseQuizMappingExtensions
     public static void Write(this CourseQuizDraft draft, string? topic, IReadOnlyList<CourseQuizQuestion> questions)
     {
         var newTopic = topic?.Trim() ?? string.Empty;
+        if (newTopic.Length > CourseQuizRules.TopicLength)
+            newTopic = newTopic[..CourseQuizRules.TopicLength];
+
         var newQuestions = JsonSerializer.Serialize(questions, ReadableArabic);
         if (draft.Topic == newTopic && draft.QuestionsJson == newQuestions)
             return;

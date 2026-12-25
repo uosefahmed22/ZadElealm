@@ -1,11 +1,14 @@
 using AdminDashboard.Commands.CourseCommand;
+using AdminDashboard.Commands.CourseQuizCommand;
 using AdminDashboard.Dto;
 using AdminDashboard.Models;
 using AdminDashboard.Queries.CategoryQuery;
 using AdminDashboard.Queries.CourseQuery;
+using AdminDashboard.Queries.CourseQuizQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ZadElealm.Core.Models;
 
 namespace AdminDashboard.Controllers
 {
@@ -62,12 +65,28 @@ namespace AdminDashboard.Controllers
             var response = await _mediator.Send(new CreateCourseCommand(model));
             if (response.StatusCode == 200)
             {
+                if (model.WantsQuiz && response.Data is Course course)
+                    return await GoOnToQuizAsync(course.Id, model.QuizTopic, response.Message);
+
                 TempData["Success"] = response.Message;
                 return RedirectToAction("Index");
             }
 
             ModelState.AddModelError("", response.Message);
             return await CreateFormAsync(model);
+        }
+
+        // The questions are written from the course's own page: they take minutes, and by then the course must be
+        // safely there, or a page that gives up waiting would lead to importing it twice.
+        private async Task<IActionResult> GoOnToQuizAsync(int courseId, string? topic, string? message)
+        {
+            await _mediator.Send(new SaveCourseQuizDraftCommand
+            {
+                Form = new CourseQuizForm { CourseId = courseId, Topic = topic }
+            });
+            TempData["QuizSuccess"] = message;
+            TempData["StartQuiz"] = true;
+            return RedirectToAction(nameof(Edit), null, new { id = courseId }, "quiz");
         }
 
         private async Task<IActionResult> CreateFormAsync(PlaylistViewModel model)
@@ -86,7 +105,7 @@ namespace AdminDashboard.Controllers
                 return NotFound();
             }
 
-            return View(model);
+            return await EditFormAsync(model);
         }
 
         [HttpPost]
@@ -94,7 +113,7 @@ namespace AdminDashboard.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(model);
+                return await EditFormAsync(model);
             }
 
             var command = new UpdateCourseCommand
@@ -114,7 +133,17 @@ namespace AdminDashboard.Controllers
             }
 
             ModelState.AddModelError(string.Empty, result.Message ?? "تعذر حفظ الكورس.");
-            return View(model);
+            return await EditFormAsync(model);
+        }
+
+        private async Task<IActionResult> EditFormAsync(DashboardCourseDto model)
+        {
+            var quiz = await _mediator.Send(new GetCourseQuizQuery { CourseId = model.Id });
+            if (quiz == null)
+                return NotFound();
+
+            ViewBag.Quiz = quiz;
+            return View(nameof(Edit), model);
         }
 
         [HttpPost]

@@ -1,6 +1,8 @@
 using AdminDashboard.Controllers;
+using AdminDashboard.Dto;
 using AdminDashboard.Models;
 using AdminDashboard.Services.QuizWriting;
+using AdminDashboard.Services.YouTube;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,16 +17,16 @@ namespace ZadElealm.UnitTests.Dashboard;
 public sealed class CourseQuizControllerTests : DashboardTestBase
 {
     private readonly StubQuizWriter _writer = new();
+    private readonly YouTubePlaylist _playlist = new("دورة جديدة", "وصف", "قناة", "p.jpg");
+    private readonly YouTubeVideo[] _lessons = [new("v1", "الدرس الأول", "", "v.jpg", TimeSpan.FromMinutes(5))];
 
     [Fact]
-    public async Task Edit_StartsEmptyAndNamesTheCourse()
+    public async Task CoursePage_StartsWithAnEmptyQuiz()
     {
         await SeedCourseAsync();
 
         var page = await PageAsync();
 
-        Assert.Equal("شرح الزكاة", page.CourseName);
-        Assert.Equal("الفقه", page.CategoryName);
         Assert.False(page.IsPublished);
         Assert.True(page.CanUseAi);
         Assert.Equal(1, page.Form.CourseId);
@@ -34,7 +36,7 @@ public sealed class CourseQuizControllerTests : DashboardTestBase
     [Fact]
     public async Task AMissingCourse_IsNotFoundAndSavesNothing()
     {
-        Assert.IsType<NotFoundResult>(await Controller().Edit(9));
+        Assert.IsType<NotFoundResult>(await CreateController<CourseController>(Services()).Edit(9));
         Assert.IsType<NotFoundResult>(await Controller().Save(new CourseQuizForm { CourseId = 9 }));
         Assert.Equal(0, await DbContext.CourseQuizDrafts.CountAsync());
     }
@@ -83,7 +85,7 @@ public sealed class CourseQuizControllerTests : DashboardTestBase
 
         await controller.WriteQuestions(Form(2));
 
-        Assert.Equal("مشغولة", controller.TempData["Error"]);
+        Assert.Equal("مشغولة", controller.TempData["QuizError"]);
         Assert.Equal(2, (await PageAsync()).Form.Questions.Count);
     }
 
@@ -168,7 +170,7 @@ public sealed class CourseQuizControllerTests : DashboardTestBase
     }
 
     [Fact]
-    public async Task Edit_OpensAQuizPublishedBeforeThisPageExisted()
+    public async Task CoursePage_OpensAQuizPublishedBeforeThisPageExisted()
     {
         await SeedCourseAsync();
         var question = new Question { Text = "قديم", Choices = [new Choice { Text = "أ" }, new Choice { Text = "ب" }] };
@@ -185,10 +187,80 @@ public sealed class CourseQuizControllerTests : DashboardTestBase
         Assert.Equal(1, Assert.Single(page.Form.Questions).CorrectIndex);
     }
 
+    [Fact]
+    public async Task EveryButton_ReturnsToTheQuizOnTheCoursePage()
+    {
+        await SeedCourseAsync();
+
+        var result = Assert.IsType<RedirectToActionResult>(await Controller().Save(Form(1)));
+
+        Assert.Equal(("Course", "Edit", "quiz"), (result.ControllerName, result.ActionName, result.Fragment));
+        Assert.Equal(1, result.RouteValues!["id"]);
+    }
+
+    [Fact]
+    public async Task ATopicOrQuestionThatIsTooLong_IsKeptInTheDraftButNotPublished()
+    {
+        await SeedCourseAsync();
+        var form = Form(20, reviewed: true);
+        form.Topic = new string('م', 200);
+        form.Questions[0].Text = new string('س', 501);
+
+        Assert.Equal("السؤال رقم ١: نصه أطول من المسموح.", await PublishErrorAsync(form));
+
+        var draft = (await PageAsync()).Form;
+        Assert.Equal(80, draft.Topic!.Length);
+        Assert.Equal(501, draft.Questions[0].Text!.Length);
+    }
+
+    [Theory]
+    [InlineData(true, "أحكام الزكاة")]
+    [InlineData(true, null)]
+    [InlineData(false, "أحكام الزكاة")]
+    public async Task AddingACourseWithAQuiz_GoesOnToTheQuizOfTheNewCourse(bool addQuiz, string? topic)
+    {
+        await SeedCourseAsync();
+        var controller = CreateController<CourseController>(Services());
+
+        var result = Assert.IsType<RedirectToActionResult>(await controller.Create(NewCourse(addQuiz, topic)));
+
+        var course = await DbContext.Courses.SingleAsync(item => item.Id != 1);
+        Assert.Equal(("Edit", "quiz"), (result.ActionName, result.Fragment));
+        Assert.Equal(course.Id, result.RouteValues!["id"]);
+        Assert.Equal(true, controller.TempData["StartQuiz"]);
+        var draft = await DbContext.CourseQuizDrafts.SingleAsync();
+        Assert.Equal((course.Id, topic ?? string.Empty), (draft.CourseId, draft.Topic));
+        Assert.Equal(0, _writer.AskedFor);
+    }
+
+    [Fact]
+    public async Task AddingACourseWithoutAQuiz_ReturnsToTheList()
+    {
+        await SeedCourseAsync();
+
+        var result = Assert.IsType<RedirectToActionResult>(
+            await CreateController<CourseController>(Services()).Create(NewCourse(addQuiz: false, topic: null)));
+
+        Assert.Equal("Index", result.ActionName);
+        Assert.Equal(0, await DbContext.CourseQuizDrafts.CountAsync());
+    }
+
+    private static PlaylistViewModel NewCourse(bool addQuiz, string? topic) => new()
+    {
+        PlaylistUrl = "https://www.youtube.com/playlist?list=PL1",
+        CategoryId = 1,
+        AddQuiz = addQuiz,
+        QuizTopic = topic
+    };
+
     private CourseQuizController Controller()
     {
         DbContext.ChangeTracker.Clear();
-        return CreateController<CourseQuizController>(CreateServices(services =>
+        return CreateController<CourseQuizController>(Services());
+    }
+
+    private IServiceProvider Services()
+        => CreateServices(services =>
         {
             services.RemoveAll<IQuizWriter>();
             services.AddSingleton<IQuizWriter>(_writer);
@@ -196,17 +268,25 @@ public sealed class CourseQuizControllerTests : DashboardTestBase
             services.AddSingleton(Mock.Of<ICertificateService>());
             services.RemoveAll<ICertificateFileStorage>();
             services.AddSingleton(Mock.Of<ICertificateFileStorage>());
-        }));
-    }
+            services.RemoveAll<IYouTubePlaylistClient>();
+            services.AddSingleton(Mock.Of<IYouTubePlaylistClient>(client =>
+                client.GetPlaylistAsync("PL1") == Task.FromResult<YouTubePlaylist?>(_playlist) &&
+                client.GetVideosAsync("PL1") == Task.FromResult<IReadOnlyList<YouTubeVideo>?>(_lessons)));
+        });
 
     private async Task<CourseQuizPageModel> PageAsync()
-        => Assert.IsType<CourseQuizPageModel>(Assert.IsType<ViewResult>(await Controller().Edit(1)).Model);
+    {
+        DbContext.ChangeTracker.Clear();
+        var view = Assert.IsType<ViewResult>(await CreateController<CourseController>(Services()).Edit(1));
+        Assert.Equal("i.jpg", Assert.IsType<DashboardCourseDto>(view.Model).Image);
+        return Assert.IsType<CourseQuizPageModel>(view.ViewData["Quiz"]);
+    }
 
     private async Task<string> PublishErrorAsync(CourseQuizForm form)
     {
         var controller = Controller();
         await controller.Publish(form);
-        return Assert.IsType<string>(controller.TempData["Error"]);
+        return Assert.IsType<string>(controller.TempData["QuizError"]);
     }
 
     private static CourseQuizForm Form(int questions, bool reviewed = false) => new()

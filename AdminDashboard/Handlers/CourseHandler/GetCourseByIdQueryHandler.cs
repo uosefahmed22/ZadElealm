@@ -23,7 +23,9 @@ namespace AdminDashboard.Handlers.CourseHandler
 
             return new DashboardCourseDto
             {
+                Id = course.Id,
                 Name = course.Name,
+                Image = course.ImageUrl,
                 Description = course.Description,
                 Author = course.Author,
                 CourseLanguage = course.CourseLanguage,

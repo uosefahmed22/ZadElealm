@@ -26,11 +26,7 @@ public sealed class GetCourseQuizQueryHandler : IRequestHandler<GetCourseQuizQue
 
     public async Task<CourseQuizPageModel?> Handle(GetCourseQuizQuery request, CancellationToken cancellationToken)
     {
-        var course = await _dbContext.Courses.AsNoTracking()
-            .Where(course => course.Id == request.CourseId)
-            .Select(course => new { course.Name, course.Author, CategoryName = course.Category.Name })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (course == null)
+        if (!await _dbContext.Courses.AnyAsync(course => course.Id == request.CourseId, cancellationToken))
             return null;
 
         var draft = await _unitOfWork.Repository<CourseQuizDraft>()
@@ -40,9 +36,6 @@ public sealed class GetCourseQuizQueryHandler : IRequestHandler<GetCourseQuizQue
 
         return new CourseQuizPageModel
         {
-            CourseName = course.Name,
-            Author = course.Author,
-            CategoryName = course.CategoryName,
             IsPublished = published != null,
             HasUnpublishedChanges = draft != null && !(draft.PublishedAtUtc >= draft.UpdatedAtUtc),
             CanUseAi = _quizWriter.IsConfigured,

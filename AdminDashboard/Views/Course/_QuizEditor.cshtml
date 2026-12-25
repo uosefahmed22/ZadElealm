@@ -1,0 +1,73 @@
+@model CourseQuizPageModel
+@{
+    var (status, statusClass) = Model switch
+    {
+        { IsPublished: false } => ("لم يُنشر بعد", "status-paused"),
+        { HasUnpublishedChanges: true } => ("منشور، وفي المسودة تعديلات لم تُنشر", "status-paused"),
+        _ => ("منشور للطلاب", "status-active")
+    };
+    var success = TempData["QuizSuccess"] as string;
+    var error = TempData["QuizError"] as string;
+
+    // A course just added with a quiz goes straight on to its first step.
+    var startsNow = TempData["StartQuiz"] is true && Model.CanUseAi;
+    var hasTopic = !string.IsNullOrWhiteSpace(Model.Form.Topic);
+}
+
+<form id="quizForm" asp-controller="CourseQuiz" asp-action="Save" method="post" class="quiz-editor" data-target="@CourseQuizRules.QuestionsPerQuiz">
+    @* Enter in a text box presses a form's first button. This one only saves. *@
+    <button type="submit" class="d-none" tabindex="-1" aria-hidden="true"></button>
+    <input type="hidden" name="CourseId" value="@Model.Form.CourseId" />
+
+    <section id="quiz" class="surface-card quiz-topic">
+        <div class="quiz-topic-heading">
+            <h2><i class="fas fa-list-check ms-2"></i>اختبار الكورس</h2>
+            <span class="status-pill @statusClass">@status</span>
+        </div>
+        @* Shown here rather than by the layout, whose place is out of sight when the page opens at the quiz. *@
+        @if (!string.IsNullOrEmpty(success))
+        {
+            <div class="alert alert-success" role="status"><i class="fas fa-check-circle ms-2"></i>@success</div>
+        }
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-danger" role="alert"><i class="fas fa-exclamation-circle ms-2"></i>@error</div>
+        }
+        <label for="topic" class="form-label">موضوع الاختبار. الأسئلة عامة في هذا الموضوع، ولا ترتبط بنص الدروس.</label>
+        <div class="quiz-topic-row">
+            <input id="topic" name="Topic" value="@Model.Form.Topic" maxlength="@CourseQuizRules.TopicLength" class="form-control" placeholder="مثال: أحكام الزكاة" autocomplete="off" />
+            <button type="submit" asp-controller="CourseQuiz" asp-action="SuggestTopic" data-start="@(startsNow && !hasTopic ? "now" : null)" class="btn btn-secondary" disabled="@(!Model.CanUseAi)" data-busy="يقرأ أسماء الدروس…"><i class="fas fa-lightbulb ms-2"></i>اقترح الموضوع</button>
+            <button type="submit" asp-controller="CourseQuiz" asp-action="WriteQuestions" data-start="@(startsNow && hasTopic ? "now" : null)" class="btn btn-primary" disabled="@(!Model.CanUseAi)" data-busy="يكتب الأسئلة، قد يستغرق بضع دقائق…"><i class="fas fa-wand-magic-sparkles ms-2"></i>اكتب الأسئلة بالذكاء الاصطناعي</button>
+        </div>
+        @if (!Model.CanUseAi)
+        {
+            <p class="quiz-hint">أضف مفتاح Gemini إلى إعدادات لوحة الإدارة لتشغيل الذكاء الاصطناعي. يمكنك كتابة الأسئلة بنفسك الآن.</p>
+        }
+        <details class="quiz-student-text">
+            <summary>ما يقرؤه الطالب قبل الأسئلة</summary>
+            @{ var topic = hasTopic ? Model.Form.Topic : "…"; }
+            <strong>@CourseQuizRules.NameFor(topic)</strong>
+            <p>@CourseQuizRules.IntroductionFor(topic)</p>
+        </details>
+    </section>
+
+    <ol id="questions" class="quiz-questions">
+        @for (var index = 0; index < Model.Form.Questions.Count; index++)
+        {
+            <partial name="_QuizQuestion" model="Model.Form.Questions[index]" view-data='new ViewDataDictionary(ViewData) { ["Index"] = index.ToString() }' />
+        }
+    </ol>
+
+    <button type="button" id="addQuestion" class="btn btn-secondary quiz-add"><i class="fas fa-plus ms-2"></i>إضافة سؤال بنفسي</button>
+
+    <section class="surface-card quiz-actions">
+        <p><strong id="questionCount">@ArabicNumerals.Format(Model.Form.Questions.Count)</strong> من @ArabicNumerals.Format(CourseQuizRules.QuestionsPerQuiz) سؤالًا</p>
+        <label class="quiz-reviewed"><input type="checkbox" name="Reviewed" value="true" class="form-check-input" /> راجعت كل الأسئلة وإجاباتها</label>
+        <button type="submit" class="btn btn-secondary">حفظ المسودة</button>
+        <button type="submit" asp-controller="CourseQuiz" asp-action="Publish" class="btn btn-primary" data-busy="ينشر الاختبار…" data-confirm="@(Model.IsPublished ? "ستحل هذه الأسئلة محل الأسئلة المنشورة. نتائج الطلاب وشهاداتهم السابقة تبقى كما هي. هل تريد النشر؟" : "سيظهر الاختبار للطلاب الآن. هل تريد النشر؟")">نشر للطلاب</button>
+    </section>
+</form>
+
+<template id="questionTemplate">
+    <partial name="_QuizQuestion" model="new CourseQuizQuestion()" view-data='new ViewDataDictionary(ViewData) { ["Index"] = "NEW" }' />
+</template>

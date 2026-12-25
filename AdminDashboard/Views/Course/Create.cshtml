@@ -43,6 +43,15 @@
                 </div>
             </div>
 
+            <div class="course-form-section-heading"><span><i class="fas fa-list-check"></i></span><div><h2>اختبار الكورس</h2><p>اختياري، ويمكنك إضافته لاحقًا من صفحة تعديل الكورس.</p></div></div>
+            <label class="quiz-reviewed quiz-with-course"><input asp-for="AddQuiz" class="form-check-input" /> جهّز اختبارًا لهذا الكورس بعد استيراده</label>
+            <div class="mt-3">
+                <label asp-for="QuizTopic" class="form-label">موضوع الاختبار</label>
+                <input asp-for="QuizTopic" class="form-control" placeholder="مثال: أحكام الزكاة" autocomplete="off" />
+                <span asp-validation-for="QuizTopic" class="text-danger small"></span>
+                <small class="form-hint">إذا تركته فارغًا يُقترح موضوع من أسماء الدروس. تُحفظ الأسئلة مسودة حتى تراجعها وتنشرها.</small>
+            </div>
+
             <div class="course-form-actions">
                 <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
                 <button type="submit" class="btn btn-primary"><i class="fas fa-cloud-arrow-down ms-2"></i>استيراد وإنشاء الكورس</button>

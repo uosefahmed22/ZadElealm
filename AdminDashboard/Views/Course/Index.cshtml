@@ -82,7 +82,7 @@
                 </div>
                 <div class="course-card-actions">
                     <a asp-action="Edit" asp-route-id="@course.Id" class="btn course-edit-button"><i class="fas fa-pen ms-2"></i>تعديل الكورس</a>
-                    <a asp-controller="CourseQuiz" asp-action="Edit" asp-route-id="@course.Id" class="btn course-edit-button"><i class="fas fa-list-check ms-2"></i>الأسئلة</a>
+                    <a asp-action="Edit" asp-route-id="@course.Id" asp-fragment="quiz" class="btn course-edit-button"><i class="fas fa-list-check ms-2"></i>الاختبار</a>
                     <form asp-action="Delete" asp-route-id="@course.Id" method="post" onsubmit="return confirm('هل أنت متأكد من حذف هذا الكورس؟');">
                         <button type="submit" class="btn course-delete-button" aria-label="حذف كورس @course.Name"><i class="fas fa-trash"></i></button>
                     </form>

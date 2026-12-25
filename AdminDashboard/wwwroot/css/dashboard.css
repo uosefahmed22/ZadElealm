@@ -462,7 +462,9 @@ a:hover { color: var(--brand-dark); }
 .courses-pagination .page-link:focus { box-shadow: 0 0 0 3px rgba(28, 72, 61, .25); }
 
 /* Course quiz editor */
-.quiz-editor { display: grid; gap: 16px; }
+.quiz-editor { margin-top: 20px; display: grid; gap: 16px; }
+#quiz { scroll-margin-top: 90px; }
+#quiz .alert { margin: 12px 0; }
 .quiz-topic-heading { margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .quiz-topic-heading h2 { margin: 0; font-size: 1.05rem; }
 .quiz-topic .form-label { color: var(--muted); font-size: .82rem; }
@@ -490,6 +492,7 @@ a:hover { color: var(--brand-dark); }
 .quiz-actions p { margin: 0; }
 .quiz-reviewed { margin-inline-end: auto; padding-inline-start: 12px; display: flex; align-items: center; gap: 8px; border-inline-start: 1px solid var(--line); cursor: pointer; }
 .quiz-reviewed .form-check-input { margin: 0; }
+.quiz-with-course { margin: 0; padding: 0; border: 0; }
 @media (max-width: 767.98px) {
     .quiz-topic-row, .quiz-actions { flex-direction: column; align-items: stretch; }
     .quiz-choices { grid-template-columns: 1fr; }
