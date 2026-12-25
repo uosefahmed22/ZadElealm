@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
@@ -12,6 +13,9 @@ import {
   YoutubePlayerService,
 } from '../../core/learning/youtube-player.service';
 import { CourseDetailsComponent } from './course-details.component';
+import { CourseFeedbackFormsComponent } from './feedback/course-feedback-forms.component';
+import { CourseFeedbackStateService } from './feedback/course-feedback-state.service';
+import { ReviewRepliesStateService } from './feedback/review-replies-state.service';
 
 describe('CourseDetailsComponent', () => {
   let learningApi: {
@@ -93,6 +97,15 @@ describe('CourseDetailsComponent', () => {
   });
 
   afterEach(() => vi.restoreAllMocks());
+
+  function feedbackOf(fixture: ComponentFixture<CourseDetailsComponent>) {
+    return {
+      feedback: fixture.debugElement.injector.get(CourseFeedbackStateService),
+      replies: fixture.debugElement.injector.get(ReviewRepliesStateService),
+      forms: fixture.debugElement.query(By.directive(CourseFeedbackFormsComponent))
+        .componentInstance as CourseFeedbackFormsComponent,
+    };
+  }
 
   it('uses server progress to unlock the category assessment at one hundred percent', () => {
     const fiqhCourse = courseDetails();
@@ -235,14 +248,14 @@ describe('CourseDetailsComponent', () => {
   it('submits one rating and disables the rating form after success', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
-    const component = fixture.componentInstance;
+    const { feedback, forms } = feedbackOf(fixture);
 
-    component.selectRating(5);
-    component.submitRating();
+    forms.selectRating(5);
+    forms.submitRating();
 
     expect(learningApi.addRating).toHaveBeenCalledWith(10, 5);
-    expect(component.canRate()).toBe(false);
-    expect(component.feedbackMessage()).toContain('تم حفظ تقييمك');
+    expect(forms.canRate()).toBe(false);
+    expect(feedback.message()).toContain('تم حفظ تقييمك');
   });
 
   it('validates and submits a review then refreshes the real review list', () => {
@@ -254,13 +267,14 @@ describe('CourseDetailsComponent', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
+    const { forms } = feedbackOf(fixture);
 
-    component.reviewForm.controls.reviewText.setValue('دورة نافعة وشرحها واضح');
-    component.submitReview();
+    forms.reviewForm.controls.reviewText.setValue('دورة نافعة وشرحها واضح');
+    forms.submitReview();
 
     expect(learningApi.addReview).toHaveBeenCalledWith(10, 'دورة نافعة وشرحها واضح');
     expect(component.course()?.review).toHaveLength(1);
-    expect(component.hasOwnedReview()).toBe(true);
+    expect(forms.hasOwnedReview()).toBe(true);
   });
 
   it('deletes only an owned review after explicit confirmation', () => {
@@ -270,9 +284,10 @@ describe('CourseDetailsComponent', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
+    const { feedback } = feedbackOf(fixture);
 
-    component.requestDeleteReview(15);
-    component.confirmDeleteReview(component.course()!.review[0]);
+    feedback.requestDeleteReview(15);
+    feedback.confirmDeleteReview(component.course()!.review[0]);
 
     expect(learningApi.deleteReview).toHaveBeenCalledWith(15);
     expect(component.course()?.review).toHaveLength(0);
@@ -289,8 +304,9 @@ describe('CourseDetailsComponent', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
+    const { feedback } = feedbackOf(fixture);
 
-    component.toggleReviewLike(component.course()!.review[0]);
+    feedback.toggleReviewLike(component.course()!.review[0]);
 
     expect(learningApi.toggleReviewLike).toHaveBeenCalledWith(15);
     expect(component.course()?.review[0].likesCount).toBe(1);
@@ -306,15 +322,15 @@ describe('CourseDetailsComponent', () => {
       .mockReturnValueOnce(of({ statusCode: 200, data: [reply()] }));
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
-    const component = fixture.componentInstance;
+    const { replies } = feedbackOf(fixture);
 
-    component.toggleReplies(15);
-    component.replyDrafts.set({ 15: 'رد واضح ومفيد' });
-    component.submitReply(15);
+    replies.toggleReplies(15);
+    replies.replyDrafts.set({ 15: 'رد واضح ومفيد' });
+    replies.submitReply(15);
 
     expect(learningApi.addReply).toHaveBeenCalledWith(15, 'رد واضح ومفيد');
-    expect(component.repliesByReview()[15]).toEqual([reply()]);
-    expect(component.replyDrafts()[15]).toBe('');
+    expect(replies.repliesByReview()[15]).toEqual([reply()]);
+    expect(replies.replyDrafts()[15]).toBe('');
   });
 
   it('likes and deletes only an owned reply after confirmation', () => {
@@ -329,16 +345,16 @@ describe('CourseDetailsComponent', () => {
     );
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
-    const component = fixture.componentInstance;
+    const { replies } = feedbackOf(fixture);
     const ownedReply = reply();
 
-    component.toggleReplyLike(15, ownedReply);
-    component.requestDeleteReply(ownedReply.id);
-    component.confirmDeleteReply(15, ownedReply);
+    replies.toggleReplyLike(15, ownedReply);
+    replies.requestDeleteReply(ownedReply.id);
+    replies.confirmDeleteReply(15, ownedReply);
 
     expect(learningApi.toggleReplyLike).toHaveBeenCalledWith(24);
     expect(learningApi.deleteReply).toHaveBeenCalledWith(24);
-    expect(component.confirmingReplyId()).toBeNull();
+    expect(replies.confirmingReplyId()).toBeNull();
   });
 });
 

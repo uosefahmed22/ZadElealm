@@ -1,0 +1,92 @@
+@if (isEnrolled() === true) {
+  <div class="reply-composer">
+    <label [for]="'reply-' + reviewId()">أضف ردًا</label>
+    <textarea
+      [id]="'reply-' + reviewId()"
+      rows="3"
+      maxlength="500"
+      placeholder="اكتب ردًا مفيدًا…"
+      [value]="draft()"
+      (input)="setDraft($event)"
+    ></textarea>
+    <div class="reply-composer-footer">
+      <small>{{ draft().length | arabicNumber }}/٥٠٠</small>
+      <button
+        class="zad-btn zad-btn--primary"
+        type="button"
+        [disabled]="draft().trim().length < 2 || isPublishing()"
+        (click)="submit()"
+      >
+        {{ isPublishing() ? 'جارٍ النشر…' : 'نشر الرد' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (isLoading()) {
+  <p class="replies-state" aria-live="polite">جارٍ تحميل الردود…</p>
+} @else if (replies().length === 0) {
+  <p class="replies-state">لا توجد ردود بعد.</p>
+} @else {
+  <div class="replies-list">
+    @for (reply of replies(); track reply.id) {
+      <article class="reply-card">
+        <header>
+          @if (reply.userImage) {
+            <img
+              [src]="reply.userImage"
+              [alt]="'صورة ' + reply.displayName"
+              width="38"
+              height="38"
+            />
+          } @else {
+            <span class="reply-avatar" aria-hidden="true">{{ reply.displayName.charAt(0) }}</span>
+          }
+          <div>
+            <h4>{{ reply.displayName }}</h4>
+            <time [attr.datetime]="reply.createdAt">{{ reply.createdAt | arabicDate }}</time>
+          </div>
+        </header>
+        <p>{{ reply.text }}</p>
+        <div class="reply-actions">
+          <button
+            type="button"
+            class="feedback-action"
+            [class.active]="reply.isLikedByCurrentUser"
+            [disabled]="isEnrolled() !== true || likingIds().has(reply.id)"
+            [attr.aria-pressed]="reply.isLikedByCurrentUser"
+            (click)="toggleLike(reply)"
+          >
+            <span aria-hidden="true">♥</span>
+            {{ reply.replyLikesCount | arabicNumber }} إعجاب
+          </button>
+          @if (reply.isOwnedByCurrentUser) {
+            @if (confirmingReplyId() === reply.id) {
+              <span class="reply-delete-confirmation">
+                <span>متأكد؟</span>
+                <button
+                  type="button"
+                  [disabled]="deletingIds().has(reply.id)"
+                  (click)="confirmDelete(reply)"
+                >
+                  {{ deletingIds().has(reply.id) ? 'جارٍ الحذف…' : 'احذف' }}
+                </button>
+                <button
+                  type="button"
+                  [disabled]="deletingIds().has(reply.id)"
+                  (click)="cancelDelete()"
+                >
+                  تراجع
+                </button>
+              </span>
+            } @else {
+              <button type="button" class="delete-reply" (click)="requestDelete(reply.id)">
+                حذف ردي
+              </button>
+            }
+          }
+        </div>
+      </article>
+    }
+  </div>
+}
