@@ -19,16 +19,19 @@ import { catchError, forkJoin, of } from 'rxjs';
 
 import { normalizeApiError } from '../../core/api/api-error.utils';
 import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
+import { RatingApiService } from '../../core/ratings/rating-api.service';
+import { ReviewApiService } from '../../core/reviews/review-api.service';
+import { ReplyApiService } from '../../core/reviews/reply-api.service';
 import {
   CourseDetailsDto,
   CourseProgressDto,
-  CourseReplyDto,
-  CourseReviewDto,
   completionPercentage,
   formatDuration,
   isCourseExamUnlocked,
   timeSpanToSeconds,
 } from '../../core/learning/learning.models';
+import { CourseReplyDto, CourseReviewDto } from '../../core/reviews/review.models';
 import { ArabicDatePipe } from '../../shared/pipes/arabic-date.pipe';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 import {
@@ -50,6 +53,10 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
 
   private readonly route = inject(ActivatedRoute);
   private readonly learningApi = inject(LearningApiService);
+  private readonly enrollmentApi = inject(EnrollmentApiService);
+  private readonly ratingApi = inject(RatingApiService);
+  private readonly reviewApi = inject(ReviewApiService);
+  private readonly replyApi = inject(ReplyApiService);
   private readonly youtube = inject(YoutubePlayerService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
@@ -167,7 +174,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
   enroll(): void {
     if (this.isEnrolling() || this.isEnrolled()) return;
     this.isEnrolling.set(true);
-    this.learningApi.enroll(this.courseId).subscribe({
+    this.enrollmentApi.enroll(this.courseId).subscribe({
       next: () => {
         this.isEnrolling.set(false);
         this.trackingMessage.set('تم تسجيلك في الدورة');
@@ -193,7 +200,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
 
     this.isSubmittingRating.set(true);
     this.feedbackMessage.set('');
-    this.learningApi
+    this.ratingApi
       .addRating(this.courseId, value)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -218,7 +225,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
 
     this.isSubmittingReview.set(true);
     this.feedbackMessage.set('');
-    this.learningApi
+    this.reviewApi
       .addReview(this.courseId, this.reviewForm.controls.reviewText.value.trim())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -247,7 +254,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
     if (!review.isOwnedByCurrentUser || this.pendingReviewId() !== null) return;
     this.pendingReviewId.set(review.id);
     this.feedbackMessage.set('');
-    this.learningApi
+    this.reviewApi
       .deleteReview(review.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -272,7 +279,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
     if (this.isEnrolled() !== true || this.pendingReviewLikeId() !== null) return;
     this.pendingReviewLikeId.set(review.id);
     this.feedbackMessage.set('');
-    this.learningApi
+    this.reviewApi
       .toggleReviewLike(review.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -326,7 +333,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
 
     this.pendingReplyReviewId.set(reviewId);
     this.feedbackMessage.set('');
-    this.learningApi
+    this.replyApi
       .addReply(reviewId, replyText)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -348,7 +355,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
     if (this.isEnrolled() !== true || this.pendingReplyLikeId() !== null) return;
     this.pendingReplyLikeId.set(reply.id);
     this.feedbackMessage.set('');
-    this.learningApi
+    this.replyApi
       .toggleReplyLike(reply.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -375,7 +382,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
     if (!reply.isOwnedByCurrentUser || this.pendingDeleteReplyId() !== null) return;
     this.pendingDeleteReplyId.set(reply.id);
     this.feedbackMessage.set('');
-    this.learningApi
+    this.replyApi
       .deleteReply(reply.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -399,7 +406,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
     forkJoin({
       course: this.learningApi.getCourse(this.courseId),
       progress: this.learningApi.getCourseProgress(this.courseId).pipe(catchError(() => of(null))),
-      canRate: this.learningApi.canRate(this.courseId).pipe(catchError(() => of(null))),
+      canRate: this.ratingApi.canRate(this.courseId).pipe(catchError(() => of(null))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -442,7 +449,7 @@ export class CourseDetailsComponent implements OnInit, OnDestroy {
 
   private loadReplies(reviewId: number): void {
     this.loadingRepliesId.set(reviewId);
-    this.learningApi
+    this.replyApi
       .getReplies(reviewId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

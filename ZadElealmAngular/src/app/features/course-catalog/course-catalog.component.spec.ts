@@ -10,7 +10,8 @@ import {
   PaginatedCoursesResponse,
 } from '../../core/catalog/catalog.models';
 import { CourseCatalogComponent } from './course-catalog.component';
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
+import { FavoritesApiService } from '../../core/favorites/favorites-api.service';
 
 describe('CourseCatalogComponent', () => {
   let catalogApi: {
@@ -47,7 +48,8 @@ describe('CourseCatalogComponent', () => {
       providers: [
         provideRouter([]),
         { provide: CatalogApiService, useValue: catalogApi },
-        { provide: LearningApiService, useValue: learningApi },
+        { provide: EnrollmentApiService, useValue: learningApi },
+        { provide: FavoritesApiService, useValue: learningApi },
       ],
     }).compileComponents();
   });

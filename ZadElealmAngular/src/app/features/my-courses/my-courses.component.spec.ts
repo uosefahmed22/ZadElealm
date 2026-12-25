@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
 import { MyCoursesComponent } from './my-courses.component';
 
 describe('MyCoursesComponent', () => {
@@ -37,7 +37,7 @@ describe('MyCoursesComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [MyCoursesComponent],
-      providers: [provideRouter([]), { provide: LearningApiService, useValue: learningApi }],
+      providers: [provideRouter([]), { provide: EnrollmentApiService, useValue: learningApi }],
     }).compileComponents();
   });
 

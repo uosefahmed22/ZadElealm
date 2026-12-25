@@ -3,6 +3,10 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of, throwError } from 'rxjs';
 
 import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
+import { RatingApiService } from '../../core/ratings/rating-api.service';
+import { ReviewApiService } from '../../core/reviews/review-api.service';
+import { ReplyApiService } from '../../core/reviews/reply-api.service';
 import {
   YoutubePlayerHandle,
   YoutubePlayerService,
@@ -78,6 +82,10 @@ describe('CourseDetailsComponent', () => {
           useValue: { snapshot: { paramMap: convertToParamMap({ courseId: 10 }) } },
         },
         { provide: LearningApiService, useValue: learningApi },
+        { provide: EnrollmentApiService, useValue: learningApi },
+        { provide: RatingApiService, useValue: learningApi },
+        { provide: ReviewApiService, useValue: learningApi },
+        { provide: ReplyApiService, useValue: learningApi },
         { provide: YoutubePlayerService, useValue: youtube },
       ],
     }).compileComponents();

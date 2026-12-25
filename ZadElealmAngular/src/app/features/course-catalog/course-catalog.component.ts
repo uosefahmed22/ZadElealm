@@ -24,7 +24,8 @@ import {
   PaginationMetadata,
 } from '../../core/catalog/catalog.models';
 import { CourseCardComponent } from '../../shared/components/course-card/course-card.component';
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
+import { FavoritesApiService } from '../../core/favorites/favorites-api.service';
 import { formatArabicNumber } from '../../core/i18n/arabic-number-format.util';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 
@@ -40,7 +41,8 @@ type CatalogLoadResult =
 export class CourseCatalogComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly catalogApi = inject(CatalogApiService);
-  private readonly learningApi = inject(LearningApiService);
+  private readonly enrollmentApi = inject(EnrollmentApiService);
+  private readonly favoritesApi = inject(FavoritesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reloadCourses$ = new Subject<void>();
@@ -189,8 +191,8 @@ export class CourseCatalogComponent implements OnInit {
     this.setFavoritePending(course.id, true);
     this.favoriteMessage.set('');
     const request = isFavorite
-      ? this.learningApi.removeFavorite(course.id)
-      : this.learningApi.addFavorite(course.id);
+      ? this.favoritesApi.removeFavorite(course.id)
+      : this.favoritesApi.addFavorite(course.id);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -218,7 +220,7 @@ export class CourseCatalogComponent implements OnInit {
 
     this.setEnrollmentPending(course.id, true);
     this.enrollmentMessage.set('');
-    this.learningApi
+    this.enrollmentApi
       .enroll(course.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -246,7 +248,7 @@ export class CourseCatalogComponent implements OnInit {
   }
 
   private loadFavorites(): void {
-    this.learningApi
+    this.favoritesApi
       .getFavorites()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -257,7 +259,7 @@ export class CourseCatalogComponent implements OnInit {
   }
 
   private loadEnrollments(): void {
-    this.learningApi
+    this.enrollmentApi
       .getEnrolledCourses()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

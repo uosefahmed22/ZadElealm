@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
 
 import { normalizeApiError } from '../../core/api/api-error.utils';
 import { CourseDto } from '../../core/catalog/catalog.models';
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { FavoritesApiService } from '../../core/favorites/favorites-api.service';
 import { CourseCardComponent } from '../../shared/components/course-card/course-card.component';
 
 @Component({
@@ -22,7 +22,7 @@ import { CourseCardComponent } from '../../shared/components/course-card/course-
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FavoritesComponent implements OnInit {
-  private readonly learningApi = inject(LearningApiService);
+  private readonly favoritesApi = inject(FavoritesApiService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly courses = signal<readonly CourseDto[]>([]);
@@ -43,7 +43,7 @@ export class FavoritesComponent implements OnInit {
     if (this.pendingIds().has(course.id)) return;
     this.setPending(course.id, true);
     this.statusMessage.set('');
-    this.learningApi
+    this.favoritesApi
       .removeFavorite(course.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -62,7 +62,7 @@ export class FavoritesComponent implements OnInit {
   private loadFavorites(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    this.learningApi
+    this.favoritesApi
       .getFavorites()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

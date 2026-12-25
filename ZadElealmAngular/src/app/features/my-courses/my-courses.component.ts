@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
 import { Subscription, take, timer } from 'rxjs';
 import { normalizeApiError } from '../../core/api/api-error.utils';
 import { CourseDto } from '../../core/catalog/catalog.models';
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
 import { CourseProgressDto } from '../../core/learning/learning.models';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 
@@ -29,7 +29,7 @@ interface EnrolledCourseView {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyCoursesComponent implements OnInit {
-  private readonly learningApi = inject(LearningApiService);
+  private readonly enrollmentApi = inject(EnrollmentApiService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly courses = signal<readonly EnrolledCourseView[]>([]);
@@ -69,7 +69,7 @@ export class MyCoursesComponent implements OnInit {
 
     this.pendingCourseId.set(item.course.id);
     this.statusMessage.set('');
-    this.learningApi
+    this.enrollmentApi
       .unenroll(item.course.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -95,7 +95,7 @@ export class MyCoursesComponent implements OnInit {
 
     this.undoSubscription?.unsubscribe();
     this.restoringCourseId.set(item.course.id);
-    this.learningApi
+    this.enrollmentApi
       .enroll(item.course.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -122,7 +122,7 @@ export class MyCoursesComponent implements OnInit {
   private loadCourses(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    this.learningApi
+    this.enrollmentApi
       .getEnrolledCourses()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

@@ -1,5 +1,6 @@
-import { CategoryDto, CourseDto } from '../catalog/catalog.models';
+import { CategoryDto } from '../catalog/catalog.models';
 import { localizeArabicDigits } from '../i18n/arabic-number-format.util';
+import { CourseReviewDto } from '../reviews/review.models';
 
 export const COURSE_EXAM_REQUIRED_COMPLETION_PERCENTAGE = 100;
 
@@ -19,33 +20,6 @@ export interface CourseQuizSummaryDto {
   name: string;
   description: string;
   createdAt: string;
-}
-
-export interface CourseReviewDto {
-  id: number;
-  text: string;
-  courseId: number;
-  createdAt: string;
-  appUserId: string;
-  displayName: string;
-  imageUrl: string;
-  hasReplies: boolean;
-  repliesCount: number;
-  likesCount: number;
-  isOwnedByCurrentUser: boolean;
-  isLikedByCurrentUser: boolean;
-}
-
-export interface CourseReplyDto {
-  id: number;
-  text: string;
-  appUserId: string;
-  displayName: string;
-  userImage: string;
-  createdAt: string;
-  replyLikesCount: number;
-  isOwnedByCurrentUser: boolean;
-  isLikedByCurrentUser: boolean;
 }
 
 export interface CourseDetailsDto {
@@ -85,17 +59,6 @@ export interface VideoProgressDto {
   courseId: number;
   watchedDuration: number;
   isCompleted: boolean;
-}
-
-export interface EnrolledCoursesData {
-  courses: CourseDto[];
-  progress: CourseProgressDto[];
-  allEnrolledCourses: number;
-}
-
-export interface FavoriteCoursesData {
-  courses: CourseDto[];
-  allFavoriteCourses: number;
 }
 
 export function timeSpanToSeconds(value: string | number | null | undefined): number {

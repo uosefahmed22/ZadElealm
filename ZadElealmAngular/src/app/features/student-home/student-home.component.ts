@@ -19,7 +19,8 @@ import { AssessmentApiService } from '../../core/assessments/assessment-api.serv
 import { CertificateDto } from '../../core/assessments/assessment.models';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { CourseDto } from '../../core/catalog/catalog.models';
-import { LearningApiService } from '../../core/learning/learning-api.service';
+import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
+import { FavoritesApiService } from '../../core/favorites/favorites-api.service';
 import { CourseProgressDto } from '../../core/learning/learning.models';
 import { AchievementBadgeComponent } from '../../shared/components/achievement-badge/achievement-badge.component';
 import { CourseCardComponent } from '../../shared/components/course-card/course-card.component';
@@ -47,7 +48,8 @@ interface DashboardCourse {
 })
 export class StudentHomeComponent implements OnInit {
   readonly session = inject(AuthSessionService);
-  private readonly learningApi = inject(LearningApiService);
+  private readonly enrollmentApi = inject(EnrollmentApiService);
+  private readonly favoritesApi = inject(FavoritesApiService);
   private readonly assessmentApi = inject(AssessmentApiService);
   readonly achievementState = inject(AchievementStateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -127,9 +129,9 @@ export class StudentHomeComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
     forkJoin({
-      enrolled: this.learningApi.getEnrolledCourses(),
+      enrolled: this.enrollmentApi.getEnrolledCourses(),
       certificates: this.assessmentApi.getCertificates(),
-      favorites: this.learningApi.getFavorites(),
+      favorites: this.favoritesApi.getFavorites(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
