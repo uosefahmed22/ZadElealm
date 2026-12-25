@@ -2,8 +2,11 @@ using System.Net;
 using AdminDashboard.Commands.CourseCommand;
 using AdminDashboard.Handlers.CourseHandler;
 using AdminDashboard.Models;
+using AdminDashboard.Options;
+using AdminDashboard.Services.YouTube;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Moq;
 using Xunit;
 using ZadElealm.Core.Models;
 using ZadElealm.Repository.Repositories;
@@ -222,10 +225,10 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
     private CreateCourseCommandHandler CreateHandler()
         => new(
             new UnitOfWork(DbContext),
-            new HttpClient(_youTube),
-            new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?> { ["YouTube:ApiKey"] = "test-key" })
-                .Build());
+            new YouTubePlaylistClient(
+                new HttpClient(_youTube),
+                Mock.Of<IOptionsSnapshot<YouTubeOptions>>(options =>
+                    options.Value == new YouTubeOptions { ApiKey = "test-key" })));
 
     private async Task SeedCategoryAsync()
     {

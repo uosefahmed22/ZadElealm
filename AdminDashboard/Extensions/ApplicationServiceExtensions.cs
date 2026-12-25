@@ -1,4 +1,4 @@
-using AdminDashboard.Controllers;
+﻿using AdminDashboard.Controllers;
 using AdminDashboard.Helpers;
 using AdminDashboard.Middlewares;
 using CloudinaryDotNet;
@@ -22,7 +22,9 @@ using ZadElealm.Service.AppServices;
 using ZadElealm.Service.IdentityService;
 using ZadElealm.Service.Documents;
 using Microsoft.Extensions.Options;
+using AdminDashboard.Options;
 using AdminDashboard.Services;
+using AdminDashboard.Services.YouTube;
 
 namespace AdminDashboard.Extensions
 {
@@ -37,6 +39,8 @@ namespace AdminDashboard.Extensions
             ConfigureValidationErrorHandling(services);
             services.AddMemoryCache();
             services.AddHttpClient();
+            services.Configure<YouTubeOptions>(configuration.GetSection(YouTubeOptions.SectionName));
+            services.AddHttpClient<IYouTubePlaylistClient, YouTubePlaylistClient>();
             services.Configure<RateLimitOptions>(configuration.GetSection("RateLimit"));
             services.AddAntiforgery(options =>
             {
