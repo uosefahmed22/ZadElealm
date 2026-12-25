@@ -1,5 +1,7 @@
 using AdminDashboard.Options;
 using AdminDashboard.Services;
+using ZadElealm.Core.Service;
+using ZadElealm.Service.AppServices;
 
 namespace AdminDashboard.Extensions;
 
@@ -14,6 +16,7 @@ public static class FeatureServiceExtensions
         services.AddScoped<PrimaryAdminPolicy>();
         services.AddScoped<AdminLimit>();
         services.AddScoped<AdminSignInService>();
+        services.AddScoped<IQuizService, QuizService>();
         services.AddMediatR(options => options.RegisterServicesFromAssemblyContaining<PrimaryAdminPolicy>());
 
         return services;

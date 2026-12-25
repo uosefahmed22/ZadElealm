@@ -2,6 +2,7 @@ using Moq;
 using Xunit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Options;
 using System.Security.Claims;
 using AdminDashboard.Extensions;
@@ -29,6 +30,7 @@ namespace ZadElealm.UnitTests.Dashboard
         {
             var options = new DbContextOptionsBuilder<AppDbContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .ConfigureWarnings(warnings => warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning))
                 .Options;
             DbContext = new AppDbContext(options);
         }

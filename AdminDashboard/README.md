@@ -12,7 +12,7 @@ Controller -> MediatR command or query -> handler -> IUnitOfWork / DbContext / I
 | `Commands/<Feature>Command` | Requests that change data |
 | `Queries/<Feature>Query` | Requests that only read |
 | `Handlers/<Feature>Handler` | One handler per request |
-| `Services` | Work shared by several features, or an external system such as YouTube |
+| `Services` | Work shared by several features, or an external system such as YouTube or Gemini |
 | `Options` | Typed settings, one class per configuration section |
 | `Dto`, `Models` | What views display and forms post. Views never receive entities |
 | `Mappers` | Entity to dashboard model |

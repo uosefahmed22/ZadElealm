@@ -40,6 +40,7 @@ namespace ZadElealm.Repository.Data.Datbases
             modelBuilder.Entity<UserNotification>().HasQueryFilter(u => !u.IsDeleted);
             modelBuilder.Entity<Certificate>().HasQueryFilter(u => !u.IsDeleted);
             modelBuilder.Entity<Quiz>().HasQueryFilter(u => !u.IsDeleted);
+            modelBuilder.Entity<CourseQuizDraft>().HasQueryFilter(u => !u.IsDeleted);
             modelBuilder.Entity<VideoProgress>().HasQueryFilter(u => !u.IsDeleted);
             modelBuilder.Entity<Video>().HasQueryFilter(u => !u.IsDeleted);
             modelBuilder.Entity<Notification>().HasQueryFilter(u => !u.IsDeleted);
@@ -74,6 +75,7 @@ namespace ZadElealm.Repository.Data.Datbases
         public DbSet<UserNotification> UserNotifications { get; set; }
         public DbSet<Certificate> Certificates { get; set; }
         public DbSet<Quiz> Quizzes { get; set; }
+        public DbSet<CourseQuizDraft> CourseQuizDrafts { get; set; }
         public DbSet<VideoProgress> VideoProgresses { get; set; }
         public DbSet<Video> Videos { get; set; }
         public DbSet<Notification> Notifications { get; set; }

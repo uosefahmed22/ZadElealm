@@ -1,0 +1,34 @@
+@model CourseQuizQuestion
+@{
+    var index = (string)ViewData["Index"]!;
+    var name = $"Questions[{index}]";
+}
+<li class="surface-card quiz-question">
+    <input type="hidden" name="Questions.Index" value="@index" />
+    <input type="hidden" name="@(name).Subtopic" value="@Model.Subtopic" />
+    <input type="hidden" name="@(name).Reason" value="@Model.Reason" />
+    <input type="hidden" name="@(name).ReviewNote" value="@Model.ReviewNote" />
+    <header>
+        <span>@Model.Subtopic</span>
+        <button type="button" class="btn course-delete-button" data-remove-question aria-label="حذف السؤال"><i class="fas fa-trash"></i></button>
+    </header>
+    <textarea name="@(name).Text" rows="2" maxlength="@CourseQuizRules.TextLength" class="form-control" aria-label="نص السؤال" placeholder="اكتب السؤال">@Model.Text</textarea>
+    <div class="quiz-choices" role="radiogroup" aria-label="الإجابات. حدد الصحيحة">
+        @for (var choice = 0; choice < CourseQuizRules.ChoicesPerQuestion; choice++)
+        {
+            var number = ArabicNumerals.Format(choice + 1);
+            <div class="quiz-choice">
+                <input type="radio" name="@(name).CorrectIndex" value="@choice" checked="@(Model.CorrectIndex == choice)" class="form-check-input" aria-label="الإجابة @number هي الصحيحة" />
+                <input type="text" name="@(name).Choices" value="@Model.Choices.ElementAtOrDefault(choice)" maxlength="@CourseQuizRules.ChoiceLength" class="form-control" aria-label="الإجابة @number" placeholder="الإجابة @number" autocomplete="off" />
+            </div>
+        }
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Reason))
+    {
+        <p class="quiz-hint"><strong>سبب الإجابة:</strong> @Model.Reason</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ReviewNote))
+    {
+        <p class="quiz-review-note"><i class="fas fa-triangle-exclamation ms-2"></i>@Model.ReviewNote</p>
+    }
+</li>

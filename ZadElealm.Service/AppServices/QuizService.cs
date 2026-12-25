@@ -51,6 +51,32 @@ namespace ZadElealm.Service.AppServices
             }
         }
 
+        public async Task<ApiResponse> PublishCourseQuizAsync(CreateQuizDto quizDto)
+        {
+            var validationError = QuizDraft.Validate(quizDto);
+            if (validationError != null)
+                return validationError;
+
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                var published = await _unitOfWork.Repository<Quiz>()
+                    .GetEntityWithSpecAsync(new PublishedCourseQuizSpecification(quizDto.CourseId));
+                if (published == null)
+                    await PersistQuizAsync(quizDto);
+                else
+                    await ReplaceQuestionsAsync(published, quizDto);
+
+                await _unitOfWork.CommitTransactionAsync();
+                return new ApiResponse(200, "تم نشر الاختبار للطلاب");
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                return new ApiResponse(500, "حدث خطأ أثناء نشر الاختبار");
+            }
+        }
+
         public async Task<ApiDataResponse> SubmitQuizAsync(string userId, QuizSubmissionDto submission)
         {
             var validationError = QuizGrader.ValidateSubmission(userId, submission);
@@ -102,6 +128,21 @@ namespace ZadElealm.Service.AppServices
             await _unitOfWork.Complete();
 
             QuizDraft.SetCorrectChoices(quiz, quizDto.Questions);
+            await _unitOfWork.Complete();
+        }
+
+        private async Task ReplaceQuestionsAsync(Quiz published, CreateQuizDto quizDto)
+        {
+            foreach (var question in published.Questions)
+                question.IsDeleted = true;
+
+            var replacement = QuizDraft.Build(quizDto);
+            published.Name = replacement.Name;
+            published.Description = replacement.Description;
+            published.Questions.AddRange(replacement.Questions);
+            await _unitOfWork.Complete();
+
+            QuizDraft.SetCorrectChoices(replacement, quizDto.Questions);
             await _unitOfWork.Complete();
         }
 

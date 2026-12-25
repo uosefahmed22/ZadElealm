@@ -14,7 +14,7 @@
   <section class="result-card" [class.passed]="quizResult.isCompleted" aria-labelledby="result-title">
     <span class="eyebrow">نتيجة الاختبار</span>
     <h1 id="result-title">
-      {{ quizResult.isCompleted ? 'مبارك، اجتزت الاختبار بنجاح' : 'خطوة طيبة، راجع الدروس وحاول مجددًا' }}
+      {{ quizResult.isCompleted ? 'مبارك، اجتزت الاختبار بنجاح' : 'خطوة طيبة، راجع الموضوع وحاول مجددًا' }}
     </h1>
     <div class="score-circle" [attr.aria-label]="'درجتك ' + (quizResult.score | arabicNumber) + ' بالمئة'">
       <strong>{{ quizResult.score | arabicNumber }}٪</strong>
@@ -32,7 +32,7 @@
   </section>
 } @else if (quiz(); as currentQuiz) {
   <header class="quiz-header">
-    <span class="eyebrow">اختبار الدورة</span>
+    <span class="eyebrow">اختبار عام في موضوع الدورة</span>
     <h1>{{ currentQuiz.name }}</h1>
     <p>{{ currentQuiz.description }}</p>
     <div class="quiz-progress-copy">

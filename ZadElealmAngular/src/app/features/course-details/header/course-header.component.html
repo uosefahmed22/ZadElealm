@@ -47,4 +47,15 @@
       <small>أكمل جميع دروس الدورة لفتح اختبار التصنيف</small>
     }
   }
+  @if (isEnrolled() && course().quizzes[0]; as quiz) {
+    @if (quizUnlocked()) {
+      <a class="zad-btn zad-btn--primary" [routerLink]="['/app/courses', courseId(), 'quiz', quiz.id]"
+        >ابدأ الاختبار العام</a
+      >
+      <small>أسئلة عامة في موضوع الدورة، وبعدها شهادتك.</small>
+    } @else {
+      <button class="zad-btn zad-btn--primary" type="button" disabled>الاختبار العام</button>
+      <small>أكمل جميع دروس الدورة لفتح الاختبار</small>
+    }
+  }
 </div>

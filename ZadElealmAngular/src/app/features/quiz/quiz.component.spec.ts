@@ -51,7 +51,7 @@ describe('QuizComponent', () => {
 
     component.result.set(result(59, false));
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('راجع الدروس');
+    expect(fixture.nativeElement.textContent).toContain('راجع الموضوع');
     expect(fixture.nativeElement.textContent).toContain('إعادة الاختبار');
   });
 });

@@ -21,7 +21,6 @@ public static class HostedApiServiceExtensions
     {
         services.AddMemoryCache();
         services.AddScoped<IOtpService, OtpService>();
-        services.AddScoped<IQuizService, QuizService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IVideoProgressService, VideoProgressService>();
         services.AddScoped<IVideoProgressReadRepository, VideoProgressReadRepository>();

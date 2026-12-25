@@ -14,6 +14,7 @@ import { ArabicNumberPipe } from '../../../shared/pipes/arabic-number.pipe';
 })
 export class CourseHeaderComponent {
   readonly course = input.required<CourseDetailsDto>();
+  readonly courseId = input.required<number>();
   readonly completion = input.required<number>();
   readonly quizUnlocked = input.required<boolean>();
   readonly isEnrolled = input.required<boolean | null>();

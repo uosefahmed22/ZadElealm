@@ -4,10 +4,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Models.Identity;
+using ZadElealm.Core.Service;
+using ZadElealm.Core.ServiceDto;
 using ZadElealm.Repository.Data.Datbases;
 
 namespace ZadElealm.IntegrationTests;
@@ -237,6 +240,66 @@ public class LearningJourneyTests : IClassFixture<ZadElealmApiFactory>
         int watchedSeconds)
     {
         return client.PostAsJsonAsync("/api/VideoProgress/update", new { videoId, watchedSeconds });
+    }
+
+    [Fact]
+    public async Task PublishingACourseQuizAgain_ReplacesItsQuestionsAndKeepsEarnedResults()
+    {
+        using var client = CreateAuthenticatedClient();
+        var seeded = await SeedLearningJourneyAsync();
+        await client.PostAsync($"/api/Enrollment/{seeded.CourseId}", null);
+        await UpdateProgressAsync(client, seeded.FirstVideoId, 85);
+        await UpdateProgressAsync(client, seeded.SecondVideoId, 85);
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var earlierStudent = new AppUser { DisplayName = "طالب سابق", UserName = $"earlier-{seeded.QuizId}" };
+            dbContext.AddRange(earlierStudent, new Certificate
+            {
+                Name = "شهادة سابقة", Description = "وصف", PdfUrl = "earlier.pdf", UserId = earlierStudent.Id, QuizId = seeded.QuizId
+            });
+            await dbContext.SaveChangesAsync();
+        }
+
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var response = await scope.ServiceProvider.GetRequiredService<IQuizService>().PublishCourseQuizAsync(new CreateQuizDto
+            {
+                CourseId = seeded.CourseId,
+                Name = "الاختبار العام في الزكاة",
+                Description = "أسئلة عامة",
+                Questions =
+                [
+                    new CreateQuestionDto
+                    {
+                        Text = "سؤال جديد",
+                        CorrectChoiceIndex = 1,
+                        Choices = [new CreateChoiceDto { Text = "خطأ" }, new CreateChoiceDto { Text = "صواب" }]
+                    }
+                ]
+            });
+            Assert.Equal(200, response.StatusCode);
+        }
+
+        using var quiz = JsonDocument.Parse(await (await client.GetAsync($"/api/Quiz/{seeded.QuizId}")).Content.ReadAsStringAsync());
+        var data = quiz.RootElement.GetProperty("data");
+        Assert.Equal("الاختبار العام في الزكاة", data.GetProperty("name").GetString());
+        var question = Assert.Single(data.GetProperty("questions").EnumerateArray());
+        Assert.Equal("سؤال جديد", question.GetProperty("text").GetString());
+        var rightChoice = question.GetProperty("choices").EnumerateArray()
+            .Single(choice => choice.GetProperty("text").GetString() == "صواب");
+
+        var submission = await client.PostAsJsonAsync("/api/Quiz/submit", new
+        {
+            quizId = seeded.QuizId,
+            studentAnswers = new[] { new { questionId = question.GetProperty("id").GetInt32(), choiceId = rightChoice.GetProperty("id").GetInt32() } }
+        });
+        using var result = JsonDocument.Parse(await submission.Content.ReadAsStringAsync());
+        Assert.Equal(100, result.RootElement.GetProperty("data").GetProperty("score").GetInt32());
+
+        await using var check = _factory.Services.CreateAsyncScope();
+        Assert.True(await check.ServiceProvider.GetRequiredService<AppDbContext>().Set<Certificate>()
+            .AnyAsync(certificate => certificate.Name == "شهادة سابقة" && certificate.QuizId == seeded.QuizId));
     }
 
     private static async Task<QuizAnswer> ReadFirstQuizAnswerAsync(HttpResponseMessage response)

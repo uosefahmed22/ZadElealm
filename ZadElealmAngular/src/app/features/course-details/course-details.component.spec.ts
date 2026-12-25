@@ -148,6 +148,27 @@ describe('CourseDetailsComponent', () => {
     expect(fixture.nativeElement.querySelector('.course-progress-card a')).toBeNull();
   });
 
+  it('opens the course quiz once every lesson is completed', () => {
+    const fixture = TestBed.createComponent(CourseDetailsComponent);
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('.course-progress-card a') as HTMLAnchorElement;
+    expect(link.textContent).toContain('ابدأ الاختبار العام');
+    expect(link.getAttribute('href')).toBe('/app/courses/10/quiz/7');
+  });
+
+  it('shows no quiz button for a course without a quiz', () => {
+    learningApi.getCourse.mockReturnValue(
+      of({ statusCode: 200, data: { ...courseDetails(), quizzes: [] } }),
+    );
+    const fixture = TestBed.createComponent(CourseDetailsComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.course-progress-card').textContent).not.toContain(
+      'الاختبار',
+    );
+  });
+
   it('switches lessons through the mocked YouTube player without reloading', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
