@@ -100,31 +100,87 @@ public sealed class PrimaryAdminAccessTests : DashboardTestBase
         Assert.Equal(["Admin"], await users.GetRolesAsync(admin));
     }
 
-    // The login cookie carries no account id, so role pages refuse even the primary admin today.
-    // That is a known problem with its own fix; this test keeps a refactor from opening the pages by accident.
+    // Signing in is useless unless the cookie it writes is also the one every request is read from.
     [Fact]
-    public async Task RolePages_RefuseTheCookieThatLoginWrites()
+    public async Task LoginCookie_IsTheDefaultForReadingAndForTheLoginRedirect()
     {
-        var services = CreateServices();
-        await CreateAdminAsync(services, "primary", "primary@test.com");
+        var schemes = CreateServices().GetRequiredService<IAuthenticationSchemeProvider>();
 
-        await AssertRolePagesDeniedAsync(services, CookieClaims("primary@test.com"));
+        Assert.Equal("Cookies", (await schemes.GetDefaultAuthenticateSchemeAsync())?.Name);
+        Assert.Equal("Cookies", (await schemes.GetDefaultChallengeSchemeAsync())?.Name);
+        Assert.Equal("Cookies", (await schemes.GetDefaultForbidSchemeAsync())?.Name);
     }
 
     [Theory]
     [InlineData("primary@test.com", true)]
-    [InlineData("Primary@test.com", false)]
+    [InlineData("PRIMARY@test.com", true)]
     [InlineData("second@test.com", false)]
-    public async Task RolePages_CompareTheStoredEmailExactly(string storedEmail, bool allowed)
+    public async Task RolePages_AcceptTheCookieThatLoginWritesForThePrimaryAdminOnly(string email, bool allowed)
     {
         var services = CreateServices();
-        await CreateAdminAsync(services, "account", storedEmail);
-        Claim[] claims = [.. CookieClaims(storedEmail), new Claim(ClaimTypes.NameIdentifier, "account")];
+        await CreateAdminAsync(services, "account", email);
 
         if (allowed)
-            Assert.IsType<ViewResult>(await CreateController<RoleController>(services, claims).Index());
+            Assert.IsType<ViewResult>(await CreateController<RoleController>(services, CookieClaims(email)).Index());
         else
-            await AssertRolePagesDeniedAsync(services, claims);
+            await AssertRolePagesDeniedAsync(services, CookieClaims(email));
+    }
+
+    [Fact]
+    public async Task RoleUpdate_RenamesTheRoleAndReportsSuccess()
+    {
+        var services = CreateServices();
+        var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
+        await roles.CreateAsync(new IdentityRole("Teacher") { Id = "teacher" });
+        var controller = CreateController<RoleController>(services, CookieClaims("primary@test.com"));
+
+        var result = await controller.Update("teacher", new RoleViewModel { Id = "teacher", Name = "Instructor" });
+
+        Assert.Equal("Index", Assert.IsType<RedirectToActionResult>(result).ActionName);
+        Assert.Equal("تم تحديث الدور بنجاح.", controller.TempData["SuccessMessage"]);
+        Assert.Null(controller.TempData["ErrorMessage"]);
+        Assert.Equal("Instructor", (await roles.FindByIdAsync("teacher"))!.Name);
+    }
+
+    [Theory]
+    [InlineData("Admin")]
+    [InlineData("User")]
+    public async Task RoleUpdate_KeepsTheRolesThePagesDependOn(string name)
+    {
+        var services = CreateServices();
+        var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
+        await roles.CreateAsync(new IdentityRole(name) { Id = "role" });
+        var controller = CreateController<RoleController>(services, CookieClaims("primary@test.com"));
+
+        await controller.Update("role", new RoleViewModel { Id = "role", Name = "Other" });
+
+        Assert.Equal("لا يمكن تعديل هذا الدور!", controller.TempData["ErrorMessage"]);
+        Assert.Equal(name, (await roles.FindByIdAsync("role"))!.Name);
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData(null)]
+    public async Task UserEdit_WhenMissing_ReturnsNotFound(string? id)
+        => Assert.IsType<NotFoundResult>(
+            await CreateController<UserController>(CreateServices(), CookieClaims("primary@test.com")).Edit(id!));
+
+    [Fact]
+    public async Task UserEdit_WhenTheFormIsIncomplete_SavesNothingAndShowsTheRolesAgain()
+    {
+        var services = CreateServices();
+        await CreateAdminAsync(services, "account", "second@test.com");
+        var controller = CreateController<UserController>(services, CookieClaims("primary@test.com"));
+        controller.ModelState.AddModelError("UserName", "required");
+
+        var result = await controller.Edit(new UserRolesViewModel { UserId = "account", IsDeleted = true });
+
+        var view = Assert.IsType<ViewResult>(result);
+        Assert.Equal("Edit", view.ViewName);
+        Assert.Single(Assert.IsType<UserRolesViewModel>(view.Model).Roles);
+        DbContext.ChangeTracker.Clear();
+        var user = DbContext.Users.Single();
+        Assert.Equal(("مدير", false, true), (user.DisplayName, user.IsDeleted, user.EmailConfirmed));
     }
 
     private static async Task AssertRolePagesDeniedAsync(IServiceProvider services, Claim[] claims)

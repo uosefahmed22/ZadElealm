@@ -7,7 +7,7 @@ using ZadElealm.Core.Models.Identity;
 
 namespace AdminDashboard.Handlers.UserHandler
 {
-    public class GetUserForEditQueryHandler : IRequestHandler<GetUserForEditQuery, UserRolesViewModel>
+    public class GetUserForEditQueryHandler : IRequestHandler<GetUserForEditQuery, UserRolesViewModel?>
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
@@ -18,9 +18,12 @@ namespace AdminDashboard.Handlers.UserHandler
             _roleManager = roleManager;
         }
 
-        public async Task<UserRolesViewModel> Handle(GetUserForEditQuery request, CancellationToken cancellationToken)
+        public async Task<UserRolesViewModel?> Handle(GetUserForEditQuery request, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByIdAsync(request.UserId);
+            var user = await _userManager.FindByIdAsync(request.UserId ?? string.Empty);
+            if (user == null)
+                return null;
+
             var allRoles = await _roleManager.Roles.ToListAsync(cancellationToken);
 
             var roles = new List<RoleViewModel>(allRoles.Count);

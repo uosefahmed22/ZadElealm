@@ -8,10 +8,6 @@ namespace AdminDashboard.Extensions;
 public static class AuthenticationServiceExtensions
 {
     /// <summary>Accounts, password rules, the login cookie and the anti-forgery token.</summary>
-    /// <remarks>
-    /// The order matters: AddIdentity sets default schemes that AddAuthentication then only partly
-    /// replaces. Reordering changes which cookie the dashboard reads.
-    /// </remarks>
     public static IServiceCollection AddDashboardAuthentication(this IServiceCollection services)
     {
         services.AddIdentity<AppUser, IdentityRole>(options =>
@@ -32,7 +28,15 @@ public static class AuthenticationServiceExtensions
             options.MinimumSameSitePolicy = SameSiteMode.Strict;
         });
 
-        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+        // AddIdentity already set its own cookie as the default for reading and for the login redirect. Each
+        // default is replaced by name, otherwise the dashboard ignores the cookie its login page writes.
+        services.AddAuthentication(options =>
+            {
+                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            })
             .AddCookie(options =>
             {
                 options.Cookie.HttpOnly = true;

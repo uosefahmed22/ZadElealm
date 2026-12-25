@@ -26,7 +26,7 @@ namespace AdminDashboard.Controllers
             if (!ModelState.IsValid)
                 return RedirectToAction(nameof(Index));
 
-            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return Deny("غير مسموح لك بإضافة أدوار للنظام.");
 
             var result = await _mediator.Send(new CreateRoleCommand { Name = model.Name });
@@ -43,7 +43,7 @@ namespace AdminDashboard.Controllers
 
         public async Task<IActionResult> Index()
         {
-            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return Deny("غير مسموح لك بإدارة الأدوار في النظام.");
 
             var roles = await _mediator.Send(new GetRolesQuery());
@@ -53,7 +53,7 @@ namespace AdminDashboard.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(string id)
         {
-            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return Deny("غير مسموح لك بحذف الأدوار من النظام.");
 
             var result = await _mediator.Send(new DeleteRoleCommand { Id = id });
@@ -72,7 +72,7 @@ namespace AdminDashboard.Controllers
 
         public async Task<IActionResult> Update(string id)
         {
-            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return Deny("غير مسموح لك بتعديل الأدوار في النظام.");
 
             var role = await _mediator.Send(new GetRoleByIdQuery { Id = id });
@@ -91,7 +91,7 @@ namespace AdminDashboard.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            if (!await _primaryAdmin.IsPrimaryAdminAccountAsync(User))
+            if (!_primaryAdmin.IsPrimaryAdmin(User))
                 return Deny("غير مسموح لك بتعديل الأدوار في النظام.");
 
             var result = await _mediator.Send(new UpdateRoleCommand
