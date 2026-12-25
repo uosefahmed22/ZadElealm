@@ -1,0 +1,50 @@
+@use '../../../../styles/breakpoints' as *;
+
+.certificate-layout {
+  display: grid;
+  gap: var(--space-10);
+  align-items: center;
+}
+
+.certificate-copy h2 {
+  margin-block: var(--space-3) var(--space-4);
+  font-size: var(--fs-title-lg);
+}
+
+.certificate-copy p {
+  color: var(--text-muted);
+}
+
+.certificate-copy .zad-btn {
+  margin-block-start: var(--space-4);
+}
+
+.certificate-document {
+  margin: 0;
+}
+
+.certificate-document img {
+  inline-size: 100%;
+  block-size: auto;
+  display: block;
+  box-shadow: var(--shadow-lg);
+}
+
+.certificate-document figcaption {
+  margin-block-start: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+
+@media (min-width: $bp-tablet) {
+  .certificate-layout {
+    grid-template-columns: 4fr 6fr;
+  }
+}
+
+@media (min-width: $bp-desktop) {
+  .certificate-layout {
+    grid-template-columns: 4fr 6fr;
+  }
+}

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { CourseDto } from '../../../core/catalog/catalog.models';
 import { ArabicNumberPipe } from '../../pipes/arabic-number.pipe';
+import { youtubeThumbnailSrcSet } from '../../utils/youtube-thumbnail.util';
 
 @Component({
   selector: 'app-course-card',
@@ -18,14 +19,5 @@ export class CourseCardComponent {
   readonly imageFailed = signal(false);
 
   readonly fallbackImage = 'assets/brand/course-placeholder.svg';
-
-  imageSrcSet(imageUrl: string | null | undefined): string | null {
-    if (!imageUrl) return null;
-
-    const match = imageUrl.match(/i\.ytimg\.com\/vi\/([^/]+)\//i);
-    const videoId = match?.[1];
-    if (!videoId) return null;
-
-    return `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${videoId}/hqdefault.jpg 480w`;
-  }
+  readonly imageSrcSet = youtubeThumbnailSrcSet;
 }

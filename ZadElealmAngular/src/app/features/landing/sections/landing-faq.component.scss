@@ -1,0 +1,88 @@
+@use '../../../../styles/breakpoints' as *;
+
+.faq-layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.faq-layout .section-heading {
+  margin: 0;
+}
+
+.faq-list {
+  inline-size: 100%;
+  max-inline-size: var(--measure-faq);
+  margin-inline: auto;
+  border: var(--rule-hairline);
+  border-radius: var(--radius-md);
+  overflow: clip;
+}
+
+.faq-item + .faq-item {
+  border-block-start: var(--rule-hairline);
+}
+
+.faq-item h3 {
+  margin: 0;
+}
+
+.faq-trigger {
+  inline-size: 100%;
+  min-block-size: calc(var(--target-min) + var(--space-3));
+  padding: var(--space-5);
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--icon-md);
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-strong);
+  background: transparent;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fs-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.faq-trigger svg {
+  inline-size: var(--icon-md);
+  color: var(--accent-on-paper);
+}
+
+.faq-item.is-open {
+  box-shadow: inset calc(var(--space-1) / 2) 0 0 var(--accent);
+  background: var(--surface-paper-raised);
+}
+
+.faq-item.is-open .faq-trigger svg {
+  transform: rotate(180deg);
+}
+
+.faq-panel p {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-6);
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+}
+
+@media (min-width: $bp-tablet) {
+  .faq-layout {
+    display: block;
+  }
+}
+
+@media (min-width: $bp-desktop) {
+  .faq-layout {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-trigger svg {
+    transition:
+      color var(--dur-base) var(--ease-standard),
+      background-color var(--dur-base) var(--ease-standard),
+      border-color var(--dur-base) var(--ease-standard),
+      opacity var(--dur-base) var(--ease-standard),
+      transform var(--dur-base) var(--ease-standard);
+  }
+}

@@ -1,0 +1,29 @@
+<div class="footer-watermark" aria-hidden="true">زاد تعلم</div>
+<div class="zad-container footer-grid">
+  <div class="footer-about">
+    <div class="footer-brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <use href="assets/icons/sprite.svg#book"></use></svg
+      ><span>زاد تعلم</span>
+    </div>
+    <p>مشروع خيري مجاني ينظّم رحلتك في تعلم العلوم الإسلامية.</p>
+  </div>
+  <div class="footer-column">
+    <h2>روابط سريعة</h2>
+    <a href="#home" (click)="$event.preventDefault(); navigate.emit('home')">الرئيسية</a
+    ><a routerLink="/app/courses">الدورات</a
+    ><a href="#faq" (click)="$event.preventDefault(); navigate.emit('faq')">الأسئلة الشائعة</a>
+  </div>
+  <div class="footer-column">
+    <h2>التصنيفات</h2>
+    @for (category of categories(); track category.id) {
+      <a routerLink="/app/courses">{{ category.name }}</a>
+    } @empty {
+      <span class="footer-muted">تظهر التصنيفات عند توفرها</span>
+    }
+  </div>
+  <div class="footer-column">
+    <h2>الحساب والتواصل</h2>
+    <a routerLink="/login">تسجيل الدخول</a><a routerLink="/register">إنشاء حساب</a>
+  </div>
+</div>

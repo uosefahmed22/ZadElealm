@@ -1,0 +1,19 @@
+<div class="zad-container">
+  <div class="section-heading section-heading--center">
+    <span class="eyebrow">تجربة متكاملة</span>
+    <h2 id="features-title">كل ما تحتاجه في رحلة تعلمك</h2>
+    <p>أدوات متوازنة تخدم الفهم والتطبيق والمتابعة من دون تشتيت.</p>
+  </div>
+  <div class="feature-grid">
+    @for (feature of featureCards; track feature.title) {
+      <article class="zad-card feature-card">
+        <span class="feature-icon" aria-hidden="true"
+          ><svg viewBox="0 0 24 24" focusable="false">
+            <use [attr.href]="'assets/icons/sprite.svg#' + feature.icon"></use></svg
+        ></span>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+      </article>
+    }
+  </div>
+</div>
