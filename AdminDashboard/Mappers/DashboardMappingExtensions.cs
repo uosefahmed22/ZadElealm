@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using AdminDashboard.Commands.CategoryCommand;
 using AdminDashboard.Dto;
-using ZadElealm.Apis.Dtos.DtosCategory;
 using ZadElealm.Core.Models;
 
 namespace AdminDashboard.Mappers
@@ -43,13 +42,7 @@ namespace AdminDashboard.Mappers
                 CourseVideosCount = entity.CourseVideosCount,
                 rating = entity.rating,
                 Image = entity.ImageUrl,
-                Category = entity.Category != null ? new CategoryResponseDto
-                {
-                    Id = entity.Category.Id,
-                    Name = entity.Category.Name,
-                    Description = entity.Category.Description,
-                    ImageUrl = entity.Category.ImageUrl
-                } : null,
+                Category = entity.Category?.ToDashboardDto(),
                 CreatedAt = entity.CreatedAt
             };
         }
@@ -58,6 +51,21 @@ namespace AdminDashboard.Mappers
         {
             if (entities is null) return [];
             return entities.Select(e => e.ToDashboardDto()).ToList();
+        }
+
+        public static DashboardReportDto ToDashboardDto(this Report entity)
+        {
+            ArgumentNullException.ThrowIfNull(entity);
+
+            return new DashboardReportDto
+            {
+                Id = entity.Id,
+                TitleOfTheIssue = entity.TitleOfTheIssue,
+                Description = entity.Description,
+                reportTypes = entity.reportTypes.ToString(),
+                AdminResponse = entity.AdminResponse,
+                IsSolved = entity.IsSolved
+            };
         }
 
         public static Category ToEntity(this CreateCategoryCommand command, string? imageUrl = null)

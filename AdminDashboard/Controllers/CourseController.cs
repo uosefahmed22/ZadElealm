@@ -1,20 +1,11 @@
 using AdminDashboard.Commands.CourseCommand;
 using AdminDashboard.Dto;
-using AdminDashboard.Handlers.CategoryHandler;
 using AdminDashboard.Models;
 using AdminDashboard.Queries.CategoryQuery;
 using AdminDashboard.Queries.CourseQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json.Linq;
-using System.Web;
-using System.Xml;
-using ZadElealm.Apis.Dtos;
-using ZadElealm.Apis.Quaries.Category;
-using ZadElealm.Core.Models;
-using ZadElealm.Core.Repositories;
-using ZadElealm.Core.Service;
 
 namespace AdminDashboard.Controllers
 {
@@ -65,36 +56,24 @@ namespace AdminDashboard.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(PlaylistViewModel model)
         {
-            try
+            if (!ModelState.IsValid)
+                return await CreateFormAsync(model);
+
+            var response = await _mediator.Send(new CreateCourseCommand(model));
+            if (response.StatusCode == 200)
             {
-                if (!ModelState.IsValid)
-                {
-                    var categories = await _mediator.Send(new GetAllCategoriesQuery());
-                    ViewBag.Categories = categories;
-                    return View(model);
-                }
-
-                var command = new CreateCourseCommand(model);
-                var response = await _mediator.Send(command);
-
-                if (response.StatusCode == 200)
-                {
-                    TempData["Success"] = response.Message;
-                    return RedirectToAction("Index");
-                }
-
-                ModelState.AddModelError("", response.Message);
-                var categoriesForError = await _mediator.Send(new GetAllCategoriesQuery());
-                ViewBag.Categories = categoriesForError;
-                return View(model);
+                TempData["Success"] = response.Message;
+                return RedirectToAction("Index");
             }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError("", "An unexpected error occurred while creating the course.");
-                var categories = await _mediator.Send(new GetCategoriesQuery());
-                ViewBag.Categories = categories;
-                return View(model);
-            }
+
+            ModelState.AddModelError("", response.Message);
+            return await CreateFormAsync(model);
+        }
+
+        private async Task<IActionResult> CreateFormAsync(PlaylistViewModel model)
+        {
+            ViewBag.Categories = await _mediator.Send(new GetAllCategoriesQuery());
+            return View(nameof(Create), model);
         }
 
         public async Task<IActionResult> Edit(int id)

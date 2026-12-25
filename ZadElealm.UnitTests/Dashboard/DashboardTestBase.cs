@@ -60,13 +60,15 @@ namespace ZadElealm.UnitTests.Dashboard
         }
 
         // The real handlers over the in-memory database, so controller tests cover the whole request path.
-        protected IMediator CreateMediator()
-            => new ServiceCollection()
+        protected IMediator CreateMediator(Action<IServiceCollection>? configureServices = null)
+        {
+            var services = new ServiceCollection()
                 .AddSingleton(DbContext)
                 .AddSingleton<IUnitOfWork>(new UnitOfWork(DbContext))
-                .AddMediatR(configuration => configuration.RegisterServicesFromAssemblyContaining<AdminSettings>())
-                .BuildServiceProvider()
-                .GetRequiredService<IMediator>();
+                .AddMediatR(configuration => configuration.RegisterServicesFromAssemblyContaining<AdminSettings>());
+            configureServices?.Invoke(services);
+            return services.BuildServiceProvider().GetRequiredService<IMediator>();
+        }
 
         public void Dispose() => DbContext.Dispose();
     }

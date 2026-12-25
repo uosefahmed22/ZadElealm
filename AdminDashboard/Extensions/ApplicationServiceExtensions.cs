@@ -9,7 +9,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.Configuration;
 using System.Text;
 using ZadElealm.Core.Errors;
-using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Options;
 using ZadElealm.Core.Repositories;
@@ -39,7 +38,6 @@ namespace AdminDashboard.Extensions
             services.AddHttpClient();
             services.Configure<YouTubeOptions>(configuration.GetSection(YouTubeOptions.SectionName));
             services.AddHttpClient<IYouTubePlaylistClient, YouTubePlaylistClient>();
-            services.Configure<RateLimitOptions>(configuration.GetSection("RateLimit"));
             services.AddAntiforgery(options =>
             {
                 options.HeaderName = "X-XSRF-TOKEN";

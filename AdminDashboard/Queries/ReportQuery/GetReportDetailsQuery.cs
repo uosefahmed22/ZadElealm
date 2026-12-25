@@ -1,11 +1,11 @@
-﻿using ZadElealm.Apis.Commands;
-using ZadElealm.Core.Errors;
+using AdminDashboard.Dto;
+using MediatR;
 
 namespace AdminDashboard.Queries.ReportQuery
 {
-    public class GetReportDetailsQuery : BaseCommand<ApiDataResponse>
+    /// <summary>Returns null when the report does not exist.</summary>
+    public class GetReportDetailsQuery : IRequest<DashboardReportDto?>
     {
         public int Id { get; set; }
     }
-
 }

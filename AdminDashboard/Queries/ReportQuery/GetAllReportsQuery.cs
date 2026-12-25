@@ -1,9 +1,9 @@
-﻿using ZadElealm.Apis.Commands;
-using ZadElealm.Core.Errors;
+using AdminDashboard.Dto;
+using MediatR;
 
 namespace AdminDashboard.Queries.ReportQuery
 {
-    public class GetAllReportsQuery : BaseCommand<ApiDataResponse>
+    public class GetAllReportsQuery : IRequest<IReadOnlyList<DashboardReportDto>>
     {
     }
 }

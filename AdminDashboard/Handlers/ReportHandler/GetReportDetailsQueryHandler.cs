@@ -1,14 +1,13 @@
+using AdminDashboard.Dto;
+using AdminDashboard.Mappers;
 using AdminDashboard.Queries.ReportQuery;
-using ZadElealm.Apis.Mappers;
-using ZadElealm.Apis.Dtos;
-using ZadElealm.Core.Errors;
-using ZadElealm.Apis.Handlers;
+using MediatR;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 
 namespace AdminDashboard.Handlers.ReportHandler
 {
-    public class GetReportDetailsQueryHandler : BaseCommandHandler<GetReportDetailsQuery, ApiDataResponse>
+    public class GetReportDetailsQueryHandler : IRequestHandler<GetReportDetailsQuery, DashboardReportDto?>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -17,14 +16,10 @@ namespace AdminDashboard.Handlers.ReportHandler
             _unitOfWork = unitOfWork;
         }
 
-        public override async Task<ApiDataResponse> Handle(GetReportDetailsQuery request, CancellationToken cancellationToken)
+        public async Task<DashboardReportDto?> Handle(GetReportDetailsQuery request, CancellationToken cancellationToken)
         {
             var report = await _unitOfWork.Repository<Report>().GetEntityWithNoTrackingAsync(request.Id);
-            if (report == null)
-                return new ApiDataResponse(404, null, "التقرير غير موجود");
-
-            var mappedReport = report.ToDto();
-            return new ApiDataResponse(200, mappedReport);
+            return report?.ToDashboardDto();
         }
     }
 }

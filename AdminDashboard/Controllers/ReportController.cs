@@ -4,7 +4,6 @@ using AdminDashboard.Dto;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ZadElealm.Apis.Dtos;
 
 namespace AdminDashboard.Controllers
 {
@@ -17,31 +16,13 @@ namespace AdminDashboard.Controllers
         {
             _mediator = mediator;
         }
-        public async Task<IActionResult> Index()  
-        {
-            var command = new GetAllReportsQuery();
-            var response = await _mediator.Send(command);  
+        public async Task<IActionResult> Index()
+            => View(await _mediator.Send(new GetAllReportsQuery()));
 
-            if (response.StatusCode == 200)  
-            {
-                var reports = (IEnumerable<ReportDto>)response.Data;  
-                return View(reports);
-            }
-
-            return View(new List<ReportDto>());
-        }
         public async Task<IActionResult> Details(int id)
         {
-            var command = new GetReportDetailsQuery { Id = id };
-            var response = await _mediator.Send(command);
-
-            if (response.StatusCode == 200)
-            {
-                var report = (ReportDto)response.Data;
-                return View(report);
-            }
-
-            return NotFound();
+            var report = await _mediator.Send(new GetReportDetailsQuery { Id = id });
+            return report == null ? NotFound() : View(report);
         }
 
         [HttpPost]
