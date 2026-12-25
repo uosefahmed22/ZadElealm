@@ -13,6 +13,7 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.Json.Serialization;
 using ZadElealm.Core.Errors;
+using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Apis.Middlwares;
 using ZadElealm.Apis.Security;
@@ -67,15 +68,21 @@ namespace ZadElealm.Apis.Extentions
                 .AddSignInManager<SignInManager<AppUser>>()
                 .AddDefaultTokenProviders();
 
+            services.AddOptions<JwtOptions>()
+                .Bind(configuration.GetSection(JwtOptions.SectionName))
+                .Validate(
+                    options => options.AccessTokenExpirationInMinutes > 0,
+                    "Jwt:AccessTokenExpirationInMinutes must be a positive number.");
+            var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
             var tokenValidationParameters = new TokenValidationParameters
             {
                 ValidateIssuer = true,
                 ValidateAudience = true,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                ValidIssuer = configuration["Jwt:Issuer"],
-                ValidAudience = configuration["Jwt:Audience"],
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]))
+                ValidIssuer = jwtOptions.Issuer,
+                ValidAudience = jwtOptions.Audience,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key))
             };
 
             services.AddAuthentication(options =>
@@ -154,6 +161,8 @@ namespace ZadElealm.Apis.Extentions
             services.AddSingleton(TimeProvider.System);
             services.AddScoped<CurrentUserProvider>();
 
+            services.Configure<AppUrlOptions>(configuration);
+            services.AddSingleton<ConfirmationLinkFactory>();
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
             services.Configure<RateLimitOptions>(configuration.GetSection("RateLimit"));
@@ -162,13 +171,12 @@ namespace ZadElealm.Apis.Extentions
             services.AddSingleton<ConcurrentDictionary<string, ClientStatistics>>();
             services.AddHostedService<RateLimitCleanupService>();
 
-            var cloudName = configuration["CloudinarySetting:CloudName"];
-            var apiKey = configuration["CloudinarySetting:ApiKey"];
-            var apiSecret = configuration["CloudinarySetting:ApiSecret"];
-
-            var account = new Account(cloudName, apiKey, apiSecret);
-            var cloudinary = new Cloudinary(account);
-            services.AddSingleton(cloudinary);
+            var cloudinaryOptions = configuration.GetSection(CloudinaryOptions.SectionName).Get<CloudinaryOptions>()
+                ?? new CloudinaryOptions();
+            services.AddSingleton(new Cloudinary(new Account(
+                cloudinaryOptions.CloudName,
+                cloudinaryOptions.ApiKey,
+                cloudinaryOptions.ApiSecret)));
 
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(ApplicationServiceExtensions).Assembly));
         }

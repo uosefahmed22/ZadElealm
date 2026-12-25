@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
+using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.Auth;
 using ZadElealm.Apis.Handlers.Auth;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
+using ZadElealm.Core.Options;
 using ZadElealm.Core.Service;
 
 namespace ZadElealm.UnitTests.Handlers;
@@ -92,16 +94,11 @@ public sealed class ResendConfirmationEmailCommandHandlerTests
         UserManager<AppUser> userManager,
         ISendEmailService emailService)
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["BaseUrl"] = "https://example.test"
-            })
-            .Build();
+        var urls = Options.Create(new AppUrlOptions { BaseUrl = "https://example.test" });
         return new ResendConfirmationEmailCommandHandler(
             userManager,
             emailService,
-            configuration);
+            new ConfirmationLinkFactory(urls));
     }
 
     private static UserManager<AppUser> CreateUserManager()

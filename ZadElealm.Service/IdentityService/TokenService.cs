@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
@@ -11,6 +11,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using ZadElealm.Core.Models.Identity;
+using ZadElealm.Core.Options;
 using ZadElealm.Core.Service;
 using ZadElealm.Repository.Data.Datbases;
 
@@ -18,17 +19,17 @@ namespace ZadElealm.Service.IdentityService
 {
     public class TokenService : ITokenService
     {
-        private readonly IConfiguration _configuration;
+        private readonly JwtOptions _jwtOptions;
         private readonly UserManager<AppUser> _userManager;
         private readonly TokenValidationParameters _tokenValidationParameters;
         private readonly AppDbContext _dbContext;
 
-        public TokenService(IConfiguration configuration,
+        public TokenService(IOptions<JwtOptions> jwtOptions,
             UserManager<AppUser> userManager,
             TokenValidationParameters tokenValidationParameters,
             AppDbContext dbContext)
         {
-            _configuration = configuration;
+            _jwtOptions = jwtOptions.Value;
             _userManager = userManager;
             _tokenValidationParameters = tokenValidationParameters;
             _dbContext = dbContext;
@@ -37,7 +38,7 @@ namespace ZadElealm.Service.IdentityService
         public async Task<UserDTO> CreateToken(AppUser user)
         {
             var jwtTokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
+            var key = Encoding.ASCII.GetBytes(_jwtOptions.Key);
 
             var roles = await _userManager.GetRolesAsync(user);
 
@@ -58,9 +59,9 @@ namespace ZadElealm.Service.IdentityService
             {
                 Subject = new ClaimsIdentity(claims),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature),
-                Expires = DateTime.UtcNow.AddMinutes(double.Parse(_configuration["Jwt:AccessTokenExpirationInMinutes"])),
-                Issuer = _configuration["Jwt:Issuer"],
-                Audience = _configuration["Jwt:Audience"]
+                Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.AccessTokenExpirationInMinutes),
+                Issuer = _jwtOptions.Issuer,
+                Audience = _jwtOptions.Audience
             };
 
             var token = jwtTokenHandler.CreateToken(tokenDescriptor);

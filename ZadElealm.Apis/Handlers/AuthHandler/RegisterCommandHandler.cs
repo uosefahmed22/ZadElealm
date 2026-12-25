@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.Net;
 using System.Text;
+using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.Auth;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Errors;
@@ -14,18 +15,18 @@ namespace ZadElealm.Apis.Handlers.Auth
         private readonly UserManager<AppUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ISendEmailService _sendEmailService;
-        private readonly IConfiguration _configuration;
+        private readonly ConfirmationLinkFactory _confirmationLinks;
 
         public RegisterCommandHandler(
             UserManager<AppUser> userManager,
             RoleManager<IdentityRole> roleManager,
             ISendEmailService sendEmailService,
-            IConfiguration configuration)
+            ConfirmationLinkFactory confirmationLinks)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _sendEmailService = sendEmailService;
-            _configuration = configuration;
+            _confirmationLinks = confirmationLinks;
         }
 
         public override async Task<ApiResponse> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -68,7 +69,7 @@ namespace ZadElealm.Apis.Handlers.Auth
             }
 
             var emailConfirmationToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var callBackUrl = GenerateCallBackUrl(emailConfirmationToken, user.Id);
+            var callBackUrl = _confirmationLinks.Create(emailConfirmationToken, user.Id);
 
             var emailMessage = new EmailMessage
             {
@@ -86,20 +87,6 @@ namespace ZadElealm.Apis.Handlers.Auth
             }
 
             return new ApiResponse(200, "تم إنشاء الحساب بنجاح. يرجى التحقق من بريدك الإلكتروني لتأكيد الحساب");
-        }
-
-        private string GenerateCallBackUrl(string token, string userId)
-        {
-            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(userId))
-            {
-                return string.Empty;
-            }
-
-            var encodedToken = Convert.ToBase64String(Encoding.UTF8.GetBytes(token));
-            var encodedUserId = WebUtility.UrlEncode(userId);
-
-            var apiBaseUrl = _configuration["BaseUrl"] ?? "https://zadelealm.runasp.net";
-            return AuthUrlBuilder.BuildConfirmEmailUrl(apiBaseUrl, encodedUserId, encodedToken);
         }
     }
 }
