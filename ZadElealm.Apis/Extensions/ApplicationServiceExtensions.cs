@@ -165,6 +165,8 @@ namespace ZadElealm.Apis.Extensions
             services.AddScoped<StudentAccountCreator>();
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
+            services.Configure<SwaggerAccessOptions>(configuration.GetSection(SwaggerAccessOptions.SectionName));
+
             services.Configure<RateLimitOptions>(configuration.GetSection("RateLimit"));
             services.AddMemoryCache();
             services.AddHybridCache();

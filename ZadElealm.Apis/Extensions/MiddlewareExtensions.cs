@@ -12,7 +12,6 @@ public static class MiddlewareExtensions
         app.UseExceptionHandler();
         app.UseMiddleware<RateLimitingMiddleware>();
        //app.UseMiddleware<CsrfJwtMiddleware>();
-        //app.UseMiddleware<SwaggerBasicAuthMiddleware>();
         app.UseStatusCodePages();
         app.UseCors("AllowSpecificOrigin");
         app.Use(async (context, next) =>
@@ -27,6 +26,7 @@ public static class MiddlewareExtensions
         });
         app.UseStaticFiles();
         app.UseHttpsRedirection();
+        app.UseMiddleware<SwaggerBasicAuthMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
 

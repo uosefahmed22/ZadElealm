@@ -122,7 +122,7 @@ The main configuration sections are:
 | `CloudinarySetting` | Course and profile media storage |
 | `CorsSettings:AllowedOrigins` | Allowed student-application origins |
 | `CertificateStorage` | Private certificate directory, legacy path, and logo path |
-| `SwaggerSettings` | Optional API documentation credentials |
+| `SwaggerSettings` | Login for Swagger UI and Scalar. Outside Development they stay closed until both values are set |
 
 Keep real credentials in user secrets or environment variables. Do not commit them to configuration files.
 
