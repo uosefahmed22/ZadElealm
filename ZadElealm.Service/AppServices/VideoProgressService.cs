@@ -12,7 +12,6 @@ using ZadElealm.Core.Service;
 using ZadElealm.Core.Specifications;
 using ZadElealm.Core.Specifications.Course;
 using ZadElealm.Core.Specifications.Videos;
-using ZadElealm.Repository.Data.Datbases;
 
 namespace ZadElealm.Service.AppServices
 {

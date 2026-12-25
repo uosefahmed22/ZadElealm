@@ -134,6 +134,7 @@ namespace ZadElealm.Apis.Extentions
             services.AddScoped<IUserRankReadRepository, UserRankReadRepository>();
             services.AddScoped<IVideoProgressReadRepository, VideoProgressReadRepository>();
             services.AddScoped<IAchievementRepository, AchievementRepository>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IImageService, ImageService>();

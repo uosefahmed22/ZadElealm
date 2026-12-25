@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using ZadElealm.Core.Repositories;
 using ZadElealm.Repository.Data.Datbases;
 
 namespace ZadElealm.IntegrationTests;
@@ -88,6 +89,23 @@ public sealed class TokenRotationTests : IClassFixture<ZadElealmApiFactory>
         await AssertRevokeAnswerAsync(client, pair, false, "تم إلغاء الرمز بالفعل.");
         await AssertRevokeAnswerAsync(client, pair with { RefreshToken = "unknown" }, false, InvalidRefreshToken);
         await AssertRejectedAsync(await PostPairAsync(client, "refresh-token", pair), InvalidRefreshToken);
+    }
+
+    [Fact]
+    public async Task RefreshToken_StaysUsableWhenIssuingItsReplacementFails()
+    {
+        using var client = CreateClient();
+        var pair = await LoginAsync(client);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var refreshTokens = scope.ServiceProvider.GetRequiredService<IRefreshTokenRepository>();
+            var stored = await refreshTokens.FindAsync(pair.RefreshToken);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => refreshTokens.RedeemAsync<string>(
+                stored!.Id, DateTime.UtcNow, () => throw new InvalidOperationException()));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await PostPairAsync(client, "refresh-token", pair)).StatusCode);
     }
 
     private static async Task AssertRevokeAnswerAsync(
