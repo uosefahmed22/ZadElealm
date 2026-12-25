@@ -146,10 +146,10 @@
 
 .play-mark {
   position: absolute;
-  left: 50%;
-  inset-block-start: 43%;
-  inline-size: 4.5rem;
-  block-size: 4.5rem;
+  left: 20%;
+  inset-block-start: 32%;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
   border: 1px solid rgba(255, 255, 255, 0.66);
   border-radius: 50%;
   display: grid;
@@ -184,7 +184,7 @@
   overflow: hidden;
   display: -webkit-box;
   font-family: var(--font-display);
-  font-size: var(--fs-title-sm);
+  font-size: var(--fs-card-title);
   line-height: var(--line-height-snug);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

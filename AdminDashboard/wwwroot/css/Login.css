@@ -8,7 +8,7 @@
 
 body {
     background: linear-gradient(160deg, var(--primary-color) 45%, #a5af9d);
-    font-family: 'Segoe UI', 'Arial', sans-serif;
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
     min-height: 100vh;
     margin: 0;
     direction: rtl;

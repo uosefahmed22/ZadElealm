@@ -16,7 +16,7 @@
 h1 {
   margin: var(--space-2) 0;
   color: var(--color-primary-dark);
-  font-size: clamp(2rem, 5vw, 3.15rem);
+  font-size: var(--fs-title-lg);
 }
 .page-heading p,
 .course-copy p,

@@ -10,6 +10,7 @@
 body {
     background-color: #f5f1e9;
     color: var(--text-color);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
 }
 
 .admin-container {

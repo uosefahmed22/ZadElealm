@@ -21,7 +21,7 @@
 h1 {
   margin: 0;
   color: var(--color-primary-dark);
-  font-size: clamp(2rem, 5vw, 3.15rem);
+  font-size: var(--fs-title-lg);
   line-height: 1.2;
 }
 
