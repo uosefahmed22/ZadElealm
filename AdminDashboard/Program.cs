@@ -26,7 +26,7 @@ public class Program
         builder.Services.AddControllersWithViews(options =>
         {
             options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
-        });
+        }).ServeOnlyDashboardControllers();
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
         builder.Services.ConfigureApplicationServices(builder.Configuration);
