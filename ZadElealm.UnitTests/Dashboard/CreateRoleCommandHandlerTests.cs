@@ -19,7 +19,7 @@ namespace ZadElealm.UnitTests.Dashboard
         {
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com" }, emailConfirmed: false);
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
                 CreateRoleManager(), userManager, BuildConfiguration());
 
             var result = await handler.Handle(
@@ -37,7 +37,7 @@ namespace ZadElealm.UnitTests.Dashboard
 
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com", EmailConfirmed = true });
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
                 CreateRoleManager(), userManager, BuildConfiguration(maxAdminCount: 1));
 
             var result = await handler.Handle(
@@ -56,7 +56,7 @@ namespace ZadElealm.UnitTests.Dashboard
 
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com", EmailConfirmed = true });
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
                 CreateRoleManager(), userManager, BuildConfiguration(maxAdminCount: 10));
 
             var result = await handler.Handle(
@@ -72,7 +72,7 @@ namespace ZadElealm.UnitTests.Dashboard
         {
             var userManager = CreateUserManagerMock(
                 new AppUser { Id = "admin-1", Email = "primary@test.com", EmailConfirmed = true });
-            var handler = new AdminDashboard.Handlers.CreateRoleCommandHandler(
+            var handler = new AdminDashboard.Handlers.RoleHandler.CreateRoleCommandHandler(
                 CreateRoleManager(), userManager, BuildConfiguration(maxAdminCount: 10));
 
             var result = await handler.Handle(

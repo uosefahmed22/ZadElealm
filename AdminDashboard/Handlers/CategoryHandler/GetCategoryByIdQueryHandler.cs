@@ -1,4 +1,4 @@
-﻿using AdminDashboard.Quires.CategoryQuery;
+﻿using AdminDashboard.Queries.CategoryQuery;
 using MediatR;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;

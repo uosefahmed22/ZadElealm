@@ -1,5 +1,4 @@
-using AdminDashboard.Commands;
-using AdminDashboard.Commands.ReportCommand;
+using AdminDashboard.Queries.ReportQuery;
 using ZadElealm.Apis.Mappers;
 using ZadElealm.Apis.Dtos;
 using ZadElealm.Core.Errors;
@@ -7,18 +6,18 @@ using ZadElealm.Apis.Handlers;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 
-namespace AdminDashboard.Handlers.ReportHanlder
+namespace AdminDashboard.Handlers.ReportHandler
 {
-    public class GetReportDetailsCommandHandler : BaseCommandHandler<GetReportDetailsCommand, ApiDataResponse>
+    public class GetReportDetailsQueryHandler : BaseCommandHandler<GetReportDetailsQuery, ApiDataResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public GetReportDetailsCommandHandler(IUnitOfWork unitOfWork)
+        public GetReportDetailsQueryHandler(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
 
-        public override async Task<ApiDataResponse> Handle(GetReportDetailsCommand request, CancellationToken cancellationToken)
+        public override async Task<ApiDataResponse> Handle(GetReportDetailsQuery request, CancellationToken cancellationToken)
         {
             var report = await _unitOfWork.Repository<Report>().GetEntityWithNoTrackingAsync(request.Id);
             if (report == null)

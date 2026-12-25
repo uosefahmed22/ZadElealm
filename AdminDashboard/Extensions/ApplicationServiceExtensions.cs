@@ -1,6 +1,6 @@
 using AdminDashboard.Controllers;
 using AdminDashboard.Helpers;
-using AdminDashboard.Middlwares;
+using AdminDashboard.Middlewares;
 using CloudinaryDotNet;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -24,7 +24,7 @@ using ZadElealm.Service.Documents;
 using Microsoft.Extensions.Options;
 using AdminDashboard.Services;
 
-namespace AdminDashboard.Extentions
+namespace AdminDashboard.Extensions
 {
     public static class ApplicationServiceExtensions
     {

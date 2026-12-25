@@ -1,4 +1,4 @@
-﻿using AdminDashboard.Quires.AdminQuery;
+﻿using AdminDashboard.Queries.RoleQuery;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 

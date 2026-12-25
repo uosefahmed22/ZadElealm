@@ -1,5 +1,5 @@
-﻿using AdminDashboard.Commands;
-using AdminDashboard.Commands.ReportCommand;
+﻿using AdminDashboard.Commands.ReportCommand;
+using AdminDashboard.Queries.ReportQuery;
 using AdminDashboard.Dto;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +19,7 @@ namespace AdminDashboard.Controllers
         }
         public async Task<IActionResult> Index()  
         {
-            var command = new GetAllReportsCommand();
+            var command = new GetAllReportsQuery();
             var response = await _mediator.Send(command);  
 
             if (response.StatusCode == 200)  
@@ -32,7 +32,7 @@ namespace AdminDashboard.Controllers
         }
         public async Task<IActionResult> Details(int id)
         {
-            var command = new GetReportDetailsCommand { Id = id };
+            var command = new GetReportDetailsQuery { Id = id };
             var response = await _mediator.Send(command);
 
             if (response.StatusCode == 200)

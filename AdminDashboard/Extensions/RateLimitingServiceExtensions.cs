@@ -1,8 +1,8 @@
-using AdminDashboard.Middlwares;
+using AdminDashboard.Middlewares;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
-namespace AdminDashboard.Extentions;
+namespace AdminDashboard.Extensions;
 
 public static class RateLimitingServiceExtensions
 {

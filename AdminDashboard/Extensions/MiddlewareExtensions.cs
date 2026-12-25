@@ -2,7 +2,7 @@
 using ZadElealm.Repository.Data.Datbases;
 using ZadElealm.Repository.Data.SeedData;
 
-namespace AdminDashboard.Extentions
+namespace AdminDashboard.Extensions
 {
     public static class MiddlewareExtensions
     {

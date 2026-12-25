@@ -1,4 +1,4 @@
-using AdminDashboard.Extentions;
+using AdminDashboard.Extensions;
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;

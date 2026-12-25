@@ -1,4 +1,4 @@
-﻿namespace AdminDashboard.Middlwares
+﻿namespace AdminDashboard.Middlewares
 {
     public class RateLimitingOptions
     {

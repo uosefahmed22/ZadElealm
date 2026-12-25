@@ -1,6 +1,4 @@
-﻿using AdminDashboard.Commands;
-using AdminDashboard.Commands.AdminCommand;
-using AdminDashboard.Controllers.AdminDashboard.Controllers;
+﻿using AdminDashboard.Commands.AdminCommand;
 using AdminDashboard.Dto;
 using AdminDashboard.Helpers;
 using MediatR;
@@ -9,7 +7,7 @@ using Microsoft.Extensions.Options;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 
-namespace AdminDashboard.Handlers.AuthHandler
+namespace AdminDashboard.Handlers.AdminHandler
 {
     public class AddAdminCommandHandler : IRequestHandler<AddAdminCommand, ApiResponse>
     {

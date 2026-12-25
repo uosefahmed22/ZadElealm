@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using ZadElealm.Core.Models;
 
-namespace AdminDashboard.Quires.CategoryQuery
+namespace AdminDashboard.Queries.CategoryQuery
 {
     public class GetCategoryByIdQuery : IRequest<Category>
     {

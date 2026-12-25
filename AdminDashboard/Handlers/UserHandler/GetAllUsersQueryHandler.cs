@@ -1,5 +1,5 @@
 ﻿using AdminDashboard.Models;
-using AdminDashboard.Quires.UserQuery;
+using AdminDashboard.Queries.UserQuery;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

@@ -1,4 +1,4 @@
-﻿using AdminDashboard.Middlwares;
+﻿using AdminDashboard.Middlewares;
 using MediatR;
 using ZadElealm.Core.Errors;
 

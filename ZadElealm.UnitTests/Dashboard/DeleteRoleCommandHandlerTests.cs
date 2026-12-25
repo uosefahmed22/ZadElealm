@@ -25,7 +25,7 @@ namespace ZadElealm.UnitTests.Dashboard
         [Fact]
         public async Task Handle_WhenRoleNotFound_Returns404()
         {
-            var handler = new AdminDashboard.Handlers.DeleteRoleCommandHandler(CreateRoleManager());
+            var handler = new AdminDashboard.Handlers.RoleHandler.DeleteRoleCommandHandler(CreateRoleManager());
 
             var result = await handler.Handle(
                 new AdminDashboard.Commands.RoleCommand.DeleteRoleCommand { Id = "missing-id" },
@@ -40,7 +40,7 @@ namespace ZadElealm.UnitTests.Dashboard
         public async Task Handle_WhenRoleIsProtected_Returns400(string protectedName)
         {
             var role = await SeedRoleAsync(protectedName);
-            var handler = new AdminDashboard.Handlers.DeleteRoleCommandHandler(CreateRoleManager());
+            var handler = new AdminDashboard.Handlers.RoleHandler.DeleteRoleCommandHandler(CreateRoleManager());
 
             var result = await handler.Handle(
                 new AdminDashboard.Commands.RoleCommand.DeleteRoleCommand { Id = role.Id },
@@ -54,7 +54,7 @@ namespace ZadElealm.UnitTests.Dashboard
         public async Task Handle_WhenValidRequest_DeletesRoleAndReturns200()
         {
             var role = await SeedRoleAsync("Temporary");
-            var handler = new AdminDashboard.Handlers.DeleteRoleCommandHandler(CreateRoleManager());
+            var handler = new AdminDashboard.Handlers.RoleHandler.DeleteRoleCommandHandler(CreateRoleManager());
 
             var result = await handler.Handle(
                 new AdminDashboard.Commands.RoleCommand.DeleteRoleCommand { Id = role.Id },

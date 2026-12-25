@@ -1,6 +1,6 @@
 ﻿using AdminDashboard.Commands.UserCommand;
 using AdminDashboard.Models;
-using AdminDashboard.Quires.UserQuery;
+using AdminDashboard.Queries.UserQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Authorization;

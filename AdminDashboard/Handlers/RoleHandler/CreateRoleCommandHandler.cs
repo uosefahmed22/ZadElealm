@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 
-namespace AdminDashboard.Handlers
+namespace AdminDashboard.Handlers.RoleHandler
 {
     public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiResponse>
     {

@@ -2,7 +2,7 @@
 using System.Text.Json;
 using ZadElealm.Core.Errors;
 
-namespace AdminDashboard.Middlwares
+namespace AdminDashboard.Middlewares
 {
     public class RateLimitingMiddleware
     {

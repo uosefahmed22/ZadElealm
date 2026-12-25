@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Xunit;
-using DashboardAdminController = AdminDashboard.Controllers.AdminDashboard.Controllers.AdminController;
+using DashboardAdminController = AdminDashboard.Controllers.AdminController;
 
 namespace ZadElealm.UnitTests.Dashboard;
 

@@ -1,13 +1,12 @@
-﻿using AdminDashboard.Controllers.AdminDashboard.Controllers;
-using AdminDashboard.Dto;
+﻿using AdminDashboard.Dto;
 using AdminDashboard.Helpers;
-using AdminDashboard.Quires.AdminQuery;
+using AdminDashboard.Queries.AdminQuery;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using ZadElealm.Core.Models.Identity;
 
-namespace AdminDashboard.Handlers.AuthHandler
+namespace AdminDashboard.Handlers.AdminHandler
 {
     public class GetAdminStatsQueryHandler : IRequestHandler<GetAdminStatsQuery, AdminStatsResult>
     {

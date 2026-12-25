@@ -1,7 +1,6 @@
 using AdminDashboard.Commands.CategoryCommand;
 using AdminDashboard.Dto;
-using AdminDashboard.Quires;
-using AdminDashboard.Quires.CategoryQuery;
+using AdminDashboard.Queries.CategoryQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

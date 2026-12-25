@@ -1,6 +1,6 @@
 using AdminDashboard.Dto;
 using AdminDashboard.Models;
-using AdminDashboard.Quires.CourseQuery;
+using AdminDashboard.Queries.CourseQuery;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using ZadElealm.Apis.Dtos.DtosCategory;

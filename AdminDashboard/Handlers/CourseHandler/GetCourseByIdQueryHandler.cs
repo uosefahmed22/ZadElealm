@@ -1,5 +1,5 @@
 using AdminDashboard.Dto;
-using AdminDashboard.Quires.CourseQuery;
+using AdminDashboard.Queries.CourseQuery;
 using MediatR;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
