@@ -80,7 +80,12 @@ export class YoutubePlayerService {
       script.id = 'youtube-iframe-api';
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
-      script.onerror = () => reject(new Error('Failed to load YouTube API'));
+      script.onerror = () => {
+        // Forgotten, so the retry button really tries again.
+        script.remove();
+        this.apiPromise = undefined;
+        reject(new Error('Failed to load YouTube API'));
+      };
       this.document.head.appendChild(script);
     });
 

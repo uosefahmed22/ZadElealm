@@ -12,13 +12,16 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
         private readonly UserManager<AppUser> _userManager;
         private readonly StudentAccountCreator _accountCreator;
         private readonly ConfirmationEmailSender _confirmationEmail;
+        private readonly IClosedAccountLookup _closedAccounts;
 
         public RegisterCommandHandler(
             UserManager<AppUser> userManager,
             StudentAccountCreator accountCreator,
-            ConfirmationEmailSender confirmationEmail)
+            ConfirmationEmailSender confirmationEmail,
+            IClosedAccountLookup closedAccounts)
         {
             _userManager = userManager;
+            _closedAccounts = closedAccounts;
             _accountCreator = accountCreator;
             _confirmationEmail = confirmationEmail;
         }
@@ -28,6 +31,8 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
             var existingUser = await _userManager.FindByEmailAsync(request.RegisterDto.Email);
             if (existingUser != null)
                 return new ApiResponse(400, "المستخدم موجود بالفعل");
+            if (await _closedAccounts.HasClosedAccountAsync(request.RegisterDto.Email, cancellationToken))
+                return new ApiResponse(400, ClosedAccountLookup.Message);
 
             var (user, error) = await _accountCreator.CreateAsync(request.RegisterDto);
             if (error != null)

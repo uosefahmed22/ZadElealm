@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Identity;
@@ -57,14 +58,29 @@ public sealed class CertificateFileAccessTests : IClassFixture<ZadElealmApiFacto
         }
     }
 
-    [Fact]
-    public async Task LegacyPublicCertificatePath_IsBlocked()
+    [Theory]
+    [InlineData("/certificates/logo.png")]
+    [InlineData("/Certificates/logo.png")]
+    [InlineData("//certificates/logo.png")]
+    [InlineData("///certificates/logo.png")]
+    [InlineData(@"/\certificates/logo.png")]
+    [InlineData(@"/certificates\logo.png")]
+    [InlineData("/certificates./logo.png")]
+    [InlineData("/certificates /logo.png")]
+    [InlineData("/./certificates/logo.png")]
+    [InlineData("/certificates::$INDEX_ALLOCATION/logo.png")]
+    [InlineData("/CERTIF~1/logo.png")]
+    [InlineData("/images/../certificates/logo.png")]
+    public async Task LegacyPublicCertificatePath_IsBlocked(string path)
     {
-        using var client = CreateClient();
+        var context = await _factory.Server.SendAsync(request =>
+        {
+            request.Request.Method = HttpMethods.Get;
+            request.Request.Scheme = "https";
+            request.Request.Path = path;
+        });
 
-        var response = await client.GetAsync("/certificates/logo.png");
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(StatusCodes.Status404NotFound, context.Response.StatusCode);
     }
 
     private async Task<SeededCertificate> SeedCertificateAsync()

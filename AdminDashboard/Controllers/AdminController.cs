@@ -105,12 +105,12 @@ namespace AdminDashboard.Controllers
 
             if (result.StatusCode != 200)
             {
-                ModelState.AddModelError("", result.Message ?? "An error occurred");
+                ModelState.AddModelError("", result.Message ?? "تعذر إضافة المسؤول.");
                 await UpdateStatsViewBag(cancellationToken);
                 return View(model);
             }
 
-            TempData["SuccessMessage"] = result.Message ?? "Administrator added successfully";
+            TempData["SuccessMessage"] = result.Message ?? "تمت إضافة المسؤول بنجاح.";
             return RedirectToAction("Index", "User");
         }
 

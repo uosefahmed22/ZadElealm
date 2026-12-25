@@ -24,7 +24,7 @@ namespace AdminDashboard.Controllers
             var users = await _mediator.Send(new GetAllUsersQuery());
             if (users == null)
             {
-                TempData["ErrorMessage"] = "No users found!";
+                TempData["ErrorMessage"] = "لا يوجد مستخدمون.";
                 return View(new List<UserViewModel>());
             }
             return View(users);
@@ -52,10 +52,11 @@ namespace AdminDashboard.Controllers
 
             if (!result.StatusCode.Equals(200))
             {
-                ModelState.AddModelError(string.Empty, "Failed to update user roles!");
+                ModelState.AddModelError(string.Empty, result.Message ?? "تعذر حفظ بيانات المستخدم.");
                 return View(model);
             }
 
+            TempData["SuccessMessage"] = result.Message;
             return RedirectToAction(nameof(Index));
         }
 
@@ -72,12 +73,8 @@ namespace AdminDashboard.Controllers
             var command = new DeleteUserCommand { UserId = id };
             var result = await _mediator.Send(command);
 
-            if (!result.StatusCode.Equals(200))
-            {
-                TempData["ErrorMessage"] = result.Message;
-            }
-            var users = await _mediator.Send(new GetAllUsersQuery());
-            return View("Index", users);
+            TempData[result.StatusCode == 200 ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
 }

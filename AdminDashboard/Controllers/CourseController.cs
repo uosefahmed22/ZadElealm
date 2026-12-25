@@ -48,7 +48,7 @@ namespace AdminDashboard.Controllers
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "An error occurred while loading the create course page.";
+                TempData["Error"] = "تعذر فتح صفحة إضافة الكورس. حاول مرة أخرى.";
                 return RedirectToAction("Index");
             }
         }
@@ -104,13 +104,16 @@ namespace AdminDashboard.Controllers
 
             var result = await _mediator.Send(command);
 
-            if (result)
+            if (result.StatusCode == 404)
+                return NotFound();
+
+            if (result.StatusCode == 200)
             {
-                TempData["Success"] = "Course updated successfully";
+                TempData["Success"] = result.Message;
                 return RedirectToAction("Index");
             }
 
-            TempData["Error"] = "Failed to update the course.";
+            ModelState.AddModelError(string.Empty, result.Message ?? "تعذر حفظ الكورس.");
             return View(model);
         }
 
@@ -122,11 +125,11 @@ namespace AdminDashboard.Controllers
 
             if (result)
             {
-                TempData["Success"] = "Course deleted successfully";
+                TempData["Success"] = "تم حذف الكورس بنجاح.";
             }
             else
             {
-                TempData["Error"] = "Failed to delete the course";
+                TempData["Error"] = "تعذر حذف الكورس.";
             }
 
             return RedirectToAction("Index");

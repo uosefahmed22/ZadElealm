@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Errors;
@@ -12,11 +13,14 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
         private readonly UserManager<AppUser> _userManager;
         private readonly IOtpService _otpService;
         private readonly ISendEmailService _sendEmailService;
+        private readonly IClosedAccountLookup _closedAccounts;
 
         public UpdateEmailCommandHandler(UserManager<AppUser> userManager,
             IOtpService otpService,
-            ISendEmailService sendEmailService)
+            ISendEmailService sendEmailService,
+            IClosedAccountLookup closedAccounts)
         {
+            _closedAccounts = closedAccounts;
             _userManager = userManager;
             _otpService = otpService;
             _sendEmailService = sendEmailService;
@@ -36,6 +40,20 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
                 return new ApiResponse(400, "الرمز غير صحيح او منتهي الصلاحية");
             }
 
+            // Somebody may have registered with it while the code was on its way.
+            var emailOwner = await _userManager.FindByEmailAsync(request.NewEmail);
+            if (emailOwner != null && emailOwner.Id != user.Id)
+            {
+                return new ApiResponse(400, "البريد الإلكتروني موجود بالفعل");
+            }
+
+            if (await _closedAccounts.HasClosedAccountAsync(request.NewEmail, cancellationToken))
+            {
+                return new ApiResponse(400, ClosedAccountLookup.Message);
+            }
+
+            // The user name follows the email, so the old address is free for its next owner.
+            user.UserName = request.NewEmail;
             var result = await _userManager.SetEmailAsync(user, request.NewEmail);
             if (!result.Succeeded)
             {

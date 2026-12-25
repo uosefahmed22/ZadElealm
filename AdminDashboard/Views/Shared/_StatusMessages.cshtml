@@ -1,0 +1,19 @@
+@* What the last action did. Kept in the layout, so no page can forget to show it. *@
+@{
+    var success = (TempData["SuccessMessage"] ?? TempData["Success"]) as string;
+    var error = (TempData["ErrorMessage"] ?? TempData["Error"]) as string;
+}
+@if (!string.IsNullOrEmpty(success))
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="status">
+        <i class="fas fa-check-circle ms-2"></i>@success
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+    </div>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <i class="fas fa-exclamation-circle ms-2"></i>@error
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+    </div>
+}

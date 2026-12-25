@@ -34,7 +34,15 @@
         public string? SortBy { get; set; }
         public string? SortDirection { get; set; } = "asc"; 
 
-        public int PageNumber { get; set; } = 1;
+        /// <summary>High enough for any catalog, low enough that the rows to skip never overflow.</summary>
+        private const int LastPageNumber = 1_000_000;
+
+        private int _pageNumber = 1;
+        public int PageNumber
+        {
+            get => _pageNumber;
+            set => _pageNumber = Math.Clamp(value, 1, LastPageNumber);
+        }
         private int _pageSize = 10;
         public int PageSize
         {

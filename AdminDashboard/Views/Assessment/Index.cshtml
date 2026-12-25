@@ -11,11 +11,6 @@
     </div>
 </section>
 
-@if (TempData["Success"] is string message)
-{
-    <div class="alert alert-success" role="status">@message</div>
-}
-
 @if (Model.Assessments.Count == 0)
 {
     <section class="surface-card assessments-empty">

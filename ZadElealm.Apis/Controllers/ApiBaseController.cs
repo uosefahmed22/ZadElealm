@@ -8,6 +8,9 @@ namespace ZadElealm.Apis.Controllers
     [ApiController]
     public abstract class ApiBaseController : ControllerBase
     {
+        protected string CurrentUserId
+            => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
         protected string CurrentUserEmail
             => User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
 

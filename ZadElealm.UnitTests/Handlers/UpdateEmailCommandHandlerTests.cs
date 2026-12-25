@@ -1,3 +1,4 @@
+using ZadElealm.Apis.Accounts;
 using Microsoft.AspNetCore.Identity;
 using Moq;
 using Xunit;
@@ -45,13 +46,15 @@ public sealed class UpdateEmailCommandHandlerTests
         var handler = new UpdateEmailCommandHandler(
             userManager,
             otpService.Object,
-            emailService.Object);
+            emailService.Object,
+            Mock.Of<IClosedAccountLookup>());
 
         var result = await handler.Handle(
             new UpdateEmailCommand(user.Id, "new@example.test", "123456"),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
+        Assert.Equal("new@example.test", user.UserName);
         emailService.Verify(
             service => service.SendEmailAsync(
                 It.Is<EmailMessage>(message =>

@@ -87,7 +87,7 @@ namespace ZadElealm.IntegrationTests
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),
+                new Claim(ClaimTypes.NameIdentifier, FindUserId(email) ?? Guid.NewGuid().ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, email),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(JwtRegisteredClaimNames.Iat,
@@ -108,6 +108,17 @@ namespace ZadElealm.IntegrationTests
 
             var handler = new JwtSecurityTokenHandler();
             return handler.WriteToken(handler.CreateToken(tokenDescriptor));
+        }
+
+        // A real token always carries the account's id, and the API looks the account up by it.
+        private string? FindUserId(string email)
+        {
+            using var scope = Services.CreateScope();
+            return scope.ServiceProvider.GetRequiredService<AppDbContext>().Users
+                .IgnoreQueryFilters()
+                .Where(user => user.Email == email)
+                .Select(user => user.Id)
+                .FirstOrDefault();
         }
 
         protected override void Dispose(bool disposing)

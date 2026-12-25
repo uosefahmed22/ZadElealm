@@ -86,6 +86,18 @@ describe('authInterceptor', () => {
     expect(session.isAuthenticated()).toBe(false);
   });
 
+  it.each([0, 429, 503])('stays signed in when refreshing fails with %i', (status) => {
+    const protectedUrl = `${appEnvironment.apiBaseUrl}/Account/current-user`;
+    http.get(protectedUrl).subscribe({ error: () => undefined });
+
+    httpMock.expectOne(protectedUrl).flush({}, { status: 401, statusText: 'Unauthorized' });
+    const refresh = httpMock.expectOne(`${appEnvironment.apiBaseUrl}/Account/refresh-token`);
+    if (status === 0) refresh.error(new ProgressEvent('error'));
+    else refresh.flush({}, { status, statusText: 'Failed' });
+
+    expect(session.isAuthenticated()).toBe(true);
+  });
+
   it('keeps the refreshed session when the retried request is forbidden', () => {
     const protectedUrl = `${appEnvironment.apiBaseUrl}/admin-only`;
     http.get(protectedUrl).subscribe({ error: () => undefined });

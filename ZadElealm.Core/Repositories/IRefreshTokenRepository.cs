@@ -10,6 +10,9 @@ public interface IRefreshTokenRepository
 
     Task RevokeAsync(RefreshToken refreshToken);
 
+    /// <summary>Ends every session of the student, except the one opened with the given access token.</summary>
+    Task RevokeAllAsync(string userId, string? exceptJwtId = null);
+
     /// <summary>
     /// Spends a refresh token and issues its replacement in one transaction. Returns null when the
     /// token was already spent, even by a request running at the same moment; if issuing the

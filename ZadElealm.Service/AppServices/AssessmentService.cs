@@ -191,8 +191,9 @@ public sealed class AssessmentService : IAssessmentService
             Description = assessment.Description,
             PassingScore = assessment.PassingScore,
             DurationMinutes = assessment.DurationMinutes,
-            AttemptStartedAtUtc = progress.AttemptStartedAtUtc!.Value,
-            AttemptExpiresAtUtc = progress.AttemptExpiresAtUtc!.Value,
+            // The database returns times without saying they are UTC; the student's timer needs to know.
+            AttemptStartedAtUtc = DateTime.SpecifyKind(progress.AttemptStartedAtUtc!.Value, DateTimeKind.Utc),
+            AttemptExpiresAtUtc = DateTime.SpecifyKind(progress.AttemptExpiresAtUtc!.Value, DateTimeKind.Utc),
             Questions = form.Questions
                 .OrderBy(question => question.DisplayOrder)
                 .Select(question => new AssessmentQuestionDto

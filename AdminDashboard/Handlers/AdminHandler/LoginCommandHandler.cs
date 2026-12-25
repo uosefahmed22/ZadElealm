@@ -25,18 +25,18 @@ namespace AdminDashboard.Handlers.AdminHandler
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user == null)
             {
-                return new LoginResult { Succeeded = false, ErrorMessage = "Invalid login attempt." };
+                return new LoginResult { Succeeded = false, ErrorMessage = "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
             }
 
             var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
             if (!result.Succeeded)
             {
-                return new LoginResult { Succeeded = false, ErrorMessage = "Invalid login attempt." };
+                return new LoginResult { Succeeded = false, ErrorMessage = "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
             }
 
             if (!await _userManager.IsInRoleAsync(user, "Admin"))
             {
-                return new LoginResult { Succeeded = false, ErrorMessage = "Invalid login attempt." };
+                return new LoginResult { Succeeded = false, ErrorMessage = "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
             }
 
             return new LoginResult { Succeeded = true, User = user };

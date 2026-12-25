@@ -1,5 +1,6 @@
 ﻿using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.AuthCommands;
+using ZadElealm.Apis.Dtos.Auth;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Service;
 
@@ -28,9 +29,9 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
                 return new ApiResponse(400, "الرمز المؤقت غير صحيح.");
             }
 
-            _resetPermission.Grant(request.Email);
+            var resetToken = _resetPermission.Grant(request.Email);
 
-            return new ApiResponse(200, "تم التحقق من الرمز بنجاح");
+            return new ApiDataResponse(200, new PasswordResetTicketDto(resetToken), "تم التحقق من الرمز بنجاح");
         }
     }
 }

@@ -31,7 +31,8 @@ public sealed class StudentAccountCreator
         {
             DisplayName = registration.DisplayName,
             Email = registration.Email,
-            UserName = registration.Email.Split('@')[0]
+            // The whole email: "ahmed" alone would let only one ahmed register across all providers.
+            UserName = registration.Email
         };
 
         var createResult = await _userManager.CreateAsync(user, registration.Password);

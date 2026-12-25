@@ -137,6 +137,87 @@ public class LearningJourneyTests : IClassFixture<ZadElealmApiFactory>
             certificateItems[0].GetProperty("pdfUrl").GetString());
     }
 
+    [Fact]
+    public async Task AFailedQuiz_DoesNotRevealTheRightAnswers()
+    {
+        var seeded = await SeedLearningJourneyAsync();
+        using var client = CreateAuthenticatedClient();
+        await client.PostAsync($"/api/Enrollment/{seeded.CourseId}", null);
+        await UpdateProgressAsync(client, seeded.FirstVideoId, 85);
+        await UpdateProgressAsync(client, seeded.SecondVideoId, 85);
+        using var quiz = JsonDocument.Parse(
+            await (await client.GetAsync($"/api/Quiz/{seeded.QuizId}")).Content.ReadAsStringAsync());
+        var question = quiz.RootElement.GetProperty("data").GetProperty("questions")[0];
+
+        var response = await client.PostAsJsonAsync("/api/Quiz/submit", new
+        {
+            quizId = seeded.QuizId,
+            studentAnswers = new[]
+            {
+                new
+                {
+                    questionId = question.GetProperty("id").GetInt32(),
+                    choiceId = question.GetProperty("choices")[1].GetProperty("id").GetInt32()
+                }
+            }
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var data = result.RootElement.GetProperty("data");
+        Assert.False(data.GetProperty("isCompleted").GetBoolean());
+        Assert.Equal(
+            JsonValueKind.Null,
+            data.GetProperty("questionResults")[0].GetProperty("correctChoice").ValueKind);
+    }
+
+    [Fact]
+    public async Task ARemovedLesson_DoesNotCountTowardsCompletion()
+    {
+        var seeded = await SeedLearningJourneyAsync();
+        using var client = CreateAuthenticatedClient();
+        await client.PostAsync($"/api/Enrollment/{seeded.CourseId}", null);
+        await UpdateProgressAsync(client, seeded.FirstVideoId, 85);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await dbContext.Videos.FindAsync(seeded.FirstVideoId))!.IsDeleted = true;
+            await dbContext.SaveChangesAsync();
+        }
+
+        using var progress = JsonDocument.Parse(
+            await (await client.GetAsync($"/api/VideoProgress/course/{seeded.CourseId}")).Content.ReadAsStringAsync());
+        using var library = JsonDocument.Parse(
+            await (await client.GetAsync("/api/Enrollment")).Content.ReadAsStringAsync());
+
+        Assert.Equal(0, progress.RootElement.GetProperty("completedVideos").GetInt32());
+        Assert.False(progress.RootElement.GetProperty("isEligibleForQuiz").GetBoolean());
+        Assert.DoesNotContain("\"completedVideos\":1", library.RootElement.GetRawText());
+    }
+
+    [Fact]
+    public async Task ALessonOnceCompleted_StaysCompletedWhenItsLengthIsCorrected()
+    {
+        var seeded = await SeedLearningJourneyAsync();
+        using var client = CreateAuthenticatedClient();
+        await client.PostAsync($"/api/Enrollment/{seeded.CourseId}", null);
+        await UpdateProgressAsync(client, seeded.FirstVideoId, 90);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await dbContext.Videos.FindAsync(seeded.FirstVideoId))!.VideoDuration = TimeSpan.FromSeconds(200);
+            await dbContext.SaveChangesAsync();
+        }
+
+        var later = await UpdateProgressAsync(client, seeded.FirstVideoId, 95);
+        var rewound = await UpdateProgressAsync(client, seeded.FirstVideoId, 10);
+
+        using var laterBody = JsonDocument.Parse(await later.Content.ReadAsStringAsync());
+        using var rewoundBody = JsonDocument.Parse(await rewound.Content.ReadAsStringAsync());
+        Assert.True(laterBody.RootElement.GetProperty("data").GetProperty("isCompleted").GetBoolean());
+        Assert.Equal(95, rewoundBody.RootElement.GetProperty("data").GetProperty("watchedDuration").GetDouble());
+    }
+
     private HttpClient CreateAuthenticatedClient()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions

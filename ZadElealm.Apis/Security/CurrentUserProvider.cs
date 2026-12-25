@@ -6,7 +6,9 @@ namespace ZadElealm.Apis.Security;
 
 /// <summary>
 /// The single place that turns the signed-in principal into its account.
-/// Returns null when the token has no email or the account is gone; each endpoint decides its own answer.
+/// The account is found by its id, which never changes: an email can move to somebody else while a token
+/// that still carries it is valid.
+/// Returns null when the token has no account or the account is gone; each endpoint decides its own answer.
 /// </summary>
 public sealed class CurrentUserProvider
 {
@@ -19,9 +21,9 @@ public sealed class CurrentUserProvider
 
     public async Task<AppUser?> FindAsync(ClaimsPrincipal principal)
     {
-        var email = principal.FindFirstValue(ClaimTypes.Email);
-        return string.IsNullOrWhiteSpace(email)
+        var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        return string.IsNullOrWhiteSpace(userId)
             ? null
-            : await _userManager.FindByEmailAsync(email);
+            : await _userManager.FindByIdAsync(userId);
     }
 }

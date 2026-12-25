@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -63,7 +64,7 @@ const pages: AuthPage[] = [
     fields: { email, otp: '١٢٣٤' },
     idle: 'تحقق من الرمز',
     pending: 'جارٍ التحقق...',
-    answer: { statusCode: 200 },
+    answer: { statusCode: 200, data: { resetToken: 'ticket' } },
     leavesTo: '/reset-password?email=student@test.com',
   },
   {
@@ -111,6 +112,7 @@ describe.each(pages)('$name page', (page) => {
         { provide: AuthApiService, useValue: { [page.method]: send } },
       ],
     });
+    TestBed.inject(Location).replaceState('', '', { resetToken: 'ticket' });
     destinations = [];
     const router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl').mockImplementation((url) => {

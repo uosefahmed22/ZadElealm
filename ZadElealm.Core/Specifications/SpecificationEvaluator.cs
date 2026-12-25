@@ -5,6 +5,11 @@ namespace ZadElealm.Core.Specifications
 {
     public class SpecificationEvaluator<T> where T : BaseEntity
     {
+        // Rows with equal values have no fixed order in the database, so without the id a row could
+        // appear on two pages and another on none.
+        private static IQueryable<T> OrderWithTieBreaker(IOrderedQueryable<T> query, ISpecification<T> specification)
+            => specification.IsPagingEnabled ? query.ThenBy(entity => entity.Id) : query;
+
         // How to create a query from a specification
         public static IQueryable<T> GetQuery(IQueryable<T> inputQuery, ISpecification<T> specification)
         {
@@ -24,10 +29,10 @@ namespace ZadElealm.Core.Specifications
             }
 
             if (specification.OrderBy != null)
-                query = query.OrderBy(specification.OrderBy);
+                query = OrderWithTieBreaker(query.OrderBy(specification.OrderBy), specification);
 
             if (specification.OrderByDescending != null)
-                query = query.OrderByDescending(specification.OrderByDescending);
+                query = OrderWithTieBreaker(query.OrderByDescending(specification.OrderByDescending), specification);
 
             // Apply regular includes
             query = specification.Includes.Aggregate(query, (current, include) => current.Include(include));

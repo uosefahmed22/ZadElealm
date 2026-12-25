@@ -169,6 +169,7 @@ namespace ZadElealm.Apis.Extensions
             services.AddScoped<ConfirmationEmailSender>();
             services.AddScoped<StudentAccountCreator>();
             services.AddScoped<PasswordResetPermission>();
+            services.AddScoped<IClosedAccountLookup, ClosedAccountLookup>();
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
             services.Configure<SwaggerAccessOptions>(configuration.GetSection(SwaggerAccessOptions.SectionName));

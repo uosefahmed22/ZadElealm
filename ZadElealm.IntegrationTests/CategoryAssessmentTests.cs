@@ -54,6 +54,10 @@ public sealed class CategoryAssessmentTests : IClassFixture<ZadElealmApiFactory>
         Assert.Equal(
             firstData.GetProperty("attemptExpiresAtUtc").GetDateTime(),
             secondData.GetProperty("attemptExpiresAtUtc").GetDateTime());
+        // Without the Z the browser reads the time as local, so a resumed attempt looks already over.
+        Assert.EndsWith("Z", secondData.GetProperty("attemptStartedAtUtc").GetString());
+        Assert.EndsWith("Z", secondData.GetProperty("attemptExpiresAtUtc").GetString());
+
         var firstQuestion = firstQuestions[0];
         var secondQuestion = secondQuestions[0];
         Assert.Equal(firstQuestion.GetProperty("id").GetInt32(), secondQuestion.GetProperty("id").GetInt32());

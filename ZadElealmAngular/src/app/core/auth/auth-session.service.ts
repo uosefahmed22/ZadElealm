@@ -7,6 +7,10 @@ const sessionStorageKey = 'zad-elealm.auth.session';
 @Injectable({ providedIn: 'root' })
 export class AuthSessionService {
   private readonly userState = signal<UserDto | null>(this.readStoredUser());
+  private readonly visitNumber = signal(0);
+
+  /** Changes at every logout, so data kept for one student is never shown to the next one. */
+  readonly visit = this.visitNumber.asReadonly();
 
   readonly user = computed(() => this.userState());
   readonly isAuthenticated = computed(() => !!this.userState()?.token);
@@ -36,6 +40,7 @@ export class AuthSessionService {
 
   clearSession(): void {
     this.userState.set(null);
+    this.visitNumber.update((visit) => visit + 1);
     sessionStorage.removeItem(sessionStorageKey);
   }
 

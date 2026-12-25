@@ -41,7 +41,9 @@ describe('VerifyOtpComponent', () => {
   });
 
   it('verifies the OTP and moves to password reset', () => {
-    verifyOtp.mockReturnValue(of({ statusCode: 200, message: 'تم التحقق' }));
+    verifyOtp.mockReturnValue(
+      of({ statusCode: 200, message: 'تم التحقق', data: { resetToken: 'ticket' } }),
+    );
     const router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(VerifyOtpComponent);
@@ -52,6 +54,7 @@ describe('VerifyOtpComponent', () => {
     expect(verifyOtp).toHaveBeenCalledWith('student@test.com', '1234');
     expect(router.navigate).toHaveBeenCalledWith(['/reset-password'], {
       queryParams: { email: 'student@test.com' },
+      state: { resetToken: 'ticket' },
     });
   });
 });

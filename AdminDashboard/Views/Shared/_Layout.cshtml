@@ -86,7 +86,10 @@
         </div>
         <div id="layoutSidenav_content">
             <main class="dashboard-main">
-                <div class="container-fluid dashboard-shell">@RenderBody()</div>
+                <div class="container-fluid dashboard-shell">
+                    <partial name="_StatusMessages" />
+                    @RenderBody()
+                </div>
             </main>
         </div>
     </div>

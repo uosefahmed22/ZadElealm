@@ -6,6 +6,7 @@
         public string QuestionText { get; set; }
         public bool IsCorrect { get; set; }
         public int SelectedChoice { get; set; }
-        public int CorrectChoice { get; set; }
+        /// <summary>Null until the student passes, so a failed attempt never hands over the answers.</summary>
+        public int? CorrectChoice { get; set; }
     }
 }

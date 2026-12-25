@@ -34,6 +34,24 @@ public class CourseCatalogContractTests : IClassFixture<ZadElealmApiFactory>
         Assert.Equal("مواقف من السيرة", root.GetProperty("data")[0].GetProperty("name").GetString());
     }
 
+    [Theory]
+    [InlineData("0", 1)]
+    [InlineData("-5", 1)]
+    [InlineData("2147483647", null)]
+    public async Task GetCourses_WithAnImpossiblePageNumber_StillAnswers(string pageNumber, int? expectedPage)
+    {
+        var response = await _client.GetAsync(
+            $"/api/Category/get-courses-by-category?pageNumber={pageNumber}&pageSize=50&sortBy=date");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        if (expectedPage != null)
+        {
+            Assert.Equal(expectedPage, document.RootElement.GetProperty("metaData").GetProperty("currentPage").GetInt32());
+            Assert.Equal(2, document.RootElement.GetProperty("data").GetArrayLength());
+        }
+    }
+
     [Fact]
     public async Task GetCourses_WithCategoryAndSearch_FiltersTheCatalog()
     {

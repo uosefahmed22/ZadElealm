@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using AdminDashboard.Options;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
@@ -13,13 +14,16 @@ public static class RateLimitingServiceExtensions
         services.AddRateLimiter(options => options.RejectionStatusCode = StatusCodes.Status429TooManyRequests);
         services.AddOptions<RateLimiterOptions>()
             .Configure<IOptions<RateLimitingOptions>>((options, settings) =>
-                options.AddFixedWindowLimiter("admin-login", limiter =>
-                {
-                    limiter.PermitLimit = settings.Value.LoginPermitLimit;
-                    limiter.Window = TimeSpan.FromMinutes(settings.Value.LoginWindowMinutes);
-                    limiter.QueueLimit = 0;
-                    limiter.AutoReplenishment = true;
-                }));
+                // Counted per address. One shared count would let any visitor keep every admin out.
+                options.AddPolicy("admin-login", httpContext => RateLimitPartition.GetFixedWindowLimiter(
+                    httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = settings.Value.LoginPermitLimit,
+                        Window = TimeSpan.FromMinutes(settings.Value.LoginWindowMinutes),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    })));
 
         return services;
     }

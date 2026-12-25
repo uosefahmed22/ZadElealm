@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Apis.Dtos.Auth;
 using ZadElealm.Core.Errors;
@@ -64,7 +66,10 @@ namespace ZadElealm.Apis.Controllers
             if (string.IsNullOrEmpty(CurrentUserEmail))
                 return UserNotFound();
 
-            var command = new ChangePasswordCommand(CurrentUserEmail, changePasswordDTO);
+            var command = new ChangePasswordCommand(
+                CurrentUserId,
+                User.FindFirstValue(JwtRegisteredClaimNames.Jti),
+                changePasswordDTO);
             var response = await _mediator.Send(command);
 
             return Respond(response);
@@ -106,7 +111,7 @@ namespace ZadElealm.Apis.Controllers
             if (user == null)
                 return UserNotFound();
 
-            var command = new SendChangeEmailOtpCommand(CurrentUserEmail, sendChangeEmailOtpDto.Password, sendChangeEmailOtpDto.NewEmail);
+            var command = new SendChangeEmailOtpCommand(user.Email!, sendChangeEmailOtpDto.Password, sendChangeEmailOtpDto.NewEmail);
             var response = await _mediator.Send(command);
            
             return Respond(response);
@@ -133,7 +138,7 @@ namespace ZadElealm.Apis.Controllers
             if (string.IsNullOrEmpty(CurrentUserEmail))
                 return UserNotFound();
 
-            var command = new UpdateProfileCommand(request.DisplayName, request.PhoneNumber, CurrentUserEmail);
+            var command = new UpdateProfileCommand(request.DisplayName, request.PhoneNumber, CurrentUserId);
             var response = await _mediator.Send(command);
 
             return Respond(response);
@@ -155,7 +160,7 @@ namespace ZadElealm.Apis.Controllers
             if (string.IsNullOrEmpty(CurrentUserEmail))
                 return UserNotFound();
 
-            var command = new DeleteAccountCommand(CurrentUserEmail, request.Password);
+            var command = new DeleteAccountCommand(CurrentUserId, request.Password);
             var response = await _mediator.Send(command);
 
             return Respond(response);

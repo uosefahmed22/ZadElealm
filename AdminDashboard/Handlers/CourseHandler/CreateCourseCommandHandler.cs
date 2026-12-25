@@ -47,6 +47,8 @@ namespace AdminDashboard.Handlers.CourseHandler
                 var course = CreateCourse(playlist, form);
 
                 var videos = await _youTube.GetVideosAsync(playlistId);
+                if (videos == null)
+                    return Failure(502, "تعذر قراءة كل دروس القائمة من يوتيوب، فلم يُحفظ الكورس. حاول مرة أخرى بعد قليل.");
                 if (!videos.Any())
                     return Failure(404, "لا توجد فيديوهات في قائمة التشغيل.");
 
@@ -57,7 +59,7 @@ namespace AdminDashboard.Handlers.CourseHandler
                 var result = await _unitOfWork.Complete();
 
                 return result > 0
-                    ? new ApiDataResponse(200, course, "Course created successfully")
+                    ? new ApiDataResponse(200, course, $"تمت إضافة الكورس، وعدد دروسه {ZadElealm.Core.Localization.ArabicNumerals.Format(videos.Count)}.")
                     : Failure(500, "تعذر حفظ الكورس.");
             }
             catch (Exception exception)

@@ -26,10 +26,13 @@ public sealed class VideoProgressReadRepository : IVideoProgressReadRepository
                     enrollment.CourseId == courseId &&
                     enrollment.AppUserId == userId),
                 _dbContext.Videos.Count(video => video.CourseId == courseId),
-                _dbContext.VideoProgresses.Count(progress =>
-                    progress.UserId == userId &&
-                    progress.CourseId == courseId &&
-                    progress.IsCompleted)))
+                // Counted from the lessons that still exist, so a removed lesson completes nothing.
+                _dbContext.Videos.Count(video =>
+                    video.CourseId == courseId &&
+                    _dbContext.VideoProgresses.Any(progress =>
+                        progress.UserId == userId &&
+                        progress.VideoId == video.Id &&
+                        progress.IsCompleted))))
             .FirstOrDefaultAsync(cancellationToken);
     }
 }

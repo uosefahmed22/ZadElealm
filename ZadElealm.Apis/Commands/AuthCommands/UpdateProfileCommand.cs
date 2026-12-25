@@ -6,11 +6,11 @@ namespace ZadElealm.Apis.Commands.AuthCommands
     {
         public string? DisplayName { get; set; }
         public string? PhoneNumber { get; set; }
-        public string Email { get; set; }
+        public string UserId { get; set; }
 
-        public UpdateProfileCommand( string? displayName, string? phoneNumber, string email)
+        public UpdateProfileCommand( string? displayName, string? phoneNumber, string userId)
         {
-            Email = email;
+            UserId = userId;
             DisplayName = displayName;
             PhoneNumber = phoneNumber;
         }

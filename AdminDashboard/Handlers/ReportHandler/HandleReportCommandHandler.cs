@@ -23,8 +23,7 @@ namespace AdminDashboard.Handlers.ReportHandler
 
         public async Task<ApiDataResponse> Handle(HandleReportCommand request, CancellationToken cancellationToken)
         {
-            var spec = new ReportWithAppUserSpecification(request.ReportId);
-            var report = await _unitOfWork.Repository<Report>().GetEntityWithSpecAsync(spec);
+            var report = await _unitOfWork.Repository<Report>().GetEntityAsync(request.ReportId, cancellationToken);
 
             if (report == null)
                 return new ApiDataResponse(404, null, "التقرير غير موجود");
@@ -32,13 +31,19 @@ namespace AdminDashboard.Handlers.ReportHandler
             report.AdminResponse = request.AdminResponse;
             report.IsSolved = true;
             _unitOfWork.Repository<Report>().Update(report);
-            await _unitOfWork.Complete();
+            await _unitOfWork.Complete(cancellationToken);
+
+            // A closed account is hidden together with everything joined to it, so its report is found without it.
+            var reportWithStudent = await _unitOfWork.Repository<Report>()
+                .GetEntityWithSpecAsync(new ReportWithAppUserSpecification(request.ReportId), cancellationToken);
+            if (reportWithStudent?.AppUser?.Email is not { } studentEmail)
+                return new ApiDataResponse(200, null, "تم حفظ الرد، ولم يُرسل بريد لأن صاحب التقرير أغلق حسابه.");
 
             var safeTitle = HtmlEncoder.Default.Encode(report.TitleOfTheIssue);
             var safeResponse = HtmlEncoder.Default.Encode(request.AdminResponse);
             var emailMessage = new EmailMessage
             {
-                To = report.AppUser.Email,
+                To = studentEmail,
                 Subject = "تم معالجة تقريرك",
                 Body = $@"
                 <h2>تم معالجة تقريرك</h2>
@@ -46,9 +51,11 @@ namespace AdminDashboard.Handlers.ReportHandler
                 <p>رد الإدارة: {safeResponse}</p>"
             };
 
-            await _emailService.SendEmailAsync(emailMessage, cancellationToken);
+            var email = await _emailService.SendEmailAsync(emailMessage, cancellationToken);
 
-            return new ApiDataResponse(200, null, "تم معالجة التقرير بنجاح");
+            return new ApiDataResponse(200, null, email.StatusCode == 200
+                ? "تم معالجة التقرير بنجاح"
+                : "تم حفظ الرد، لكن تعذر إرسال البريد إلى صاحب التقرير.");
         }
     }
 }

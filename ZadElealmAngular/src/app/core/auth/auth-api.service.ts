@@ -13,6 +13,7 @@ import {
   ResetPasswordRequest,
   TokenRequest,
   UserDto,
+  VerifyOtpResponse,
 } from './auth.models';
 
 @Injectable({ providedIn: 'root' })
@@ -50,9 +51,9 @@ export class AuthApiService {
     });
   }
 
-  verifyOtp(email: string, otp: string): Observable<AuthMessageResponse> {
+  verifyOtp(email: string, otp: string): Observable<VerifyOtpResponse> {
     const params = new HttpParams().set('email', email).set('otp', otp);
-    return this.http.post<AuthMessageResponse>(`${this.accountUrl}/verify-otp`, null, {
+    return this.http.post<VerifyOtpResponse>(`${this.accountUrl}/verify-otp`, null, {
       params,
     });
   }

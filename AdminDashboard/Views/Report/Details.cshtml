@@ -35,7 +35,7 @@
                 data: $(this).serialize(),
                 success: function(response) {
                     if(response.statusCode === 200) {
-                        alert('تم إرسال الرد بنجاح');
+                        alert(response.message);
                         window.location.href = '@Url.Action("Index", "Report")';
                     } else {
                         alert(response.message);

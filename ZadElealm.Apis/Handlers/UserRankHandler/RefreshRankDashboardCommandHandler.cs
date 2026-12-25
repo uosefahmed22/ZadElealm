@@ -49,7 +49,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
                     CompletedCoursesCount = currentUser.CompletedCoursesCount,
                     CertificatesCount = currentUser.CertificatesCount,
                     AverageQuizScore = currentUser.AverageQuizScore,
-                    LastUpdated = currentUser.LastUpdated,
+                    LastUpdated = DateTime.SpecifyKind(currentUser.LastUpdated, DateTimeKind.Utc),
                     PointsBreakdown = new RankPointsBreakdownDto
                     {
                         CompletedCoursesPoints = currentUser.CompletedCoursesCount

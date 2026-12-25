@@ -3,6 +3,7 @@ using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
+using ZadElealm.Core.Repositories;
 
 namespace ZadElealm.Apis.Handlers.AuthHandler
 {
@@ -10,11 +11,16 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly PasswordResetPermission _resetPermission;
+        private readonly IRefreshTokenRepository _refreshTokens;
 
-        public ResetPasswordCommandHandler(UserManager<AppUser> userManager, PasswordResetPermission resetPermission)
+        public ResetPasswordCommandHandler(
+            UserManager<AppUser> userManager,
+            PasswordResetPermission resetPermission,
+            IRefreshTokenRepository refreshTokens)
         {
             _userManager = userManager;
             _resetPermission = resetPermission;
+            _refreshTokens = refreshTokens;
         }
 
         public override async Task<ApiResponse> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
@@ -25,7 +31,7 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
                 return new ApiResponse(404, "المستخدم غير موجود");
             }
 
-            if (!_resetPermission.IsGranted(request.ResetPasswordDto.Email))
+            if (!_resetPermission.IsGranted(request.ResetPasswordDto.Email, request.ResetPasswordDto.ResetToken))
             {
                 return new ApiResponse(400, "رمز التحقق غير صالح أو منتهي الصلاحية");
             }
@@ -39,10 +45,14 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
             var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
             var resetResult = await _userManager.ResetPasswordAsync(user, resetToken, request.ResetPasswordDto.NewPassword);
 
-            _resetPermission.Revoke(request.ResetPasswordDto.Email);
-
             if (resetResult.Succeeded)
             {
+                _resetPermission.Revoke(request.ResetPasswordDto.Email);
+                // Whoever was signed in with the old password must sign in again.
+                await _refreshTokens.RevokeAllAsync(user.Id);
+                // Wrong guesses of the forgotten password must not keep the student out now.
+                await _userManager.SetLockoutEndDateAsync(user, null);
+                await _userManager.ResetAccessFailedCountAsync(user);
                 return new ApiResponse(200, "تم إعادة تعيين كلمة المرور بنجاح");
             }
 

@@ -36,16 +36,17 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
             "thumbnails":{"high":{"url":"https://img/playlist.jpg"}}}}]}
             """);
         _youTube.Json(FirstPageCall, Page("NEXT", Item("v2"), Item("v1")));
-        _youTube.Json(SecondPageCall, Page(null, Item("v3")));
+        _youTube.Json(SecondPageCall, Page(null, Item("v3"), Item("upcoming")));
         _youTube.Json(DurationCall("v2"), Duration("PT1H2M3S"));
         _youTube.Json(DurationCall("v1"), Duration("PT45S"));
-        _youTube.Json(DurationCall("v3"), """{"items":[{"contentDetails":{}}]}""");
+        _youTube.Json(DurationCall("v3"), Duration("PT5M"));
+        _youTube.Json(DurationCall("upcoming"), Duration("P0D"));
 
         var startedAt = DateTime.Now;
         var response = await HandleAsync();
 
         Assert.Equal(200, response.StatusCode);
-        Assert.Equal("Course created successfully", response.Message);
+        Assert.Equal("تمت إضافة الكورس، وعدد دروسه ٣.", response.Message);
 
         DbContext.ChangeTracker.Clear();
         var course = await DbContext.Courses.Include(item => item.Videos).SingleAsync();
@@ -65,13 +66,13 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
             [
                 ("title v2", "description v2", "https://www.youtube.com/watch?v=v2", "https://img/v2.jpg", new TimeSpan(1, 2, 3), 0),
                 ("title v1", "description v1", "https://www.youtube.com/watch?v=v1", "https://img/v1.jpg", TimeSpan.FromSeconds(45), 0),
-                ("title v3", "description v3", "https://www.youtube.com/watch?v=v3", "https://img/v3.jpg", TimeSpan.Zero, 0)
+                ("title v3", "description v3", "https://www.youtube.com/watch?v=v3", "https://img/v3.jpg", TimeSpan.FromMinutes(5), 0)
             ],
             course.Videos.OrderBy(video => video.Id).Select(video =>
                 (video.Title, video.Description, video.VideoUrl, video.ThumbnailUrl, video.VideoDuration, video.OrderInCourse)));
 
         Assert.Equal(
-            [PlaylistCall, FirstPageCall, DurationCall("v2"), DurationCall("v1"), SecondPageCall, DurationCall("v3")],
+            [PlaylistCall, FirstPageCall, DurationCall("v2"), DurationCall("v1"), SecondPageCall, DurationCall("v3"), DurationCall("upcoming")],
             _youTube.Calls);
     }
 
@@ -116,7 +117,7 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Handle_WhenALaterPageFails_SavesTheVideosReadSoFar(bool throws)
+    public async Task Handle_WhenALaterPageFails_SavesNothing(bool throws)
     {
         await SeedCategoryAsync();
         SetupPlaylist();
@@ -127,10 +128,20 @@ public sealed class CreateCourseCommandHandlerTests : DashboardTestBase
         else
             _youTube.Status(SecondPageCall, HttpStatusCode.BadGateway);
 
-        var response = await HandleAsync();
+        // Half a course looks complete to students, and nothing in the dashboard can add the missing lessons.
+        AssertFailure(await HandleAsync(), 502, "تعذر قراءة كل دروس القائمة من يوتيوب، فلم يُحفظ الكورس. حاول مرة أخرى بعد قليل.");
+    }
 
-        Assert.Equal(200, response.StatusCode);
-        Assert.Equal(1, (await DbContext.Courses.SingleAsync()).CourseVideosCount);
+    [Fact]
+    public async Task Handle_WhenYouTubeRefusesALesson_SavesNothing()
+    {
+        await SeedCategoryAsync();
+        SetupPlaylist();
+        _youTube.Json(FirstPageCall, Page(null, Item("v1"), Item("v2")));
+        _youTube.Json(DurationCall("v1"), Duration("PT1M"));
+        _youTube.Status(DurationCall("v2"), HttpStatusCode.Forbidden);
+
+        AssertFailure(await HandleAsync(), 502, "تعذر قراءة كل دروس القائمة من يوتيوب، فلم يُحفظ الكورس. حاول مرة أخرى بعد قليل.");
     }
 
     [Fact]

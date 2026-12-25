@@ -39,11 +39,12 @@ public sealed class PrimaryAdminAccessTests : DashboardTestBase
         Assert.Equal("Cookies", signedIn.Identity!.AuthenticationType);
         Assert.Equal(
             [
+                (ClaimTypes.NameIdentifier, "primary"),
                 (ClaimTypes.Name, "primary@test.com"),
                 (ClaimTypes.Email, "primary@test.com"),
                 (ClaimTypes.Role, "Admin")
             ],
-            signedIn.Claims.Select(claim => (claim.Type, claim.Value)));
+            signedIn.Claims.Where(claim => claim.Type != "AspNet.Identity.SecurityStamp").Select(claim => (claim.Type, claim.Value)));
     }
 
     [Theory]
@@ -93,7 +94,7 @@ public sealed class PrimaryAdminAccessTests : DashboardTestBase
             new AdminDto { DisplayName = "جديد", Email = "new@test.com", Password = "password-1" }, CancellationToken.None);
 
         Assert.Equal("User", Assert.IsType<RedirectToActionResult>(result).ControllerName);
-        Assert.Equal("Admin user created successfully.", controller.TempData["SuccessMessage"]);
+        Assert.Equal("تمت إضافة المسؤول بنجاح.", controller.TempData["SuccessMessage"]);
         var users = services.GetRequiredService<UserManager<AppUser>>();
         var admin = await users.FindByEmailAsync("new@test.com");
         Assert.True(admin!.EmailConfirmed);

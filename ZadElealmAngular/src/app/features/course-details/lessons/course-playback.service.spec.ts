@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
@@ -19,6 +19,12 @@ describe('CoursePlaybackService when the student leaves before the player is rea
   let events: PlayerEvents;
   let playerExists: () => Promise<void>;
   let updateProgress: ReturnType<typeof vi.fn>;
+  let lesson: WritableSignal<{
+    id: number;
+    videoUrl: string;
+    videoDuration: string;
+    watchedDuration: string;
+  }>;
 
   beforeEach(async () => {
     player = {
@@ -32,19 +38,19 @@ describe('CoursePlaybackService when the student leaves before the player is rea
       pauseVideo: vi.fn(),
     };
     updateProgress = vi.fn(() => of());
-    const lesson = {
+    lesson = signal({
       id: 3,
       videoUrl: 'https://youtu.be/video003',
       videoDuration: '00:01:40',
       watchedDuration: '00:00:30',
-    };
+    });
     TestBed.configureTestingModule({
       providers: [
         CoursePlaybackService,
         { provide: LearningApiService, useValue: { updateProgress } },
         {
           provide: CourseDetailsStateService,
-          useValue: { activeVideo: signal(lesson), isEnrolled: signal(true) },
+          useValue: { activeVideo: lesson, isEnrolled: signal(true) },
         },
         {
           provide: YoutubePlayerService,
@@ -73,6 +79,21 @@ describe('CoursePlaybackService when the student leaves before the player is rea
   function leavePage(): void {
     TestBed.resetTestingModule();
   }
+
+  it('plays the lesson chosen while the first one was still loading', async () => {
+    lesson.set({
+      ...lesson(),
+      id: 4,
+      videoUrl: 'https://youtu.be/video004',
+      watchedDuration: '00:00:00',
+    });
+    await playerExists();
+
+    player.getCurrentTime = () => 0;
+    events.onReady({ target: player });
+
+    expect(player.loadVideoById).toHaveBeenCalledWith('video004', 0);
+  });
 
   it('destroys a player that is created after leaving', async () => {
     leavePage();

@@ -1,6 +1,9 @@
 using AdminDashboard.Commands.UserCommand;
 using AdminDashboard.Handlers.UserHandler;
 using AdminDashboard.Models;
+using AdminDashboard.Options;
+using AdminDashboard.Services;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity;
 using Moq;
 using ZadElealm.Core.Models.Identity;
@@ -26,7 +29,11 @@ public sealed class UpdateUserRolesCommandHandlerTests
         userManager.Setup(manager => manager.UpdateAsync(user)).ReturnsAsync(IdentityResult.Success);
         userManager.Setup(manager => manager.GetRolesAsync(user)).ReturnsAsync([]);
 
-        var handler = new UpdateUserRolesCommandHandler(userManager.Object);
+        var settings = Mock.Of<IOptionsSnapshot<AdminSettings>>(snapshot => snapshot.Value == new AdminSettings());
+        var handler = new UpdateUserRolesCommandHandler(
+            userManager.Object,
+            new PrimaryAdminPolicy(settings),
+            new AdminLimit(userManager.Object, settings));
         var command = new UpdateUserRolesCommand
         {
             Model = new UserRolesViewModel

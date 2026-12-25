@@ -9,47 +9,63 @@ namespace AdminDashboard.Handlers.UserHandler
 {
     public class UpdateUserRolesCommandHandler : IRequestHandler<UpdateUserRolesCommand, ApiResponse>
     {
-        private readonly UserManager<AppUser> _userManager;
+        private const string AdminRole = "Admin";
 
-        public UpdateUserRolesCommandHandler(UserManager<AppUser> userManager)
+        private readonly UserManager<AppUser> _userManager;
+        private readonly PrimaryAdminPolicy _primaryAdmin;
+        private readonly AdminLimit _adminLimit;
+
+        public UpdateUserRolesCommandHandler(
+            UserManager<AppUser> userManager,
+            PrimaryAdminPolicy primaryAdmin,
+            AdminLimit adminLimit)
         {
             _userManager = userManager;
+            _primaryAdmin = primaryAdmin;
+            _adminLimit = adminLimit;
         }
 
         public async Task<ApiResponse> Handle(UpdateUserRolesCommand request, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByIdIncludingInactiveAsync(request.Model.UserId, cancellationToken);
+            var form = request.Model;
+            var user = await _userManager.FindByIdIncludingInactiveAsync(form.UserId, cancellationToken);
             if (user == null)
-                return new ApiResponse(404, "User not found");
+                return new ApiResponse(404, "المستخدم غير موجود.");
 
-            user.DisplayName = request.Model.UserName;
-            user.IsDeleted = request.Model.IsDeleted;
-            user.EmailConfirmed = request.Model.IsConfirmed;
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            var rolesToRemove = form.Roles.Where(role => !role.IsSelected && currentRoles.Contains(role.Name)).ToList();
+            var rolesToAdd = form.Roles.Where(role => role.IsSelected && !currentRoles.Contains(role.Name)).ToList();
 
-            var result = await _userManager.UpdateAsync(user);
-            if (!result.Succeeded)
+            // Checked before anything is saved. Nobody else can give the primary admin the access back.
+            if (_primaryAdmin.IsPrimaryAdmin(user) &&
+                (form.IsDeleted || !form.IsConfirmed || rolesToRemove.Any(role => role.Name == AdminRole)))
             {
-                return new ApiResponse(400, "Failed to update user");
+                return new ApiResponse(400, "لا يمكن إيقاف حساب المسؤول الرئيسي أو سحب صلاحيته.");
             }
 
-            var userRoles = await _userManager.GetRolesAsync(user);
-            foreach (var role in request.Model.Roles)
+            if (rolesToAdd.Any(role => role.Name == AdminRole) && await _adminLimit.IsReachedAsync())
+                return new ApiResponse(400, _adminLimit.Message);
+
+            user.DisplayName = form.UserName;
+            user.DeletedAt = form.IsDeleted ? user.DeletedAt ?? DateTime.UtcNow : null;
+            user.IsDeleted = form.IsDeleted;
+            user.EmailConfirmed = form.IsConfirmed;
+            if (!(await _userManager.UpdateAsync(user)).Succeeded)
+                return new ApiResponse(400, "تعذر حفظ بيانات المستخدم.");
+
+            foreach (var role in rolesToRemove)
             {
-                if (userRoles.Any(r => r == role.Name) && !role.IsSelected)
-                {
-                    var removeResult = await _userManager.RemoveFromRoleAsync(user, role.Name);
-                    if (!removeResult.Succeeded)
-                        return new ApiResponse(400, "Failed to update user roles");
-                }
-                if (!userRoles.Any(r => r == role.Name) && role.IsSelected)
-                {
-                    var addResult = await _userManager.AddToRoleAsync(user, role.Name);
-                    if (!addResult.Succeeded)
-                        return new ApiResponse(400, "Failed to update user roles");
-                }
+                if (!(await _userManager.RemoveFromRoleAsync(user, role.Name)).Succeeded)
+                    return new ApiResponse(400, "تعذر تعديل أدوار المستخدم.");
             }
 
-            return new ApiResponse(200);
+            foreach (var role in rolesToAdd)
+            {
+                if (!(await _userManager.AddToRoleAsync(user, role.Name)).Succeeded)
+                    return new ApiResponse(400, "تعذر تعديل أدوار المستخدم.");
+            }
+
+            return new ApiResponse(200, "تم حفظ بيانات المستخدم.");
         }
     }
 }

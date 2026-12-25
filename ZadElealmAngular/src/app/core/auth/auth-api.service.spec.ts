@@ -74,6 +74,7 @@ describe('AuthApiService', () => {
   it('posts the complete reset password payload', () => {
     const payload = {
       email: 'user@test.com',
+      resetToken: 'ticket',
       newPassword: 'Password123!',
       confirmPassword: 'Password123!',
     };

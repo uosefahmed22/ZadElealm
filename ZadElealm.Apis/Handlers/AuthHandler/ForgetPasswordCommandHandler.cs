@@ -36,8 +36,7 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
             var (canSend, waitTime) = _rateLimiter.CanSendEmail(request.Email);
             if (!canSend)
             {
-                string waitMessage = FormatWaitTimeMessage(waitTime.Value);
-                return new ApiResponse(429, waitMessage);
+                return new ApiResponse(429, EmailRateLimiter.DescribeWait(waitTime!.Value));
             }
 
             var otp = _otpService.GenerateOtp(request.Email);
@@ -57,19 +56,6 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
             _rateLimiter.RecordAttempt(request.Email);
 
             return new ApiResponse(200, "تم إرسال رمز التحقق بنجاح");
-        }
-
-        private string FormatWaitTimeMessage(TimeSpan waitTime)
-        {
-            if (waitTime.TotalDays >= 1)
-            {
-                return $"يرجى الانتظار {ZadElealm.Core.Localization.ArabicNumerals.Format(Math.Ceiling(waitTime.TotalDays), 0)} يوم قبل المحاولة مرة أخرى";
-            }
-            if (waitTime.TotalHours >= 1)
-            {
-                return $"يرجى الانتظار {ZadElealm.Core.Localization.ArabicNumerals.Format(Math.Ceiling(waitTime.TotalHours), 0)} ساعة قبل المحاولة مرة أخرى";
-            }
-            return $"يرجى الانتظار {ZadElealm.Core.Localization.ArabicNumerals.Format(Math.Ceiling(waitTime.TotalMinutes), 0)} دقيقة قبل المحاولة مرة أخرى";
         }
     }
 }

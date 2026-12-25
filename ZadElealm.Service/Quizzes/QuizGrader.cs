@@ -81,6 +81,8 @@ internal static class QuizGrader
 
         var totalQuestions = quiz.Questions.Count;
         var score = (correctAnswers * 100) / totalQuestions;
+        if (score < PassingScore)
+            questionResults.ForEach(result => result.CorrectChoice = null);
 
         return new QuizGrade(
             score,

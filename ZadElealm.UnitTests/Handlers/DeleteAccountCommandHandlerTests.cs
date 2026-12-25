@@ -1,3 +1,4 @@
+using ZadElealm.Core.Repositories;
 using Xunit;
 using Microsoft.AspNetCore.Identity;
 using Moq;
@@ -21,13 +22,13 @@ namespace ZadElealm.UnitTests.Handlers
         {
             var userManager = CreateUserManagerMock();
             Mock.Get(userManager)
-                .Setup(u => u.FindByEmailAsync("missing@test.com"))
+                .Setup(u => u.FindByIdAsync("missing"))
                 .ReturnsAsync((AppUser)null!);
 
-            var handler = new DeleteAccountCommandHandler(userManager);
+            var handler = new DeleteAccountCommandHandler(userManager, Mock.Of<IRefreshTokenRepository>());
 
             var result = await handler.Handle(
-                new DeleteAccountCommand("missing@test.com", "Password123"), CancellationToken.None);
+                new DeleteAccountCommand("missing", "Password123"), CancellationToken.None);
 
             Assert.Equal(404, result.StatusCode);
         }
@@ -39,13 +40,13 @@ namespace ZadElealm.UnitTests.Handlers
             var user = new AppUser { Id = "user-1", Email = "user@test.com", IsDeleted = false };
 
             var mock = Mock.Get(userManager);
-            mock.Setup(u => u.FindByEmailAsync("user@test.com")).ReturnsAsync(user);
+            mock.Setup(u => u.FindByIdAsync("user-1")).ReturnsAsync(user);
             mock.Setup(u => u.CheckPasswordAsync(user, "WrongPassword")).ReturnsAsync(false);
 
-            var handler = new DeleteAccountCommandHandler(userManager);
+            var handler = new DeleteAccountCommandHandler(userManager, Mock.Of<IRefreshTokenRepository>());
 
             var result = await handler.Handle(
-                new DeleteAccountCommand("user@test.com", "WrongPassword"), CancellationToken.None);
+                new DeleteAccountCommand("user-1", "WrongPassword"), CancellationToken.None);
 
             Assert.Equal(400, result.StatusCode);
             Assert.False(user.IsDeleted);
@@ -59,12 +60,12 @@ namespace ZadElealm.UnitTests.Handlers
             var user = new AppUser { Id = "user-1", Email = "user@test.com", IsDeleted = false };
 
             var mock = Mock.Get(userManager);
-            mock.Setup(u => u.FindByEmailAsync("user@test.com")).ReturnsAsync(user);
+            mock.Setup(u => u.FindByIdAsync("user-1")).ReturnsAsync(user);
 
-            var handler = new DeleteAccountCommandHandler(userManager);
+            var handler = new DeleteAccountCommandHandler(userManager, Mock.Of<IRefreshTokenRepository>());
 
             var result = await handler.Handle(
-                new DeleteAccountCommand("user@test.com", ""), CancellationToken.None);
+                new DeleteAccountCommand("user-1", ""), CancellationToken.None);
 
             Assert.Equal(400, result.StatusCode);
             Assert.False(user.IsDeleted);
@@ -77,14 +78,14 @@ namespace ZadElealm.UnitTests.Handlers
             var user = new AppUser { Id = "user-1", Email = "user@test.com", IsDeleted = false };
 
             var mock = Mock.Get(userManager);
-            mock.Setup(u => u.FindByEmailAsync("user@test.com")).ReturnsAsync(user);
+            mock.Setup(u => u.FindByIdAsync("user-1")).ReturnsAsync(user);
             mock.Setup(u => u.CheckPasswordAsync(user, "CorrectPassword")).ReturnsAsync(true);
             mock.Setup(u => u.UpdateAsync(user)).ReturnsAsync(IdentityResult.Success);
 
-            var handler = new DeleteAccountCommandHandler(userManager);
+            var handler = new DeleteAccountCommandHandler(userManager, Mock.Of<IRefreshTokenRepository>());
 
             var result = await handler.Handle(
-                new DeleteAccountCommand("user@test.com", "CorrectPassword"), CancellationToken.None);
+                new DeleteAccountCommand("user-1", "CorrectPassword"), CancellationToken.None);
 
             Assert.Equal(200, result.StatusCode);
             Assert.True(user.IsDeleted);

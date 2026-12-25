@@ -11,7 +11,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const refreshService = inject(AuthRefreshService);
   const token = session.accessToken();
   const isApiRequest = request.url.startsWith(`${appEnvironment.apiBaseUrl}/`);
-  const isRefreshRequest = request.url.endsWith('/Account/refresh-token');
+  // A 401 from these is about the details that were sent, not about an expired session.
+  const isSignInRequest = /\/Account\/(refresh-token|login|register)$/.test(request.url);
 
   if (!isApiRequest || !token) {
     return next(request);
@@ -23,13 +24,13 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(authenticatedRequest).pipe(
     catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || isRefreshRequest) {
+      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || isSignInRequest) {
         return throwError(() => error);
       }
 
       return refreshService.refresh().pipe(
         catchError((refreshError: unknown) => {
-          session.clearSession();
+          if (isRejected(refreshError)) session.clearSession();
           return throwError(() => refreshError);
         }),
         switchMap((user) =>
@@ -43,3 +44,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
     }),
   );
 };
+
+/** A lost connection or a busy server says nothing about the session, so the student stays signed in. */
+function isRejected(error: unknown): boolean {
+  if (!(error instanceof HttpErrorResponse)) return true;
+  return error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status);
+}

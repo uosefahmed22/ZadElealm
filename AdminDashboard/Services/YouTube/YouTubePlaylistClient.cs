@@ -1,3 +1,4 @@
+using System.Net;
 using System.Xml;
 using AdminDashboard.Options;
 using Microsoft.Extensions.Options;
@@ -23,7 +24,7 @@ public sealed class YouTubePlaylistClient : IYouTubePlaylistClient
 
     public async Task<YouTubePlaylist?> GetPlaylistAsync(string playlistId)
     {
-        var url = $"{ApiBaseUrl}/playlists?part=snippet&id={playlistId}&key={_apiKey}";
+        var url = $"{ApiBaseUrl}/playlists?part=snippet&id={Uri.EscapeDataString(playlistId)}&key={_apiKey}";
 
         for (var attempt = 0; attempt < MaxRetries; attempt++)
         {
@@ -59,7 +60,7 @@ public sealed class YouTubePlaylistClient : IYouTubePlaylistClient
         return null;
     }
 
-    public async Task<IReadOnlyList<YouTubeVideo>> GetVideosAsync(string playlistId)
+    public async Task<IReadOnlyList<YouTubeVideo>?> GetVideosAsync(string playlistId)
     {
         var videos = new List<YouTubeVideo>();
         string? nextPageToken = "";
@@ -68,10 +69,10 @@ public sealed class YouTubePlaylistClient : IYouTubePlaylistClient
         {
             try
             {
-                var url = $"{ApiBaseUrl}/playlistItems?part=snippet&maxResults={MaxResultsPerPage}&playlistId={playlistId}&key={_apiKey}&pageToken={nextPageToken}";
+                var url = $"{ApiBaseUrl}/playlistItems?part=snippet&maxResults={MaxResultsPerPage}&playlistId={Uri.EscapeDataString(playlistId)}&key={_apiKey}&pageToken={nextPageToken}";
                 using var response = await _httpClient.GetAsync(url);
                 if (!response.IsSuccessStatusCode)
-                    break;
+                    return null;
 
                 var json = JObject.Parse(await response.Content.ReadAsStringAsync());
                 foreach (var item in json["items"]!)
@@ -85,7 +86,7 @@ public sealed class YouTubePlaylistClient : IYouTubePlaylistClient
             }
             catch (Exception)
             {
-                break;
+                return null;
             }
         } while (!string.IsNullOrEmpty(nextPageToken));
 
@@ -103,20 +104,26 @@ public sealed class YouTubePlaylistClient : IYouTubePlaylistClient
 
             var url = $"{ApiBaseUrl}/videos?part=contentDetails&id={videoId}&key={_apiKey}";
             using var response = await _httpClient.GetAsync(url);
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == HttpStatusCode.NotFound)
                 return null;
 
+            response.EnsureSuccessStatusCode();
             var json = JObject.Parse(await response.Content.ReadAsStringAsync());
             var isoDuration = json["items"]?[0]?["contentDetails"]?["duration"]?.ToString();
+            var duration = string.IsNullOrEmpty(isoDuration) ? TimeSpan.Zero : XmlConvert.ToTimeSpan(isoDuration);
+
+            // Live or upcoming broadcasts have no length, so a student could never finish them.
+            if (duration <= TimeSpan.Zero)
+                return null;
 
             return new YouTubeVideo(
                 videoId,
                 snippet["title"]?.ToString(),
                 snippet["description"]?.ToString(),
                 GetThumbnailUrl(snippet),
-                string.IsNullOrEmpty(isoDuration) ? TimeSpan.Zero : XmlConvert.ToTimeSpan(isoDuration));
+                duration);
         }
-        catch
+        catch (Exception exception) when (exception is not (HttpRequestException or OperationCanceledException))
         {
             return null;
         }

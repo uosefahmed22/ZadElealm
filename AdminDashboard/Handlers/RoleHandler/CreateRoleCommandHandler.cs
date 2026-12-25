@@ -46,8 +46,10 @@ namespace AdminDashboard.Handlers.RoleHandler
                 return new ApiResponse(400, "الدور موجود بالفعل!");
             }
 
-            await _roleManager.CreateAsync(new IdentityRole(request.Name));
-            return new ApiResponse(200, "تم إنشاء الدور بنجاح.");
+            var result = await _roleManager.CreateAsync(new IdentityRole(request.Name));
+            return result.Succeeded
+                ? new ApiResponse(200, "تم إنشاء الدور بنجاح.")
+                : new ApiResponse(400, "حدث خطأ أثناء إنشاء الدور.");
         }
     }
 }

@@ -40,10 +40,13 @@ public sealed class EnrollmentReadRepository : IEnrollmentReadRepository
                 CategoryImageUrl = enrollment.Course.Category.ImageUrl,
                 TotalVideos = _dbContext.Videos.Count(video =>
                     video.CourseId == enrollment.CourseId),
-                CompletedVideos = _dbContext.VideoProgresses.Count(progress =>
-                    progress.UserId == userId &&
-                    progress.CourseId == enrollment.CourseId &&
-                    progress.IsCompleted)
+                // Counted from the lessons that still exist, so a removed lesson completes nothing.
+                CompletedVideos = _dbContext.Videos.Count(video =>
+                    video.CourseId == enrollment.CourseId &&
+                    _dbContext.VideoProgresses.Any(progress =>
+                        progress.UserId == userId &&
+                        progress.VideoId == video.Id &&
+                        progress.IsCompleted))
             })
             .ToListAsync(cancellationToken);
     }

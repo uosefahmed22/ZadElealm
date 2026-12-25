@@ -60,7 +60,7 @@ public class QuizServiceResultTests
         Assert.Equal(Math.Max(50, score), earlier.Score);
         Assert.Equal(
             Enumerable.Range(1, 5).Select(id => (id, $"Q{id}", id <= correct,
-                id <= correct ? id * 10 + 1 : id == correct + 1 ? id * 10 + 2 : 0, id * 10 + 1)),
+                id <= correct ? id * 10 + 1 : id == correct + 1 ? id * 10 + 2 : 0, passed ? id * 10 + 1 : (int?)null)),
             result.QuestionResults.Select(item =>
                 (item.QuestionId, item.QuestionText, item.IsCorrect, item.SelectedChoice, item.CorrectChoice)));
     }

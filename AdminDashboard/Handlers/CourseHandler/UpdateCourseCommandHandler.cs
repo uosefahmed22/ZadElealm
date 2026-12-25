@@ -1,7 +1,5 @@
 using AdminDashboard.Commands.CourseCommand;
-using AdminDashboard.Dto;
 using MediatR;
-using System.Net;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
@@ -9,7 +7,7 @@ using ZadElealm.Core.Service;
 
 namespace AdminDashboard.Handlers.CourseHandler
 {
-    public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, bool>
+    public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, ApiResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IImageService _imageService;
@@ -20,25 +18,30 @@ namespace AdminDashboard.Handlers.CourseHandler
             _imageService = imageService;
         }
 
-        public async Task<bool> Handle(UpdateCourseCommand command, CancellationToken cancellationToken)
+        public async Task<ApiResponse> Handle(UpdateCourseCommand command, CancellationToken cancellationToken)
         {
-            var course = await _unitOfWork.Repository<Course>().GetEntityAsync(command.CourseDto.Id);
+            var form = command.CourseDto;
+            var course = await _unitOfWork.Repository<Course>().GetEntityAsync(form.Id, cancellationToken);
             if (course == null)
-                return false;
+                return new ApiResponse(404, "الكورس غير موجود.");
 
-            course.Name = command.CourseDto.Name;
-            course.Description = command.CourseDto.Description;
-            course.Author = command.CourseDto.Author;
-            course.CourseLanguage = command.CourseDto.CourseLanguage;
-
-            if (command.CourseDto.formFile != null)
+            // Uploaded before anything changes, so a refused image leaves the course exactly as it was.
+            if (form.formFile != null)
             {
-                var uploadedImage = await _imageService.UploadImageAsync(command.CourseDto.formFile);
-                course.ImageUrl = uploadedImage.Data as string;
+                var uploadedImage = await _imageService.UploadImageAsync(form.formFile);
+                if (uploadedImage.Data is not string imageUrl)
+                    return new ApiResponse(400, uploadedImage.Message);
+
+                course.ImageUrl = imageUrl;
             }
 
-            await _unitOfWork.Complete();
-            return true;
+            course.Name = form.Name;
+            course.Description = form.Description;
+            course.Author = form.Author;
+            course.CourseLanguage = form.CourseLanguage;
+            await _unitOfWork.Complete(cancellationToken);
+
+            return new ApiResponse(200, "تم تعديل الكورس بنجاح.");
         }
     }
 }

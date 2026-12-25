@@ -1,4 +1,22 @@
-import { extractYoutubeVideoId } from './youtube-player.service';
+import { TestBed } from '@angular/core/testing';
+
+import { YoutubePlayerService, extractYoutubeVideoId } from './youtube-player.service';
+
+describe('YoutubePlayerService', () => {
+  it('asks YouTube again after a failed load', async () => {
+    const service = TestBed.inject(YoutubePlayerService);
+    const events = { onReady: vi.fn(), onStateChange: vi.fn(), onError: vi.fn() };
+    const script = () => document.getElementById('youtube-iframe-api');
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const player = service.createPlayer(document.createElement('div'), 'abc123xyz', events);
+      expect(script()).not.toBeNull();
+      script()!.dispatchEvent(new Event('error'));
+      await expect(player).rejects.toThrow();
+      expect(script()).toBeNull();
+    }
+  });
+});
 
 describe('extractYoutubeVideoId', () => {
   it('supports watch, short, embed, and direct YouTube identifiers', () => {

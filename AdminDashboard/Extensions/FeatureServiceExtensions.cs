@@ -12,6 +12,7 @@ public static class FeatureServiceExtensions
         services.Configure<AdminBootstrapOptions>(configuration.GetSection(AdminBootstrapOptions.SectionName));
         services.AddScoped<PrimaryAdminSeeder>();
         services.AddScoped<PrimaryAdminPolicy>();
+        services.AddScoped<AdminLimit>();
         services.AddScoped<AdminSignInService>();
         services.AddMediatR(options => options.RegisterServicesFromAssemblyContaining<PrimaryAdminPolicy>());
 

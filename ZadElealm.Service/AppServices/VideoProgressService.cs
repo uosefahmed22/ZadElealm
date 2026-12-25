@@ -60,7 +60,7 @@ namespace ZadElealm.Service.AppServices
                     return new ApiDataResponse(200, progress, "التقدم المسجل سابقًا أكبر");
 
                 progress.WatchedDuration = watchedDuration;
-                progress.IsCompleted = isCompleted;
+                progress.IsCompleted = progress.IsCompleted || isCompleted;
                 _unitOfWork.Repository<VideoProgress>().Update(progress);
             }
             else

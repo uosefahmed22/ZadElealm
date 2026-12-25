@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Errors;
@@ -13,13 +14,17 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
         private readonly ICheckPasswordService _checkPasswordService;
         private readonly IOtpService _otpService;
         private readonly ISendEmailService _sendEmailService;
+        private readonly IClosedAccountLookup _closedAccounts;
+        private readonly EmailRateLimiter _rateLimiter = new();
 
         public SendChangeEmailOtpCommandHandler(
             UserManager<AppUser> userManager,
             ICheckPasswordService checkPasswordService,
             IOtpService otpService,
-            ISendEmailService sendEmailService)
+            ISendEmailService sendEmailService,
+            IClosedAccountLookup closedAccounts)
         {
+            _closedAccounts = closedAccounts;
             _userManager = userManager;
             _checkPasswordService = checkPasswordService;
             _otpService = otpService;
@@ -45,6 +50,19 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
                 return checkPassword;
             }
 
+            if (await _closedAccounts.HasClosedAccountAsync(request.NewEmail, cancellationToken))
+            {
+                return new ApiResponse(400, ClosedAccountLookup.Message);
+            }
+
+            // Counted for the student, not the address: otherwise one account could email any number of strangers.
+            var limitKey = $"change-email:{request.OldEmail}";
+            var (canSend, waitTime) = _rateLimiter.CanSendEmail(limitKey);
+            if (!canSend)
+            {
+                return new ApiResponse(429, EmailRateLimiter.DescribeWait(waitTime!.Value));
+            }
+
             var otp = _otpService.GenerateOtp(request.NewEmail);
             var emailMessage = new EmailMessage
             {
@@ -60,6 +78,8 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
                     result.StatusCode,
                     result.Message ?? "تعذر إرسال رمز التحقق حاليًا");
             }
+
+            _rateLimiter.RecordAttempt(limitKey);
 
             return new ApiResponse(200, "لقد تم إرسال رمز التحقق بنجاح");
         }

@@ -43,7 +43,11 @@ export class VerifyOtpComponent {
     this.submission.run('submit', this.authApi.verifyOtp(email, normalizeArabicDigits(otp)), {
       success: (response) => {
         this.successMessage.set(response.message ?? 'تم التحقق من الرمز.');
-        void this.router.navigate(['/reset-password'], { queryParams: { email } });
+        // The token travels outside the address, so it never lands in the history or a shared link.
+        void this.router.navigate(['/reset-password'], {
+          queryParams: { email },
+          state: { resetToken: response.data.resetToken },
+        });
       },
       failure: (error) => {
         this.serverMessage.set(error.message);

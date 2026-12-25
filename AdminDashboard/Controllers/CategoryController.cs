@@ -4,6 +4,7 @@ using AdminDashboard.Queries.CategoryQuery;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ZadElealm.Core.Errors;
 
 namespace AdminDashboard.Controllers
 {
@@ -38,16 +39,12 @@ namespace AdminDashboard.Controllers
             {
                 Name = model.Name,
                 Description = model.Description,
-                ImageUrl = model.ImageUrl ?? null
+                ImageUrl = model.ImageUrl
             };
 
             var result = await _mediator.Send(command);
 
-            if (result)
-                return RedirectToAction("Index");
-
-            ModelState.AddModelError("", "Failed to create category");
-            return View(model);
+            return Finish(result, model);
         }
 
         public async Task<IActionResult> Edit(int id)
@@ -73,6 +70,18 @@ namespace AdminDashboard.Controllers
 
             var result = await _mediator.Send(command);
 
+            return result.StatusCode == 404 ? NotFound() : Finish(result, model);
+        }
+
+        private IActionResult Finish(ApiResponse result, CreateCategoryDto model)
+        {
+            if (result.StatusCode != 200)
+            {
+                ModelState.AddModelError(string.Empty, result.Message ?? "تعذر حفظ التصنيف.");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = result.Message;
             return RedirectToAction("Index");
         }
 
@@ -82,10 +91,7 @@ namespace AdminDashboard.Controllers
             var query = new DeleteCategoryCommand(id);
             var result = await _mediator.Send(query);
 
-            if (result)
-                return RedirectToAction("Index");
-
-            ModelState.AddModelError("", "Failed to delete category");
+            TempData[result.StatusCode == 200 ? "SuccessMessage" : "ErrorMessage"] = result.Message;
             return RedirectToAction("Index");
         }
     }

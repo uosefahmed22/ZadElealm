@@ -20,6 +20,7 @@ public sealed class ReportControllerTests : DashboardTestBase
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly List<EmailMessage> _emails = [];
+    private int _emailStatus = 200;
 
     [Fact]
     public async Task Index_ShowsEveryReportThatIsNotDeleted()
@@ -87,6 +88,35 @@ public sealed class ReportControllerTests : DashboardTestBase
     }
 
     [Fact]
+    public async Task HandleReport_WhenTheStudentClosedTheAccount_StillSavesTheReply()
+    {
+        await SeedAsync();
+        DbContext.Users.Single().IsDeleted = true;
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var response = GetResponse(await CreateController().HandleReport(
+            new HandleReportDto { ReportId = 1, AdminResponse = "رد كامل على التقرير" }));
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.True((await DbContext.Reports.AsNoTracking().SingleAsync(item => item.Id == 1)).IsSolved);
+        Assert.Empty(_emails);
+    }
+
+    [Fact]
+    public async Task HandleReport_WhenTheEmailFails_SaysSo()
+    {
+        await SeedAsync();
+        _emailStatus = 503;
+
+        var response = GetResponse(await CreateController().HandleReport(
+            new HandleReportDto { ReportId = 1, AdminResponse = "رد كامل على التقرير" }));
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.NotEqual("تم معالجة التقرير بنجاح", response.Message);
+    }
+
+    [Fact]
     public async Task DeleteReport_RemovesTheReportOnce()
     {
         await SeedAsync();
@@ -102,7 +132,7 @@ public sealed class ReportControllerTests : DashboardTestBase
         var email = new Mock<ISendEmailService>();
         email.Setup(service => service.SendEmailAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
             .Callback<EmailMessage, CancellationToken>((message, _) => _emails.Add(message))
-            .ReturnsAsync(new ApiDataResponse(200));
+            .ReturnsAsync(() => new ApiDataResponse(_emailStatus));
         return CreateController<ReportController>(CreateServices(services => services.AddSingleton(email.Object)));
     }
 

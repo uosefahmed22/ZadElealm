@@ -127,7 +127,7 @@ public sealed class AchievementService : IAchievementService
                     Description = definition.Description,
                     IconKey = definition.IconKey,
                     IsUnlocked = isUnlocked,
-                    UnlockedAtUtc = isUnlocked ? unlockedAt : null,
+                    UnlockedAtUtc = isUnlocked ? DateTime.SpecifyKind(unlockedAt, DateTimeKind.Utc) : null,
                     CurrentValue = Math.Min(
                         AchievementPolicy.CurrentValue(definition, metrics),
                         definition.Target),

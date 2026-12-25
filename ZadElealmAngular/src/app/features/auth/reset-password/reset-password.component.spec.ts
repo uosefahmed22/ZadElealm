@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -23,6 +24,7 @@ describe('ResetPasswordComponent', () => {
         { provide: AuthApiService, useValue: { resetPassword } },
       ],
     });
+    TestBed.inject(Location).replaceState('', '', { resetToken: 'ticket' });
   });
 
   it('keeps the action enabled and explains invalid passwords after click', () => {
@@ -41,6 +43,15 @@ describe('ResetPasswordComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('أكد كلمة المرور الجديدة');
   });
 
+  it('sends a visitor who has no verified code back to request one', () => {
+    TestBed.inject(Location).replaceState('', '', null);
+    const fixture = TestBed.createComponent(ResetPasswordComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('a[href="/forgot-password"]')).not.toBeNull();
+  });
+
   it('submits matching passwords and returns to login', () => {
     resetPassword.mockReturnValue(of({ statusCode: 200, message: 'تم التغيير' }));
     const router = TestBed.inject(Router);
@@ -56,6 +67,7 @@ describe('ResetPasswordComponent', () => {
 
     expect(resetPassword).toHaveBeenCalledWith({
       email: 'student@test.com',
+      resetToken: 'ticket',
       newPassword: 'Password123!',
       confirmPassword: 'Password123!',
     });

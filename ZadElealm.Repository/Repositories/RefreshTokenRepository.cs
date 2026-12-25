@@ -32,6 +32,11 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
         await _dbContext.SaveChangesAsync();
     }
 
+    public async Task RevokeAllAsync(string userId, string? exceptJwtId = null)
+        => await _dbContext.RefreshTokens
+            .Where(token => token.UserId == userId && !token.IsRevoked && token.JwtId != exceptJwtId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.IsRevoked, true));
+
     public async Task<TReplacement?> RedeemAsync<TReplacement>(
         int refreshTokenId,
         DateTime nowUtc,

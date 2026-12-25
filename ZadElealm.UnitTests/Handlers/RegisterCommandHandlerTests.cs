@@ -35,7 +35,7 @@ public sealed class RegisterCommandHandlerTests
     }
 
     [Fact]
-    public async Task Register_CreatesTheStudentWithTheRoleAndNameFromTheEmail()
+    public async Task Register_CreatesTheStudentWithTheRoleAndTheWholeEmailAsUserName()
     {
         AppUser? created = null;
         _userManager.Setup(manager => manager.CreateAsync(It.IsAny<AppUser>(), "Password123"))
@@ -47,7 +47,7 @@ public sealed class RegisterCommandHandlerTests
         Assert.Equal(200, response.StatusCode);
         Assert.Equal("طالب", created!.DisplayName);
         Assert.Equal("student@example.test", created.Email);
-        Assert.Equal("student", created.UserName);
+        Assert.Equal("student@example.test", created.UserName);
         _userManager.Verify(manager => manager.AddToRoleAsync(created, "User"), Times.Once);
         _roleManager.Verify(manager => manager.CreateAsync(It.IsAny<IdentityRole>()), Times.Never);
         _userManager.Verify(manager => manager.DeleteAsync(It.IsAny<AppUser>()), Times.Never);
@@ -127,5 +127,6 @@ public sealed class RegisterCommandHandlerTests
             new ConfirmationEmailSender(
                 _userManager.Object,
                 _emailService.Object,
-                new ConfirmationLinkFactory(Options.Create(new AppUrlOptions()))));
+                new ConfirmationLinkFactory(Options.Create(new AppUrlOptions()))),
+            Mock.Of<IClosedAccountLookup>());
 }

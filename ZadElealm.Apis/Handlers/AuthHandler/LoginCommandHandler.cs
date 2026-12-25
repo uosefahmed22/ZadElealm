@@ -31,7 +31,9 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
             if (!user.EmailConfirmed)
                 return new ApiResponse(401, "لم يتم تأكيد البريد الإلكتروني");
 
-            var result = await _signInManager.CheckPasswordSignInAsync(user, request.LoginDto.Password, false);
+            var result = await _signInManager.CheckPasswordSignInAsync(user, request.LoginDto.Password, lockoutOnFailure: true);
+            if (result.IsLockedOut)
+                return new ApiResponse(429, "أوقفنا الدخول مؤقتًا بعد عدة محاولات بكلمة مرور خاطئة. حاول مرة أخرى بعد خمس دقائق أو أعد تعيين كلمة المرور");
             if (!result.Succeeded)
                 return new ApiResponse(401, "كلمة المرور غير صحيحة");
 

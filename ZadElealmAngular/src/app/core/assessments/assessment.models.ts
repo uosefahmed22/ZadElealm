@@ -36,7 +36,8 @@ export interface QuestionResultDto {
   questionText: string;
   isCorrect: boolean;
   selectedChoice: number;
-  correctChoice: number;
+  /** Null until the student passes. */
+  correctChoice: number | null;
 }
 
 export interface QuizResultDto {

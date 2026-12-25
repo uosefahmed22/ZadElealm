@@ -1,3 +1,4 @@
+using AdminDashboard.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using ZadElealm.Core.Models.Identity;
@@ -47,6 +48,9 @@ public static class AuthenticationServiceExtensions
                 options.LoginPath = "/Admin/Login";
                 options.AccessDeniedPath = "/Admin/AccessDenied";
                 options.SlidingExpiration = true;
+                options.Events.OnValidatePrincipal = context => context.HttpContext.RequestServices
+                    .GetRequiredService<AdminSignInService>()
+                    .EndSessionUnlessStillAdminAsync(context);
             });
 
         services.AddAntiforgery(options =>

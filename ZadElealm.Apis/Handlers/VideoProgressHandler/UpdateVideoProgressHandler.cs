@@ -66,7 +66,7 @@ namespace ZadElealm.Apis.Handlers.VideoProgressHandler
             {
                 VideoId = request.VideoId,
                 CourseId = video.CourseId,
-                WatchedDuration = request.WatchedDuration.TotalSeconds,
+                WatchedDuration = progress.WatchedDuration.TotalSeconds,
                 IsCompleted = progress.IsCompleted
             };
 

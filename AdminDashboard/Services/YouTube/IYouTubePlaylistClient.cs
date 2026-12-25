@@ -7,10 +7,10 @@ public interface IYouTubePlaylistClient
     Task<YouTubePlaylist?> GetPlaylistAsync(string playlistId);
 
     /// <summary>
-    /// Returns the readable videos in playlist order. Unreadable videos are skipped, and a failing
-    /// page ends the list with whatever was read before it.
+    /// Returns the playable videos in playlist order. Private, removed and not yet broadcast videos are
+    /// skipped. Returns null when YouTube fails part way, so half a playlist never passes for a whole one.
     /// </summary>
-    Task<IReadOnlyList<YouTubeVideo>> GetVideosAsync(string playlistId);
+    Task<IReadOnlyList<YouTubeVideo>?> GetVideosAsync(string playlistId);
 }
 
 public sealed record YouTubePlaylist(

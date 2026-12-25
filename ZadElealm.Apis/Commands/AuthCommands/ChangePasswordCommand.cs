@@ -5,12 +5,15 @@ namespace ZadElealm.Apis.Commands.AuthCommands
 {
     public class ChangePasswordCommand : BaseCommand<ApiResponse>
     {
-        public string Email { get; }
+        public string UserId { get; }
+        /// <summary>The access token of this request; its session stays open while the others end.</summary>
+        public string? CurrentJwtId { get; }
         public ChangePasswordDTO ChangePasswordDto { get; }
 
-        public ChangePasswordCommand(string email, ChangePasswordDTO changePasswordDto)
+        public ChangePasswordCommand(string userId, string? currentJwtId, ChangePasswordDTO changePasswordDto)
         {
-            Email = email;
+            UserId = userId;
+            CurrentJwtId = currentJwtId;
             ChangePasswordDto = changePasswordDto;
         }
     }
