@@ -76,6 +76,10 @@ export class CourseCatalogComponent implements OnInit {
     this.state.resetFilters();
   }
 
+  showAllCourses(): void {
+    this.state.showAllCourses();
+  }
+
   changePage(page: number): void {
     this.state.changePage(page);
   }
