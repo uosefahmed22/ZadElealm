@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -48,7 +49,9 @@ namespace ZadElealm.Apis.Controllers
             if (user == null)
                 return UserNotFound();
 
-            var query = new GetCurrentUserQuery(user.Id);
+            var query = new GetCurrentUserQuery(
+                user.Id,
+                await HttpContext.GetTokenAsync(JwtBearerDefaults.AuthenticationScheme, "access_token"));
             var response = await _mediator.Send(query);
 
             return Respond(response);

@@ -2,29 +2,32 @@
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Auth;
 using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Service;
 
 namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class GetCurrentUserQueryHandler : BaseQueryHandler<GetCurrentUserQuery, ApiResponse>
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly ITokenService _tokenService;
 
-        public GetCurrentUserQueryHandler(
-            UserManager<AppUser> userManager,
-            ITokenService tokenService)
+        public GetCurrentUserQueryHandler(UserManager<AppUser> userManager)
         {
             _userManager = userManager;
-            _tokenService = tokenService;
         }
 
         public override async Task<ApiResponse> Handle(GetCurrentUserQuery request, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByIdAsync(request.UserId);
 
-            var userDto = await _tokenService.CreateToken(user);
-            return new ApiDataResponse(200, userDto);
+            if (user == null)
+                return new ApiResponse(401, "المستخدم غير موجود");
+
+            // Asking who is signed in must not open another session, so there is no refresh token here.
+            return new ApiDataResponse(200, new UserDTO
+            {
+                DisplayName = user.DisplayName,
+                Email = user.Email!,
+                Token = request.AccessToken!
+            });
         }
     }
 }

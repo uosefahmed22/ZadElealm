@@ -14,9 +14,14 @@ namespace ZadElealm.Service.IdentityService
             _userManager = userManager;
         }
 
-        public async Task<ApiResponse> CheckPasswordAsync(string Email, string password)
+        public async Task<ApiResponse> CheckPasswordAsync(string email, string password)
         {
-            var user = await _userManager.FindByEmailAsync(Email);
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                return new ApiResponse(404, "المستخدم غير موجود");
+            }
+
             var result = await _userManager.CheckPasswordAsync(user, password);
             if (!result)
             {

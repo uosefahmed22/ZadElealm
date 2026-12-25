@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Caching.Memory;
+using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
@@ -9,12 +9,12 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
     public class ResetPasswordCommandHandler : BaseCommandHandler<ResetPasswordCommand, ApiResponse>
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly IMemoryCache _cache;
+        private readonly PasswordResetPermission _resetPermission;
 
-        public ResetPasswordCommandHandler(UserManager<AppUser> userManager, IMemoryCache cache)
+        public ResetPasswordCommandHandler(UserManager<AppUser> userManager, PasswordResetPermission resetPermission)
         {
             _userManager = userManager;
-            _cache = cache;
+            _resetPermission = resetPermission;
         }
 
         public override async Task<ApiResponse> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
@@ -25,7 +25,7 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
                 return new ApiResponse(404, "المستخدم غير موجود");
             }
 
-            if (!_cache.TryGetValue(request.ResetPasswordDto.Email, out bool isOtpValid) || !isOtpValid)
+            if (!_resetPermission.IsGranted(request.ResetPasswordDto.Email))
             {
                 return new ApiResponse(400, "رمز التحقق غير صالح أو منتهي الصلاحية");
             }
@@ -39,7 +39,7 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
             var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
             var resetResult = await _userManager.ResetPasswordAsync(user, resetToken, request.ResetPasswordDto.NewPassword);
 
-            _cache.Remove(request.ResetPasswordDto.Email);
+            _resetPermission.Revoke(request.ResetPasswordDto.Email);
 
             if (resetResult.Succeeded)
             {

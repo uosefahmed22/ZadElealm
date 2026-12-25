@@ -163,6 +163,7 @@ namespace ZadElealm.Apis.Extensions
             services.AddSingleton<ConfirmationLinkFactory>();
             services.AddScoped<ConfirmationEmailSender>();
             services.AddScoped<StudentAccountCreator>();
+            services.AddScoped<PasswordResetPermission>();
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
             services.Configure<SwaggerAccessOptions>(configuration.GetSection(SwaggerAccessOptions.SectionName));

@@ -29,10 +29,8 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
             if (user.EmailConfirmed)
                 return new ApiResponse(400, "البريد الإلكتروني مؤكد بالفعل");
 
-            var decodedToken = ConfirmationLinkFactory.DecodeToken(request.Token);
-
-            var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
-            if (result.Succeeded)
+            if (ConfirmationLinkFactory.TryDecodeToken(request.Token, out var token) &&
+                (await _userManager.ConfirmEmailAsync(user, token)).Succeeded)
             {
                 return new ApiDataResponse(
                     200,
