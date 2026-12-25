@@ -456,3 +456,7 @@ a.metric-card-primary:hover { color: #fff; border-color: transparent; }
 .alert-success, .alert-info { color: var(--brand); background: var(--brand-soft); border-color: #c3d3c3; }
 .alert-warning { color: var(--gold-ink); background: var(--gold-soft); border-color: #e6cf7a; }
 .alert-danger { color: #7a261f; background: var(--danger-soft); border-color: #e9b9b0; }
+a:hover { color: var(--brand-dark); }
+.btn-secondary:hover, .btn-secondary:focus { color: var(--ink); background: var(--brand-soft); border-color: var(--edge); }
+.btn:focus:not(:focus-visible) { box-shadow: none; }
+.courses-pagination .page-link:focus { box-shadow: 0 0 0 3px rgba(28, 72, 61, .25); }
