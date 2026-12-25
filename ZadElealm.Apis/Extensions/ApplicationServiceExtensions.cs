@@ -2,6 +2,7 @@ using CloudinaryDotNet;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -12,6 +13,7 @@ using System.Text.Json.Serialization;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Helpers;
+using ZadElealm.Apis.Localization;
 using ZadElealm.Apis.Middlewares;
 using ZadElealm.Apis.Security;
 using ZadElealm.Core.Models.Identity;
@@ -30,10 +32,12 @@ namespace ZadElealm.Apis.Extensions
     {
         public static IServiceCollection ConfigureApplicationServices(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddControllers()
+            services.AddControllers(ArabicValidationMessages.Use)
                 .AddJsonOptions(options =>
                 {
                     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+                    // An unreadable body then arrives without a text, and gets an Arabic one below.
+                    options.AllowInputFormatterExceptionMessages = false;
                 });
             // Add Swagger/OpenAPI support
             services.AddProblemDetails();
@@ -63,6 +67,7 @@ namespace ZadElealm.Apis.Extensions
                 options.Password.RequiredLength = 8;
             }).AddEntityFrameworkStores<AppDbContext>()
                 .AddSignInManager<SignInManager<AppUser>>()
+                .AddErrorDescriber<ArabicIdentityErrorDescriber>()
                 .AddDefaultTokenProviders();
 
             services.AddOptions<JwtOptions>()
@@ -163,7 +168,10 @@ namespace ZadElealm.Apis.Extensions
             services.AddSingleton<ConfirmationLinkFactory>();
             services.AddScoped<ConfirmationEmailSender>();
             services.AddScoped<StudentAccountCreator>();
+            services.AddScoped<PasswordResetPermission>();
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
+
+            services.Configure<SwaggerAccessOptions>(configuration.GetSection(SwaggerAccessOptions.SectionName));
 
             services.Configure<RateLimitOptions>(configuration.GetSection("RateLimit"));
             services.AddMemoryCache();
@@ -187,10 +195,19 @@ namespace ZadElealm.Apis.Extensions
             {
                 options.InvalidModelStateResponseFactory = context =>
                 {
+                    // A missing or unreadable body is also reported under the parameter's name in the code,
+                    // which means nothing to the reader.
+                    var bodyParameters = context.ActionDescriptor.Parameters
+                        .Where(parameter => parameter.BindingInfo?.BindingSource == BindingSource.Body)
+                        .Select(parameter => parameter.Name)
+                        .ToHashSet();
                     var errors = context.ModelState
-                        .Where(e => e.Value.Errors.Count > 0)
-                        .SelectMany(x => x.Value.Errors)
-                        .Select(x => x.ErrorMessage).ToArray();
+                        .Where(entry => !bodyParameters.Contains(entry.Key))
+                        .SelectMany(entry => entry.Value!.Errors)
+                        .Select(error => string.IsNullOrEmpty(error.ErrorMessage)
+                            ? "صيغة البيانات المرسلة غير صحيحة"
+                            : error.ErrorMessage)
+                        .ToArray();
 
                     var errorResponse = new ApiValidationErrorResponse
                     {

@@ -38,7 +38,7 @@ namespace ZadElealm.Service.IdentityService
         }
         private void StoreKeyInCache(string email, byte[] key)
         {
-            _cache.Set(email, key, TimeSpan.FromMinutes(double.Parse(_configuration["OtpSettings:KeyExpirationMinutes"])));
+            _cache.Set(KeyFor(email), key, TimeSpan.FromMinutes(double.Parse(_configuration["OtpSettings:KeyExpirationMinutes"])));
         }
         public bool IsValidOtp(string email, string otp)
         {
@@ -61,8 +61,7 @@ namespace ZadElealm.Service.IdentityService
                     return false;
                 }
 
-                _cache.Remove(email);
-                _cache.Set(email, true, TimeSpan.FromMinutes(double.Parse(_configuration["OtpSettings:ValidationExpirationMinutes"])));
+                _cache.Remove(KeyFor(email));
 
                 return isValidOtp;
             }
@@ -74,7 +73,8 @@ namespace ZadElealm.Service.IdentityService
         }
         private byte[]? RetrieveKeyFromCache(string email)
         {
-            return _cache.TryGetValue(email, out byte[]? key) ? key : null;
+            return _cache.TryGetValue(KeyFor(email), out byte[]? key) ? key : null;
         }
+        private static string KeyFor(string email) => $"otp-key:{email}";
     }
 }

@@ -54,7 +54,7 @@ namespace ZadElealm.Apis.Controllers
             if (user == null)
                 return UserNotFound();
 
-            var result = await _mediator.Send(new GetRankDashboardQuery
+            var result = await _mediator.Send(new RefreshRankDashboardCommand
             {
                 UserId = user.Id,
                 Take = take
@@ -87,7 +87,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new UpdateUserRankCommand { UserId = user.Id };
             var result = await _mediator.Send(command);
 
-            if (!result) return BadRequest("Failed to update user rank");
+            if (!result) return BadRequest(new ApiResponse(400, "تعذر تحديث تصنيف المستخدم"));
             return Ok();
         }
 

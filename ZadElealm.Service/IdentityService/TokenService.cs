@@ -4,7 +4,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Text;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Options;
 using ZadElealm.Core.Repositories;
@@ -33,7 +32,6 @@ namespace ZadElealm.Service.IdentityService
         public async Task<UserDTO> CreateToken(AppUser user)
         {
             var jwtTokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_jwtOptions.Key);
 
             var roles = await _userManager.GetRolesAsync(user);
 
@@ -53,7 +51,7 @@ namespace ZadElealm.Service.IdentityService
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature),
+                SigningCredentials = new SigningCredentials(_tokenValidationParameters.IssuerSigningKey, SecurityAlgorithms.HmacSha256Signature),
                 Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.AccessTokenExpirationInMinutes),
                 Issuer = _jwtOptions.Issuer,
                 Audience = _jwtOptions.Audience

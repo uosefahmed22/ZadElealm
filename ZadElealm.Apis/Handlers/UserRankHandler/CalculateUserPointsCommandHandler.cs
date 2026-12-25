@@ -17,7 +17,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
         {
             var points = await _rankCalculator.CalculatePoints(request.UserId);
 
-            return new ApiDataResponse(200, points, "User points calculated");
+            return new ApiDataResponse(200, points, "تم حساب نقاط المستخدم");
         }
     }
 }

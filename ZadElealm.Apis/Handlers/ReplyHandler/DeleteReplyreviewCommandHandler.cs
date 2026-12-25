@@ -19,17 +19,17 @@ namespace ZadElealm.Apis.Handlers.ReplyHandler
 
             if (existingReply == null)
             {
-                return new ApiResponse(404, "Reply not found");
+                return new ApiResponse(404, "الرد غير موجود");
             }
 
             if (existingReply.AppUserId != request.UserId)
             {
-                return new ApiResponse(403, "You are not authorized to delete this reply");
+                return new ApiResponse(403, "لا يمكنك حذف هذا الرد");
             }
 
             _unitOfWork.Repository<Core.Models.Reply>().Delete(existingReply);
             await _unitOfWork.Complete();
-            return new ApiResponse(200, "Reply deleted successfully");
+            return new ApiResponse(200, "تم حذف الرد بنجاح");
         }
     }
 }

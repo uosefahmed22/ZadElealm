@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Helpers;
@@ -11,20 +10,18 @@ namespace ZadElealm.Apis.Middlewares
         private readonly RequestDelegate _next;
         private readonly IOptions<RateLimitOptions> _options;
         private readonly ILogger<RateLimitingMiddleware> _logger;
-        private readonly IMemoryCache _cache;
-        private static readonly ConcurrentDictionary<string, ClientStatistics> _clientStatistics =
-            new ConcurrentDictionary<string, ClientStatistics>();
+        private readonly ConcurrentDictionary<string, ClientStatistics> _clientStatistics;
 
         public RateLimitingMiddleware(
             RequestDelegate next,
             IOptions<RateLimitOptions> options,
             ILogger<RateLimitingMiddleware> logger,
-            IMemoryCache cache)
+            ConcurrentDictionary<string, ClientStatistics> clientStatistics)
         {
             _next = next;
             _options = options;
             _logger = logger;
-            _cache = cache;
+            _clientStatistics = clientStatistics;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -143,17 +140,15 @@ namespace ZadElealm.Apis.Middlewares
             var expirationTime = TimeSpan.FromMinutes(_options.Value.TimeWindowMinutes * 2);
             var currentTime = DateTime.UtcNow;
 
-            foreach (var key in _clientStatistics.Keys)
+            var removed = 0;
+
+            foreach (var client in _clientStatistics)
             {
-                if (_clientStatistics.TryGetValue(key, out var stats))
-                {
-                    if (currentTime - stats.LastRequestTime > expirationTime)
-                    {
-                        _clientStatistics.TryRemove(key, out _);
-                        _logger.LogInformation($"Removed expired rate limit entry for client: {key}");
-                    }
-                }
+                if (currentTime - client.Value.LastRequestTime > expirationTime && _clientStatistics.TryRemove(client))
+                    removed++;
             }
+
+            _logger.LogDebug("Removed {Count} expired rate limit entries", removed);
         }
     }
 }

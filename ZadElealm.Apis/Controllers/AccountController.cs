@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -48,7 +49,9 @@ namespace ZadElealm.Apis.Controllers
             if (user == null)
                 return UserNotFound();
 
-            var query = new GetCurrentUserQuery(user.Id);
+            var query = new GetCurrentUserQuery(
+                user.Id,
+                await HttpContext.GetTokenAsync(JwtBearerDefaults.AuthenticationScheme, "access_token"));
             var response = await _mediator.Send(query);
 
             return Respond(response);
@@ -137,7 +140,7 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpPost("forget-password")]
-        public async Task<ActionResult<ApiResponse>> ForgetPassword(string email)
+        public async Task<ActionResult<ApiResponse>> ForgetPassword([Display(Name = "البريد الإلكتروني")] string email)
         {
             var command = new ForgetPasswordCommand(email);
             var response = await _mediator.Send(command);
@@ -159,7 +162,9 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpPost("verify-otp")]
-        public async Task<ActionResult<ApiResponse>> VerifyOtp(string email, string otp)
+        public async Task<ActionResult<ApiResponse>> VerifyOtp(
+            [Display(Name = "البريد الإلكتروني")] string email,
+            [Display(Name = "رمز التحقق")] string otp)
         {
             var command = new VerifyOtpCommand(email, otp);
             var response = await _mediator.Send(command);
@@ -177,7 +182,8 @@ namespace ZadElealm.Apis.Controllers
         }
 
         [HttpPost("resend-confirmation-email")]
-        public async Task<ActionResult<ApiResponse>> ResendConfirmationEmail([EmailAddress] string email)
+        public async Task<ActionResult<ApiResponse>> ResendConfirmationEmail(
+            [EmailAddress, Display(Name = "البريد الإلكتروني")] string email)
         {
             var command = new ResendConfirmationEmailCommand(email);
             var response = await _mediator.Send(command);
@@ -206,8 +212,8 @@ namespace ZadElealm.Apis.Controllers
         [HttpGet("confirm-email")]
         public async Task<IActionResult> ConfirmEmail(string userId, string token)
         {
-            var query = new ConfirmEmailQuery(userId, token);
-            var response = await _mediator.Send(query);
+            var command = new ConfirmEmailCommand(userId, token);
+            var response = await _mediator.Send(command);
 
             if (response.StatusCode == 200 && response.Message != null)
                 return Redirect(response.Message);

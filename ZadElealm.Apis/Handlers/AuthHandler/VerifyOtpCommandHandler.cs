@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Caching.Memory;
+﻿using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Service;
@@ -8,14 +8,14 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
     public class VerifyOtpCommandHandler : BaseCommandHandler<VerifyOtpCommand, ApiResponse>
     {
         private readonly IOtpService _otpService;
-        private readonly IMemoryCache _cache;
+        private readonly PasswordResetPermission _resetPermission;
 
         public VerifyOtpCommandHandler(
             IOtpService otpService,
-            IMemoryCache cache)
+            PasswordResetPermission resetPermission)
         {
             _otpService = otpService;
-            _cache = cache;
+            _resetPermission = resetPermission;
         }
 
         public override async Task<ApiResponse> Handle(VerifyOtpCommand request, CancellationToken cancellationToken)
@@ -28,7 +28,7 @@ namespace ZadElealm.Apis.Handlers.AuthHandler
                 return new ApiResponse(400, "الرمز المؤقت غير صحيح.");
             }
 
-            _cache.Set(request.Email, true, TimeSpan.FromMinutes(15));
+            _resetPermission.Grant(request.Email);
 
             return new ApiResponse(200, "تم التحقق من الرمز بنجاح");
         }

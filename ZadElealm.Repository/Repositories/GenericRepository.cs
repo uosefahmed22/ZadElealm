@@ -84,7 +84,7 @@ namespace ZadElealm.Repository.Repositories
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
-                throw new Exception($"{failure}: {ex.Message}");
+                throw new Exception($"{failure}: {ex.Message}", ex);
             }
         }
 

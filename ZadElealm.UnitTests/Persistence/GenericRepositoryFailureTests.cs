@@ -37,6 +37,7 @@ public sealed class GenericRepositoryFailureTests
 
         Assert.StartsWith(expectedPrefix, exception.Message);
         Assert.True(exception.Message.Length > expectedPrefix.Length);
+        Assert.IsType<ObjectDisposedException>(exception.InnerException);
     }
 
     [Fact]

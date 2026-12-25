@@ -29,14 +29,14 @@ namespace ZadElealm.Apis.Handlers.VideoProgressHandler
                 .GetEntityWithSpecAsync(videoSpec, cancellationToken);
 
             if (video == null)
-                return new ApiDataResponse(404, "الفيديو غير موجود");
+                return new ApiDataResponse(404, message: "الفيديو غير موجود");
 
             var enrollmentSpec = new EnrollmentSpecification(video.CourseId, request.UserId);
             var enrollment = await _unitOfWork.Repository<Enrollment>()
                 .GetEntityWithSpecAsync(enrollmentSpec, cancellationToken);
 
             if (enrollment == null)
-                return new ApiDataResponse(403, "أنت غير مسجل في هذه الدورة");
+                return new ApiDataResponse(403, message: "أنت غير مسجل في هذه الدورة");
 
             var previousVideosSpec = new VideoProgressWithSpec(request.UserId, video.CourseId);
             var previousVideosProgress = await _unitOfWork.Repository<VideoProgress>()
@@ -44,7 +44,7 @@ namespace ZadElealm.Apis.Handlers.VideoProgressHandler
 
             var canAccessVideo = CanAccessVideo(video, enrollment, previousVideosProgress);
             if (!canAccessVideo)
-                return new ApiDataResponse(403, "يجب عليك إكمال الفيديوهات السابقة أولاً");
+                return new ApiDataResponse(403, message: "يجب عليك إكمال الفيديوهات السابقة أولاً");
 
             var progressResponse = await _videoProgressService.UpdateProgressAsync(
                 request.UserId,
@@ -59,7 +59,7 @@ namespace ZadElealm.Apis.Handlers.VideoProgressHandler
             var progress = progressResponse.Data as VideoProgress;
             if (progress == null)
             {
-                return new ApiDataResponse(500, "استجابة تقدم غير صالحة");
+                return new ApiDataResponse(500, message: "استجابة تقدم غير صالحة");
             }
 
             var videoDto = new VideoProgressDto

@@ -1,13 +1,13 @@
 ﻿using ZadElealm.Core.Errors;
 
-namespace ZadElealm.Apis.Quaries.Auth
+namespace ZadElealm.Apis.Commands.AuthCommands
 {
-    public class ConfirmEmailQuery : BaseQuery<ApiResponse>
+    public class ConfirmEmailCommand : BaseCommand<ApiResponse>
     {
         public string UserId { get; }
         public string Token { get; }  
 
-        public ConfirmEmailQuery(string userId, string token)
+        public ConfirmEmailCommand(string userId, string token)
         {
             UserId = userId;
             Token = token;

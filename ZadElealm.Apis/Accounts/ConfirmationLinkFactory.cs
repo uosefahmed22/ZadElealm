@@ -29,6 +29,13 @@ public sealed class ConfirmationLinkFactory
         return AuthUrlBuilder.BuildConfirmEmailUrl(_urls.BaseUrl, encodedUserId, encodedToken);
     }
 
-    public static string DecodeToken(string encodedToken)
-        => Encoding.UTF8.GetString(Convert.FromBase64String(encodedToken));
+    /// <returns><c>false</c> when the link was cut or changed on its way, so it carries no token.</returns>
+    public static bool TryDecodeToken(string encodedToken, out string token)
+    {
+        var decoded = new byte[encodedToken.Length];
+        var isEncoded = Convert.TryFromBase64String(encodedToken, decoded, out var length);
+
+        token = isEncoded ? Encoding.UTF8.GetString(decoded, 0, length) : string.Empty;
+        return isEncoded;
+    }
 }

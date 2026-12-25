@@ -4,6 +4,6 @@ namespace ZadElealm.Core.Service
 {
     public interface ICheckPasswordService
     {
-        Task<ApiResponse> CheckPasswordAsync(string password, string Email);
+        Task<ApiResponse> CheckPasswordAsync(string email, string password);
     }
 }

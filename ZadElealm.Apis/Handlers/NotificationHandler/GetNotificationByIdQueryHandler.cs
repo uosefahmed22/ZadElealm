@@ -20,26 +20,12 @@ namespace ZadElealm.Apis.Handlers.NotificationHandler
         {
             var spec = new UserNotificationSpecification(request.UserId, request.NotificationId);
             var userNotification = await _unitOfWork.Repository<UserNotification>()
-                .GetEntityWithSpecAsync(spec);
+                .GetEntityWithSpecNoTrackingAsync(spec, cancellationToken);
 
             if (userNotification == null)
                 return new ApiResponse(404, "الإشعار غير موجود");
 
-            var mappedNotification = userNotification.ToDto();
-
-            if (!userNotification.IsRead)
-            {
-                userNotification.IsRead = true;
-                _unitOfWork.Repository<UserNotification>().Update(userNotification);
-                var result = await _unitOfWork.Complete();
-
-                if (result > 0)
-                {
-                    mappedNotification.IsRead = true;
-                }
-            }
-
-            return new ApiDataResponse(200, mappedNotification);
+            return new ApiDataResponse(200, userNotification.ToDto());
         }
     }
 }

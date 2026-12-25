@@ -34,8 +34,8 @@ public sealed class UnknownStudentContractTests : IClassFixture<ZadElealmApiFact
     [InlineData("GET", "/api/Assessment", null, 401, NotFoundMessage)]
     [InlineData("GET", "/api/Assessment/1", null, 401, NotFoundMessage)]
     [InlineData("POST", "/api/Assessment/1/submit", """{"studentAnswers":[]}""", 401, NotFoundMessage)]
-    [InlineData("GET", "/api/Certificate/user", null, 401, "Unauthorized")]
-    [InlineData("GET", "/api/Certificate/1/file", null, 401, "Unauthorized")]
+    [InlineData("GET", "/api/Certificate/user", null, 401, "يجب تسجيل الدخول أولًا")]
+    [InlineData("GET", "/api/Certificate/1/file", null, 401, "يجب تسجيل الدخول أولًا")]
     [InlineData("GET", "/api/Course/1", null, 401, NotFoundMessage)]
     [InlineData("GET", "/api/Enrollment", null, 401, NotFoundMessage)]
     [InlineData("POST", "/api/Enrollment/1", null, 401, NotFoundMessage)]
@@ -65,10 +65,10 @@ public sealed class UnknownStudentContractTests : IClassFixture<ZadElealmApiFact
     [InlineData("POST", "/api/Review/1/like", null, 401, NotFoundMessage)]
     [InlineData("DELETE", "/api/Review/1", null, 401, NotFoundMessage)]
     [InlineData("GET", "/api/Review/user-add-rateing-before/1", null, 401, NotFoundMessage)]
-    [InlineData("POST", "/api/VideoProgress/update", """{"videoId":1,"watchedSeconds":1}""", 400, "User not found")]
-    [InlineData("GET", "/api/VideoProgress/course/1", null, 400, "User not found")]
-    [InlineData("GET", "/api/VideoProgress/check-eligibility/1", null, 400, "User not found")]
-    [InlineData("GET", "/api/VideoProgress/video/1", null, 400, "User not found")]
+    [InlineData("POST", "/api/VideoProgress/update", """{"videoId":1,"watchedSeconds":1}""", 400, NotFoundMessage)]
+    [InlineData("GET", "/api/VideoProgress/course/1", null, 400, NotFoundMessage)]
+    [InlineData("GET", "/api/VideoProgress/check-eligibility/1", null, 400, NotFoundMessage)]
+    [InlineData("GET", "/api/VideoProgress/video/1", null, 400, NotFoundMessage)]
     public async Task TokenForMissingAccount_KeepsTheEndpointAnswer(
         string method, string url, string? body, int expectedStatus, string expectedMessage)
         => await AssertAnswerAsync("nobody@test.com", method, url, body, expectedStatus, expectedMessage);
@@ -79,12 +79,12 @@ public sealed class UnknownStudentContractTests : IClassFixture<ZadElealmApiFact
     [InlineData("POST", "/api/Account/update-profile", """{"displayName":"طالب"}""", 401, NotFoundMessage)]
     [InlineData("DELETE", "/api/Account/delete-account", """{"password":"x"}""", 401, NotFoundMessage)]
     [InlineData("GET", "/api/Assessment", null, 401, NotFoundMessage)]
-    [InlineData("GET", "/api/Certificate/user", null, 401, "Unauthorized")]
-    [InlineData("GET", "/api/Favorite", null, 401, "المستخد غير موجود")]
+    [InlineData("GET", "/api/Certificate/user", null, 401, "يجب تسجيل الدخول أولًا")]
+    [InlineData("GET", "/api/Favorite", null, 401, NotFoundMessage)]
     [InlineData("POST", "/api/Favorite/1", null, 401, NotFoundMessage)]
     [InlineData("GET", "/api/Rank/dashboard", null, 401, "بيانات الدخول غير مكتملة")]
     [InlineData("POST", "/api/Report", """{"titleOfTheIssue":"عنوان","description":"وصف كاف للمشكلة","reportType":"Technical"}""", 401, "المستخدم غير مصرح")]
-    [InlineData("GET", "/api/VideoProgress/video/1", null, 400, "User not found")]
+    [InlineData("GET", "/api/VideoProgress/video/1", null, 400, NotFoundMessage)]
     public async Task TokenWithoutEmail_KeepsTheEndpointAnswer(
         string method, string url, string? body, int expectedStatus, string expectedMessage)
         => await AssertAnswerAsync(string.Empty, method, url, body, expectedStatus, expectedMessage);

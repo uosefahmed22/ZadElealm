@@ -28,7 +28,7 @@ namespace ZadElealm.Apis.Controllers
         {
             var user = await _currentUser.FindAsync(User);
             if (user == null) {
-                return BadRequest(new ApiResponse(400, "User not found"));
+                return BadRequest(new ApiResponse(400, "المستخدم غير موجود"));
             }
 
             var command = new UpdateVideoProgressCommand
@@ -48,7 +48,7 @@ namespace ZadElealm.Apis.Controllers
             var user = await _currentUser.FindAsync(User);
             if (user == null)
             {
-                return BadRequest(new ApiResponse(400, "User not found"));
+                return BadRequest(new ApiResponse(400, "المستخدم غير موجود"));
             }
 
             var query = new GetCourseProgressQuery
@@ -69,7 +69,7 @@ namespace ZadElealm.Apis.Controllers
             var user = await _currentUser.FindAsync(User);
             if (user == null)
             {
-                return BadRequest(new ApiResponse(400, "User not found"));
+                return BadRequest(new ApiResponse(400, "المستخدم غير موجود"));
             }
 
             var query = new CheckQuizEligibilityQuery
@@ -90,7 +90,7 @@ namespace ZadElealm.Apis.Controllers
             var user = await _currentUser.FindAsync(User);
             if (user == null)
             {
-                return BadRequest(new ApiResponse(400, "User not found"));
+                return BadRequest(new ApiResponse(400, "المستخدم غير موجود"));
             }
 
             var query = new GetVideoProgressQuery
