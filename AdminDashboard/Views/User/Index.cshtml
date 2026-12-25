@@ -1,5 +1,5 @@
 ﻿@model IEnumerable<UserViewModel>
-@inject Microsoft.Extensions.Options.IOptions<AdminDashboard.Helpers.AdminSettings> AdminSettings
+@inject Microsoft.Extensions.Options.IOptions<AdminDashboard.Options.AdminSettings> AdminSettings
 @{
     ViewData["Title"] = "إدارة المستخدمين";
     var isPrimaryAdmin = string.Equals(

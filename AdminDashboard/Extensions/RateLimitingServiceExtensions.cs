@@ -1,6 +1,6 @@
-using AdminDashboard.Middlewares;
+using AdminDashboard.Options;
 using Microsoft.AspNetCore.RateLimiting;
-using System.Threading.RateLimiting;
+using Microsoft.Extensions.Options;
 
 namespace AdminDashboard.Extensions;
 
@@ -8,18 +8,18 @@ public static class RateLimitingServiceExtensions
 {
     public static IServiceCollection AddRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<RateLimitingOptions>(configuration.GetSection("RateLimiting"));
-        services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddFixedWindowLimiter("admin-login", limiter =>
-            {
-                limiter.PermitLimit = configuration.GetValue("RateLimiting:LoginPermitLimit", 5);
-                limiter.Window = TimeSpan.FromMinutes(configuration.GetValue("RateLimiting:LoginWindowMinutes", 1));
-                limiter.QueueLimit = 0;
-                limiter.AutoReplenishment = true;
-            });
-        });
+        services.Configure<RateLimitingOptions>(configuration.GetSection(RateLimitingOptions.SectionName));
+
+        services.AddRateLimiter(options => options.RejectionStatusCode = StatusCodes.Status429TooManyRequests);
+        services.AddOptions<RateLimiterOptions>()
+            .Configure<IOptions<RateLimitingOptions>>((options, settings) =>
+                options.AddFixedWindowLimiter("admin-login", limiter =>
+                {
+                    limiter.PermitLimit = settings.Value.LoginPermitLimit;
+                    limiter.Window = TimeSpan.FromMinutes(settings.Value.LoginWindowMinutes);
+                    limiter.QueueLimit = 0;
+                    limiter.AutoReplenishment = true;
+                }));
 
         return services;
     }

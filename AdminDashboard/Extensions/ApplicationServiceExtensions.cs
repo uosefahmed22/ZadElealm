@@ -1,6 +1,4 @@
 ﻿using AdminDashboard.Controllers;
-using AdminDashboard.Helpers;
-using AdminDashboard.Middlewares;
 using CloudinaryDotNet;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -47,11 +45,9 @@ namespace AdminDashboard.Extensions
                 options.HeaderName = "X-XSRF-TOKEN";
                 options.Cookie.Name = "XSRF-TOKEN";
             });
-            var cloudName = configuration["CloudinarySetting:CloudName"];
-            var apiKey = configuration["CloudinarySetting:ApiKey"];
-            var apiSecret = configuration["CloudinarySetting:ApiSecret"];
+            var cloudinaryOptions = configuration.GetSection(CloudinaryOptions.SectionName).Get<CloudinaryOptions>() ?? new CloudinaryOptions();
 
-            var account = new Account(cloudName, apiKey, apiSecret);
+            var account = new Account(cloudinaryOptions.CloudName, cloudinaryOptions.ApiKey, cloudinaryOptions.ApiSecret);
             var cloudinary = new Cloudinary(account);
             services.AddSingleton(cloudinary);
 
@@ -141,7 +137,7 @@ namespace AdminDashboard.Extensions
             services.AddScoped<IVideoProgressReadRepository, VideoProgressReadRepository>();
 
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
-            services.Configure<AdminSettings>(configuration.GetSection("AdminSettings"));
+            services.Configure<AdminSettings>(configuration.GetSection(AdminSettings.SectionName));
             services.Configure<AdminBootstrapOptions>(configuration.GetSection(AdminBootstrapOptions.SectionName));
             services.AddScoped<PrimaryAdminSeeder>();
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(ApplicationServiceExtensions).Assembly));

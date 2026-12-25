@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
 using AdminDashboard.Dto;
-using AdminDashboard.Helpers;
+using AdminDashboard.Options;
 using ZadElealm.Core.Errors;
 using AdminDashboard.Commands.AdminCommand;
 using AdminDashboard.Queries.AdminQuery;

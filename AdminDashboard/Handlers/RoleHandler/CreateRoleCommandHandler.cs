@@ -1,7 +1,9 @@
 ﻿using AdminDashboard.Commands.RoleCommand;
+using AdminDashboard.Options;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 
@@ -17,12 +19,12 @@ namespace AdminDashboard.Handlers.RoleHandler
         public CreateRoleCommandHandler(
             RoleManager<IdentityRole> roleManager,
             UserManager<AppUser> userManager,
-            IConfiguration configuration)
+            IOptionsSnapshot<AdminSettings> adminSettings)
         {
             _roleManager = roleManager;
             _userManager = userManager;
-            _primaryAdminEmail = configuration["AdminSettings:PrimaryAdminEmail"];
-            _maxAdminCount = int.Parse(configuration["AdminSettings:MaxAdminCount"] ?? "10");
+            _primaryAdminEmail = adminSettings.Value.PrimaryAdminEmail;
+            _maxAdminCount = adminSettings.Value.MaxAdminCount;
         }
         public async Task<ApiResponse> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
         {

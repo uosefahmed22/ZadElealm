@@ -1,4 +1,4 @@
-namespace AdminDashboard.Helpers;
+namespace AdminDashboard.Options;
 
 public sealed class AdminBootstrapOptions
 {

@@ -1,5 +1,5 @@
 ﻿using AdminDashboard.Dto;
-using AdminDashboard.Helpers;
+using AdminDashboard.Options;
 using AdminDashboard.Queries.AdminQuery;
 using MediatR;
 using Microsoft.AspNetCore.Identity;

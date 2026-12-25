@@ -1,6 +1,6 @@
 @model DashboardHomeViewModel
 @using System.Security.Claims
-@inject Microsoft.Extensions.Options.IOptions<AdminDashboard.Helpers.AdminSettings> AdminSettings
+@inject Microsoft.Extensions.Options.IOptions<AdminDashboard.Options.AdminSettings> AdminSettings
 @{
     ViewData["Title"] = "نظرة عامة";
     var isPrimaryAdmin = string.Equals(User.FindFirstValue(ClaimTypes.Email), AdminSettings.Value.PrimaryAdminEmail, StringComparison.OrdinalIgnoreCase);

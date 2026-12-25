@@ -2,7 +2,8 @@ using Moq;
 using Xunit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using AdminDashboard.Options;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Repository.Data.Datbases;
@@ -44,15 +45,14 @@ namespace ZadElealm.UnitTests.Dashboard
         private static AppUser Clone(AppUser source, bool emailConfirmed)
             => new AppUser { Id = source.Id, Email = source.Email, EmailConfirmed = false };
 
-        protected static IConfiguration BuildConfiguration(int maxAdminCount = 10)
+        protected static IOptionsSnapshot<AdminSettings> BuildAdminSettings(int maxAdminCount = 10)
         {
-            return new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["AdminSettings:PrimaryAdminEmail"] = "primary@test.com",
-                    ["AdminSettings:MaxAdminCount"] = maxAdminCount.ToString()
-                })
-                .Build();
+            var settings = new AdminSettings
+            {
+                PrimaryAdminEmail = "primary@test.com",
+                MaxAdminCount = maxAdminCount
+            };
+            return Mock.Of<IOptionsSnapshot<AdminSettings>>(snapshot => snapshot.Value == settings);
         }
 
         public void Dispose() => DbContext.Dispose();

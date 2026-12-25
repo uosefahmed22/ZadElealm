@@ -1,5 +1,4 @@
-﻿using AdminDashboard.Middlewares;
-using MediatR;
+﻿using MediatR;
 using ZadElealm.Core.Errors;
 
 namespace AdminDashboard.Commands.RoleCommand
