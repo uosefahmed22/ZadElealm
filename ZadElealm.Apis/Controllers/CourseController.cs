@@ -7,34 +7,33 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Course;
-using ZadElealm.Core.Models.Identity;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Service;
 
 namespace ZadElealm.Apis.Controllers
 {
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
     public class CourseController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
 
-        public CourseController(IMediator mediator, UserManager<AppUser> userManager)
+        public CourseController(IMediator mediator, CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("{courseId}")]
         public async Task<IActionResult> GetCourseWithAllData(int courseId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetCourseWithAllDataQuery(courseId, user.Id);
             var result = await _mediator.Send(query);
 
-            return StatusCode(result.StatusCode, result);
+            return Respond(result);
         }
     } 
 }

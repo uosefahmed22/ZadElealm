@@ -26,7 +26,7 @@ namespace ZadElealm.Apis.Controllers
             var query = new GetCategoriesQuery();
             var response = await _mediator.Send(query);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [HttpGet("get-courses-by-category")]
@@ -34,7 +34,7 @@ namespace ZadElealm.Apis.Controllers
         {
             var query = new GetCategoryWithCoursesQuery(specParams);
             var response = await _mediator.Send(query);
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
     }
 }

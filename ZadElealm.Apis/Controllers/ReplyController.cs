@@ -9,79 +9,72 @@ using ZadElealm.Apis.Commands.ReplyCommand;
 using ZadElealm.Apis.Commands.Review;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Review;
-using ZadElealm.Core.Models.Identity;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Apis.Dtos;
 
 namespace ZadElealm.Apis.Controllers
 {
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
     public class ReplyController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
         public ReplyController(IMediator mediator, 
-            UserManager<AppUser> userManager)
+            CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("likeReply/{replyId}")]
         [HttpPost("{replyId}/like")]
         public async Task<IActionResult> LikeReply(int replyId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new LikeReplyCommand(replyId, user.Id);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpDelete("{replyId}/reply")]
         [HttpDelete("{replyId}")]
         public async Task<ActionResult<ApiResponse>> DeleteReply(int replyId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new DeleteReplyreviewCommand(replyId, user.Id);
             var response = await _mediator.Send(command);
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("{reviewId}/replies")]
         [HttpGet("review/{reviewId}")]
         public async Task<ActionResult<ApiResponse>> GetReplies(int reviewId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetReviewRepliesQuery(reviewId, user.Id);
             var response = await _mediator.Send(query);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("addReply/{reviewId}")]
         [HttpPost("review/{reviewId}")]
         public async Task<ActionResult<ApiResponse>> AddReply(int reviewId, [FromBody] ReplyRequestDto request)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new AddReplyCommand
             {
@@ -91,7 +84,7 @@ namespace ZadElealm.Apis.Controllers
             };
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
     }
 }

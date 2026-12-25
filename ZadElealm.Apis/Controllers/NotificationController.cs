@@ -10,96 +10,87 @@ using ZadElealm.Apis.Dtos;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Notification;
 using ZadElealm.Core.Models;
-using ZadElealm.Core.Models.Identity;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Repository.Repositories;
 
 namespace ZadElealm.Apis.Controllers
 {
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
     public class NotificationController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
 
-        public NotificationController(IMediator mediator, UserManager<AppUser> userManager)
+        public NotificationController(IMediator mediator, CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet]
         public async Task<ActionResult<ApiResponse>> GetNotifications()
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetUserNotificationsQuery(user.Id);
             var response = await _mediator.Send(query);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
        
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("mark-all-as-read")]
         public async Task<ActionResult<ApiResponse>> MarkAllAsRead()
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new MarkAllNotificationsAsReadCommand(user.Id);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("mark-as-read/{notificationId}")]
         public async Task<ActionResult<ApiResponse>> MarkAsRead(int notificationId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new MarkNotificationAsReadCommand(user.Id, notificationId);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpDelete("{notificationId}")]
         public async Task<ActionResult<ApiResponse>> DeleteNotification(int notificationId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new DeleteNotificationCommand(user.Id, notificationId);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("{notificationId}")]
         public async Task<ActionResult<ApiResponse>> GetNotificationById(int notificationId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetNotificationByIdQuery(user.Id, notificationId);
             var response = await _mediator.Send(query);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
     }
 }

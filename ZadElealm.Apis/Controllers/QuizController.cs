@@ -9,7 +9,7 @@ using ZadElealm.Apis.Commands.QuizCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.QuizQuery;
 using ZadElealm.Core.Models;
-using ZadElealm.Core.Models.Identity;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Core.Service;
 using ZadElealm.Core.ServiceDto;
@@ -21,43 +21,41 @@ namespace ZadElealm.Apis.Controllers
     public class QuizController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
 
-        public QuizController(IMediator mediator, UserManager<AppUser> userManager)
+        public QuizController(IMediator mediator, CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("{quizId}")]
         public async Task<ActionResult<ApiResponse>> GetQuiz(int quizId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
             {
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
             }
             var query = new GetQuizQuery(quizId, user.Id);
             var response = await _mediator.Send(query);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("submit")]
         public async Task<ActionResult<ApiResponse>> SubmitQuiz(QuizSubmissionDto submission)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
 
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new SubmitQuizCommand(user.Id, submission);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
@@ -67,7 +65,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new CreateQuizCommand(quizDto);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
     }
 }

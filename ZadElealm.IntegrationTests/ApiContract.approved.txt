@@ -1,0 +1,68 @@
+ | errors/{code} | auth[] | in[Int32 code from Path] | ActionResult
+DELETE | api/Account/delete-account | auth[Bearer:*] | in[DeleteAccountDto request from Body] | Task<ActionResult<ApiResponse>>
+DELETE | api/Enrollment/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<ApiResponse>>
+DELETE | api/Favorite/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<ApiResponse>>
+DELETE | api/Notification/{notificationId} | auth[Bearer:User] | in[Int32 notificationId from Path] | Task<ActionResult<ApiResponse>>
+DELETE | api/Reply/{replyId} | auth[Bearer:User] | in[Int32 replyId from Path] | Task<ActionResult<ApiResponse>>
+DELETE | api/Reply/{replyId}/reply | auth[Bearer:User] | in[Int32 replyId from Path] | Task<ActionResult<ApiResponse>>
+DELETE | api/Review/{reviewId} | auth[Bearer:User] | in[Int32 reviewId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/Account/confirm-email | auth[] | in[String userId from Query, String token from Query] | Task<IActionResult>
+GET | api/Account/current-user | auth[Bearer:*] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Account/get-User-Profile | auth[Bearer:User] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Achievements/mine | auth[Bearer:User] | in[] | Task<ActionResult<ApiDataResponse>>
+GET | api/Assessment | auth[Bearer:User] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Assessment/{assessmentId:int} | auth[Bearer:User] | in[Int32 assessmentId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/Category | auth[] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Category/get-courses-by-category | auth[] | in[CourseSpecParams specParams from Query] | Task<ActionResult<PaginatedResponse<CourseDto>>>
+GET | api/Certificate/user | auth[Bearer:User] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Certificate/{certificateId:int}/file | auth[Bearer:User] | in[Int32 certificateId from Path] | Task<IActionResult>
+GET | api/Course/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<IActionResult>
+GET | api/Enrollment | auth[Bearer:User] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Favorite | auth[Bearer:User] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Notification | auth[Bearer:User] | in[] | Task<ActionResult<ApiResponse>>
+GET | api/Notification/{notificationId} | auth[Bearer:User] | in[Int32 notificationId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/Quiz/{quizId} | auth[Bearer:User] | in[Int32 quizId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/Rank/calculate | auth[Bearer:User] | in[] | Task<ActionResult<Int32>>
+GET | api/Rank/dashboard | auth[Bearer:User] | in[Int32 take from Query] | Task<ActionResult<ApiDataResponse>>
+GET | api/Rank/leaderboard | auth[] | in[Int32 page from Query, Int32 pageSize from Query] | Task<ActionResult<List<UserRankDto>>>
+GET | api/Rank/stats | auth[] | in[] | Task<ActionResult<Dictionary<UserRankEnum,Int32>>>
+GET | api/Rank/top | auth[] | in[Int32 take from Query] | Task<ActionResult<List<UserRankDto>>>
+GET | api/Rank/user | auth[Bearer:User] | in[] | Task<ActionResult<UserRankDto>>
+GET | api/Rating/can-rate/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/Reply/review/{reviewId} | auth[Bearer:User] | in[Int32 reviewId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/Reply/{reviewId}/replies | auth[Bearer:User] | in[Int32 reviewId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/Review/user-add-rateing-before/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<ApiResponse>>
+GET | api/VideoProgress/check-eligibility/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<EligibilityResponse>>
+GET | api/VideoProgress/course/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<CourseProgressDto>>
+GET | api/VideoProgress/video/{videoId} | auth[Bearer:User] | in[Int32 videoId from Path] | Task<ActionResult<VideoProgressDto>>
+POST | api/Account/change-password | auth[Bearer:*] | in[ChangePasswordDTO changePasswordDTO from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/forget-password | auth[] | in[String email from Query] | Task<ActionResult<ApiResponse>>
+POST | api/Account/login | auth[] | in[LoginDTO loginDTO from Body] | Task<ActionResult<UserDTO>>
+POST | api/Account/refresh-token | auth[] | in[TokenRequestDto tokenRequest from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/register | auth[] | in[RegisterDTO registerDTO from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/resend-confirmation-email | auth[] | in[String email from Query] | Task<ActionResult<ApiResponse>>
+POST | api/Account/reset-password | auth[] | in[ResetPasswordDTO resetPasswordDTO from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/revoke-token | auth[] | in[TokenRequestDto tokenRequest from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/send-email-otp | auth[Bearer:User] | in[SendChangeEmailOtpDto sendChangeEmailOtpDto from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/update-email | auth[Bearer:User] | in[UpdateEmailDto request from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/update-profile | auth[Bearer:User] | in[UpdateProfileDto request from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Account/update-profile-image | auth[Bearer:*] | in[IFormFile file from FormFile] | Task<ActionResult<ApiResponse>>
+POST | api/Account/verify-otp | auth[] | in[String email from Query, String otp from Query] | Task<ActionResult<ApiResponse>>
+POST | api/Achievements/check-in | auth[Bearer:User] | in[] | Task<ActionResult<ApiDataResponse>>
+POST | api/Assessment/{assessmentId:int}/submit | auth[Bearer:User] | in[Int32 assessmentId from Path, AssessmentSubmissionDto submission from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Enrollment/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<ApiResponse>>
+POST | api/Favorite/{courseId} | auth[Bearer:User] | in[Int32 courseId from Path] | Task<ActionResult<ApiResponse>>
+POST | api/Notification/mark-all-as-read | auth[Bearer:User] | in[] | Task<ActionResult<ApiResponse>>
+POST | api/Notification/mark-as-read/{notificationId} | auth[Bearer:User] | in[Int32 notificationId from Path] | Task<ActionResult<ApiResponse>>
+POST | api/Quiz/create | auth[Bearer:Admin] | in[CreateQuizDto quizDto from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Quiz/submit | auth[Bearer:User] | in[QuizSubmissionDto submission from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Rank/update | auth[Bearer:Admin] | in[] | Task<ActionResult>
+POST | api/Rating | auth[Bearer:User] | in[RatingDto request from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Reply/addReply/{reviewId} | auth[Bearer:User] | in[Int32 reviewId from Path, ReplyRequestDto request from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Reply/likeReply/{replyId} | auth[Bearer:User] | in[Int32 replyId from Path] | Task<IActionResult>
+POST | api/Reply/review/{reviewId} | auth[Bearer:User] | in[Int32 reviewId from Path, ReplyRequestDto request from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Reply/{replyId}/like | auth[Bearer:User] | in[Int32 replyId from Path] | Task<IActionResult>
+POST | api/Report | auth[Bearer:User] | in[CreateReportDto reportDto from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Review | auth[Bearer:User] | in[ReviewDto request from Body] | Task<ActionResult<ApiResponse>>
+POST | api/Review/{reviewId}/like | auth[Bearer:User] | in[Int32 reviewId from Path] | Task<ActionResult<ApiResponse>>
+POST | api/VideoProgress/update | auth[Bearer:User] | in[UpdateProgressRequest request from Body] | Task<ActionResult<VideoProgressDto>>

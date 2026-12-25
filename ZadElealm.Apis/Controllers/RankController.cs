@@ -12,19 +12,19 @@ using ZadElealm.Apis.Dtos;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.UserRankquery;
 using ZadElealm.Core.Enums;
-using ZadElealm.Core.Models.Identity;
+using ZadElealm.Apis.Security;
 
 namespace ZadElealm.Apis.Controllers
 {
     public class RankController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
 
-        public RankController(IMediator mediator,UserManager<AppUser> userManager)
+        public RankController(IMediator mediator,CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         [HttpGet("user")]
@@ -33,15 +33,14 @@ namespace ZadElealm.Apis.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<UserRankDto>> GetUserRank()
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetUserRankQuery { UserId = user.Id };
             var result = await _mediator.Send(query);
 
-            return StatusCode(result.StatusCode, result);
+            return Respond(result);
         }
 
         [HttpGet("dashboard")]
@@ -52,13 +51,12 @@ namespace ZadElealm.Apis.Controllers
         public async Task<ActionResult<ApiDataResponse>> GetRankDashboard(
             [FromQuery, Range(3, 50)] int take = 10)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(email))
+            if (string.IsNullOrWhiteSpace(CurrentUserEmail))
                 return Unauthorized(new ApiResponse(401, "بيانات الدخول غير مكتملة"));
 
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var result = await _mediator.Send(new GetRankDashboardQuery
             {
@@ -66,7 +64,7 @@ namespace ZadElealm.Apis.Controllers
                 Take = take
             });
 
-            return StatusCode(result.StatusCode, result);
+            return Respond(result);
         }
 
         [HttpGet("top")]
@@ -85,10 +83,9 @@ namespace ZadElealm.Apis.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> UpdateUserRank()
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new UpdateUserRankCommand { UserId = user.Id };
             var result = await _mediator.Send(command);
@@ -102,14 +99,13 @@ namespace ZadElealm.Apis.Controllers
         [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
         public async Task<ActionResult<int>> CalculateUserPoints()
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
             var command = new CalculateUserPointsCommand { UserId = user.Id };
             var result = await _mediator.Send(command);
 
-            return StatusCode(result.StatusCode, result);
+            return Respond(result);
         }
 
         [HttpGet("leaderboard")]

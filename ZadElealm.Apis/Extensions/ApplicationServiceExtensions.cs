@@ -15,6 +15,7 @@ using System.Text.Json.Serialization;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Apis.Middlwares;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Options;
 using ZadElealm.Core.Repositories;
@@ -151,6 +152,7 @@ namespace ZadElealm.Apis.Extentions
             services.AddScoped<IUserRankCalculator, UserRankCalculator>();
             services.AddScoped<IAchievementService, AchievementService>();
             services.AddSingleton(TimeProvider.System);
+            services.AddScoped<CurrentUserProvider>();
 
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
