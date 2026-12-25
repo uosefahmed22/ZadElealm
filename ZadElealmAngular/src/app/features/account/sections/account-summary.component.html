@@ -1,0 +1,48 @@
+<div class="profile-identity">
+  <div class="avatar" aria-hidden="true">
+    @if (profile().imageUrl && !imageError()) {
+      <img
+        [src]="profile().imageUrl"
+        [alt]="'الصورة الشخصية لـ ' + profile().displayName"
+        (error)="imageError.set(true)"
+      />
+    } @else {
+      <span>{{ initials() }}</span>
+    }
+  </div>
+  <div class="profile-details">
+    <h2>{{ profile().displayName }}</h2>
+    <p dir="ltr">{{ profile().email }}</p>
+  </div>
+</div>
+<div class="profile-media-controls">
+  <div class="image-actions">
+    <label class="file-picker" for="profile-image">اختيار صورة</label>
+    <input
+      id="profile-image"
+      type="file"
+      accept="image/png,image/jpeg"
+      (change)="selectImage($event)"
+    />
+    @if (selectedImageName()) {
+      <span class="file-name" dir="auto">{{ selectedImageName() }}</span>
+      <button class="primary-button" type="button" [disabled]="isBusy()" (click)="uploadImage()">
+        {{ isChangingImage() ? 'جارٍ الرفع…' : 'رفع الصورة' }}
+      </button>
+    }
+    @if (profile().imageUrl) {
+      <button
+        class="text-button text-button--danger"
+        type="button"
+        [disabled]="isBusy()"
+        (click)="removeImage()"
+      >
+        حذف الصورة
+      </button>
+    }
+  </div>
+  <small>PNG أو JPG، بحد أقصى ٥ ميجابايت.</small>
+  @if (errorMessage()) {
+    <p class="message message--error" role="alert">{{ errorMessage() }}</p>
+  }
+</div>

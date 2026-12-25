@@ -14,8 +14,13 @@ export class LoadState {
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
 
-  run<T>(request: Observable<T>, onLoaded: (value: T) => void): void {
-    this.isLoading.set(true);
+  /** `silent` keeps the current content on screen while fresh data is on its way. */
+  run<T>(
+    request: Observable<T>,
+    onLoaded: (value: T) => void,
+    options: { silent?: boolean } = {},
+  ): void {
+    if (!options.silent) this.isLoading.set(true);
     this.errorMessage.set('');
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => {

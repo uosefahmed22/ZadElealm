@@ -1,0 +1,110 @@
+.card-heading h2 {
+  margin-block: var(--space-1) 0;
+}
+
+.card-heading p {
+  margin-block: var(--space-2) 0;
+  color: var(--text-muted);
+}
+
+.card-heading > span {
+  color: var(--accent-on-paper);
+  font-family: var(--font-kufi);
+}
+
+.primary-button,
+.text-button,
+.danger-button {
+  box-sizing: border-box;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.text-button {
+  border: var(--rule-hairline);
+  color: var(--text-strong);
+  background: transparent;
+}
+
+.primary-button {
+  border: 1px solid var(--ink-700);
+  color: var(--text-on-ink);
+  background: var(--ink-700);
+}
+
+.text-button--danger {
+  color: var(--gold-800);
+}
+
+.danger-button {
+  border: 1px solid var(--gold-800);
+  color: var(--paper-100);
+  background: var(--gold-800);
+  font: inherit;
+}
+
+.primary-button:disabled,
+.text-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.card-heading {
+  margin-block-end: var(--space-6);
+}
+
+form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+label {
+  margin-block-start: var(--space-2);
+  color: var(--text-strong);
+  font-weight: var(--font-weight-bold);
+}
+
+label small {
+  color: var(--text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+input {
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  border: var(--rule-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--text-strong);
+  background: var(--surface-paper);
+}
+
+input:focus {
+  border-color: var(--accent-on-paper);
+}
+
+form > .primary-button {
+  margin-block-start: var(--space-4);
+  justify-self: start;
+}
+
+.field-error,
+.message--error {
+  color: var(--gold-800);
+}
+
+.message {
+  margin-block-end: var(--space-5);
+  padding: var(--space-4);
+  border: var(--rule-hairline);
+  border-inline-start: 4px solid currentcolor;
+  background: var(--surface-paper-raised);
+}

@@ -1,0 +1,21 @@
+<div class="card-heading">
+  <span>الملف الشخصي</span>
+  <h2>البيانات الأساسية</h2>
+</div>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <label for="display-name">الاسم باللغة العربية</label>
+  <input id="display-name" type="text" formControlName="displayName" autocomplete="name" />
+  @if (form.controls.displayName.touched && form.controls.displayName.invalid) {
+    <small class="field-error">أدخل اسمًا عربيًا من حرفين على الأقل.</small>
+  }
+
+  <label for="phone-number">رقم الهاتف <small>(اختياري)</small></label>
+  <input id="phone-number" type="tel" formControlName="phoneNumber" autocomplete="tel" dir="ltr" />
+
+  <button class="primary-button" type="submit" [disabled]="isBusy()">
+    {{ isSaving() ? 'جارٍ الحفظ…' : 'حفظ البيانات' }}
+  </button>
+  @if (errorMessage()) {
+    <p class="message message--error" role="alert">{{ errorMessage() }}</p>
+  }
+</form>

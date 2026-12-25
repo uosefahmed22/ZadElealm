@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 
 import { ActionState } from './action-state';
 import { LoadState } from './load-state';
@@ -36,6 +36,18 @@ describe('request state', () => {
       request.next('data');
       expect(loaded).toEqual(['data']);
       expect(owner.load.isLoading()).toBe(false);
+    });
+
+    it('keeps the content on screen during a silent reload', () => {
+      const { owner } = createOwner();
+      owner.load.run(of('first'), () => undefined);
+      const request = new Subject<string>();
+
+      owner.load.run(request, () => undefined, { silent: true });
+      expect(owner.load.isLoading()).toBe(false);
+
+      request.error(new Error('offline'));
+      expect(owner.load.errorMessage()).toBe('offline');
     });
 
     it('stops with its owner', () => {

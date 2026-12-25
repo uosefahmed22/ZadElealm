@@ -1,0 +1,69 @@
+<div class="card-heading">
+  <span>البريد الإلكتروني</span>
+  <h2>تغيير بريد تسجيل الدخول</h2>
+  <p>سنرسل رمزًا من ٦ أرقام إلى البريد الجديد. بعد التأكيد ستسجّل الدخول به مرة أخرى.</p>
+</div>
+<form [formGroup]="form" novalidate>
+  @if (!otpSent()) {
+    <div class="email-fields">
+      <div>
+        <label for="new-email">البريد الإلكتروني الجديد</label>
+        <input
+          id="new-email"
+          type="email"
+          formControlName="newEmail"
+          autocomplete="email"
+          placeholder="name@example.com"
+          dir="ltr"
+        />
+        @if (form.controls.newEmail.touched && form.controls.newEmail.invalid) {
+          <small class="field-error">أدخل بريدًا إلكترونيًا صحيحًا.</small>
+        }
+      </div>
+      <div>
+        <label for="email-password">كلمة المرور الحالية</label>
+        <input
+          id="email-password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="field-error">أدخل كلمة المرور الحالية.</small>
+        }
+      </div>
+    </div>
+    <button class="primary-button" type="button" [disabled]="isBusy()" (click)="sendOtp()">
+      {{ isSaving() ? 'جارٍ الإرسال…' : 'إرسال رمز التحقق' }}
+    </button>
+  } @else {
+    <p class="otp-note">
+      أدخل الرمز المرسل إلى <bdi>{{ pendingEmail() }}</bdi>
+    </p>
+    <label for="email-token">رمز التحقق</label>
+    <input
+      class="otp-input"
+      id="email-token"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      formControlName="token"
+      autocomplete="one-time-code"
+      dir="ltr"
+    />
+    @if (form.controls.token.touched && form.controls.token.invalid) {
+      <small class="field-error">أدخل الرمز المكوّن من ٦ أرقام.</small>
+    }
+    <div class="button-row">
+      <button class="primary-button" type="button" [disabled]="isBusy()" (click)="confirm()">
+        {{ isSaving() ? 'جارٍ التأكيد…' : 'تأكيد البريد الجديد' }}
+      </button>
+      <button class="text-button" type="button" [disabled]="isBusy()" (click)="useAnotherEmail()">
+        استخدام بريد آخر
+      </button>
+    </div>
+  }
+  @if (errorMessage()) {
+    <p class="message message--error" role="alert">{{ errorMessage() }}</p>
+  }
+</form>

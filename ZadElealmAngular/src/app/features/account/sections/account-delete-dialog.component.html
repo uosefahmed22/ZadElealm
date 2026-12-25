@@ -1,0 +1,48 @@
+<section
+  class="confirmation-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="delete-dialog-title"
+  aria-describedby="delete-dialog-description"
+>
+  <span class="dialog-icon" aria-hidden="true">!</span>
+  <h2 id="delete-dialog-title">هل تريد إغلاق الحساب نهائيًا؟</h2>
+  <p id="delete-dialog-description">
+    أدخل كلمة المرور، ثم اكتب <strong>«{{ confirmationText }}»</strong> لإتمام الإغلاق.
+  </p>
+
+  @if (errorMessage()) {
+    <p class="message message--error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="deleteAccount()" novalidate>
+    <label for="delete-password">كلمة المرور الحالية</label>
+    <input
+      id="delete-password"
+      type="password"
+      formControlName="password"
+      autocomplete="current-password"
+    />
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <small class="field-error">كلمة المرور مطلوبة.</small>
+    }
+
+    <label for="delete-confirmation">تأكيد الإغلاق</label>
+    <input
+      id="delete-confirmation"
+      type="text"
+      formControlName="confirmation"
+      autocomplete="off"
+      [placeholder]="confirmationText"
+    />
+
+    <div class="dialog-actions">
+      <button class="danger-button" type="submit" [disabled]="isDeleting()">
+        {{ isDeleting() ? 'جارٍ إغلاق الحساب…' : 'تأكيد إغلاق الحساب' }}
+      </button>
+      <button class="text-button" type="button" [disabled]="isDeleting()" (click)="close()">
+        تراجع
+      </button>
+    </div>
+  </form>
+</section>
