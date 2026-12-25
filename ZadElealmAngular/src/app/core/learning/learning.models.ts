@@ -97,3 +97,8 @@ export function hasReachedVideoCompletion(
 ): boolean {
   return durationSeconds > 0 && currentSeconds / durationSeconds >= 0.85;
 }
+
+/** Lessons open in order: a lesson is locked until every lesson before it is completed. */
+export function isLessonLocked(videos: readonly CourseVideoDto[], index: number): boolean {
+  return index > 0 && videos.slice(0, index).some((video) => !video.isCompleted);
+}

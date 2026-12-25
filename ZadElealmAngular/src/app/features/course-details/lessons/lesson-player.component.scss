@@ -1,0 +1,46 @@
+:host {
+  min-inline-size: 0;
+}
+
+.player-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: var(--rule-hairline);
+  background: var(--surface-ink-deep);
+}
+
+.player-host,
+.player-host iframe {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.player-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  color: var(--text-on-ink);
+  background: var(--surface-ink-deep);
+}
+
+.active-lesson-copy {
+  padding: var(--space-6);
+  border: var(--rule-hairline);
+  border-block-start: 0;
+  background: var(--surface-paper);
+}
+
+.active-lesson-copy h2 {
+  margin-block: var(--space-2);
+  font-size: var(--fs-title-sm);
+}
+
+.active-lesson-copy p,
+.active-lesson-copy small {
+  margin: 0;
+  color: var(--text-muted);
+}

@@ -1,0 +1,34 @@
+<div class="player-frame">
+  <div #playerHost class="player-host"></div>
+  @if (isEnrolled() === false) {
+    <div class="player-error">
+      <strong>سجل في الدورة لبدء مشاهدة الدروس وحفظ تقدمك.</strong>
+      <button
+        class="zad-btn zad-btn--primary"
+        type="button"
+        [disabled]="isEnrolling()"
+        (click)="enroll.emit()"
+      >
+        سجل في الدورة
+      </button>
+    </div>
+  }
+  @if (playerError()) {
+    <div class="player-error" role="alert">
+      <strong>تعذر تحميل الفيديو</strong>
+      <button class="zad-btn zad-btn--ghost" type="button" (click)="retry()">إعادة المحاولة</button>
+    </div>
+  }
+</div>
+@if (lesson(); as video) {
+  <div class="active-lesson-copy">
+    <span class="eyebrow">الدرس {{ lessonNumber() | arabicNumber }}</span>
+    <h2 id="lesson-title">{{ video.title }}</h2>
+    <p>{{ video.description }}</p>
+    <small aria-live="polite">{{ trackingMessage() }}</small>
+  </div>
+} @else {
+  <div class="active-lesson-copy">
+    <h2 id="lesson-title">لا توجد دروس في هذه الدورة حاليًا</h2>
+  </div>
+}

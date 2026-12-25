@@ -15,150 +15,37 @@
     </button>
   </section>
 } @else if (course(); as currentCourse) {
-  <header class="course-header">
-    <div class="course-title">
-      <span class="eyebrow">{{ currentCourse.category.name }}</span>
-      <h1>{{ currentCourse.name }}</h1>
-      <p>{{ currentCourse.description }}</p>
-      <div class="course-facts">
-        <span>{{ currentCourse.author }}</span>
-        <span>{{ currentCourse.courseVideosCount | arabicNumber }} درسًا</span>
-        <span>{{ currentCourse.courseLanguage }}</span>
-        <span
-          class="course-rating"
-          [attr.aria-label]="'تقييم الدورة ' + currentCourse.rating + ' من 5'"
-        >
-          <span aria-hidden="true">★</span> {{ currentCourse.rating | arabicNumber }}
-        </span>
-      </div>
-    </div>
-    <div class="course-progress-card">
-      <div class="progress-copy">
-        <strong>تقدم الدورة</strong>
-        <span>{{ completion() | arabicNumber }}٪</span>
-      </div>
-      <div
-        class="progress-track"
-        role="progressbar"
-        aria-label="تقدم الدورة"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-valuenow]="completion()"
-      >
-        <span [style.width.%]="completion()"></span>
-      </div>
-      @if (isEnrolled() === false) {
-        <button
-          class="zad-btn zad-btn--primary"
-          type="button"
-          [disabled]="isEnrolling()"
-          (click)="enroll()"
-        >
-          {{ isEnrolling() ? 'جارٍ التسجيل...' : 'سجل في الدورة' }}
-        </button>
-      }
-      @if (isEnrolled() && isFiqhCourse()) {
-        @if (quizUnlocked()) {
-          <a class="zad-btn zad-btn--primary" routerLink="/app/assessments"
-            >الانتقال لمركز الاختبارات</a
-          >
-          <small>أكملت النسبة المطلوبة وأصبح اختبار الفقه متاحًا لك.</small>
-        } @else {
-          <button class="zad-btn zad-btn--primary" type="button" disabled>اختبار الفقه</button>
-          <small>أكمل جميع دروس الدورة لفتح اختبار التصنيف</small>
-        }
-      }
-    </div>
-  </header>
+  <header
+    class="course-header"
+    app-course-header
+    [course]="currentCourse"
+    [completion]="completion()"
+    [quizUnlocked]="quizUnlocked()"
+    [isEnrolled]="isEnrolled()"
+    [isEnrolling]="isEnrolling()"
+    (enroll)="enroll()"
+  ></header>
 
   <section class="learning-shell" aria-labelledby="lesson-title">
-    <div class="player-column">
-      <div class="player-frame">
-        <div #playerHost class="player-host"></div>
-        @if (isEnrolled() === false) {
-          <div class="player-error">
-            <strong>سجل في الدورة لبدء مشاهدة الدروس وحفظ تقدمك.</strong>
-            <button
-              class="zad-btn zad-btn--primary"
-              type="button"
-              [disabled]="isEnrolling()"
-              (click)="enroll()"
-            >
-              سجل في الدورة
-            </button>
-          </div>
-        }
-        @if (playerError()) {
-          <div class="player-error" role="alert">
-            <strong>تعذر تحميل الفيديو</strong>
-            <button class="zad-btn zad-btn--ghost" type="button" (click)="retryPlayer()">
-              إعادة المحاولة
-            </button>
-          </div>
-        }
-      </div>
-      @if (activeVideo(); as video) {
-        <div class="active-lesson-copy">
-          <span class="eyebrow">الدرس {{ activeIndex() + 1 | arabicNumber }}</span>
-          <h2 id="lesson-title">{{ video.title }}</h2>
-          <p>{{ video.description }}</p>
-          <small aria-live="polite">{{ trackingMessage() }}</small>
-        </div>
-      } @else {
-        <div class="active-lesson-copy">
-          <h2 id="lesson-title">لا توجد دروس في هذه الدورة حاليًا</h2>
-        </div>
-      }
-    </div>
-
-    <aside class="lessons-panel" aria-labelledby="lessons-title">
-      <div class="lessons-heading">
-        <div>
-          <span class="eyebrow">محتوى الدورة</span>
-          <h2 id="lessons-title">الدروس</h2>
-        </div>
-        <span>{{ progress()?.completedVideos ?? 0 | arabicNumber }}/{{ currentCourse.videos.length | arabicNumber }}</span>
-      </div>
-      <ol class="lesson-list">
-        @for (video of currentCourse.videos; track video.id; let index = $index) {
-          <li>
-            <button
-              type="button"
-              [class.active]="activeIndex() === index"
-              [class.completed]="video.isCompleted"
-              [class.locked]="isVideoLocked(index)"
-              [disabled]="isVideoLocked(index)"
-              [attr.aria-current]="activeIndex() === index ? 'true' : null"
-              (click)="selectVideo(index)"
-            >
-              <span class="lesson-number">{{ index + 1 | arabicNumber }}</span>
-              <span class="lesson-copy">
-                <strong>{{ video.title }}</strong>
-                <small>{{ formatDuration(video.videoDuration) }}</small>
-              </span>
-              <span class="lesson-status" aria-hidden="true">{{
-                video.isCompleted
-                  ? '✓'
-                  : isVideoLocked(index)
-                    ? '🔒'
-                    : activeIndex() === index
-                      ? '◉'
-                      : '○'
-              }}</span>
-              <span class="sr-only">{{
-                video.isCompleted
-                  ? 'مكتمل'
-                  : isVideoLocked(index)
-                    ? 'مغلق حتى إكمال الدروس السابقة'
-                    : activeIndex() === index
-                      ? 'جارٍ'
-                      : 'لم يبدأ'
-              }}</span>
-            </button>
-          </li>
-        }
-      </ol>
-    </aside>
+    <div
+      class="player-column"
+      app-lesson-player
+      [lesson]="activeVideo()"
+      [lessonNumber]="activeIndex() + 1"
+      [trackingMessage]="trackingMessage()"
+      [isEnrolled]="isEnrolled()"
+      [isEnrolling]="isEnrolling()"
+      (enroll)="enroll()"
+    ></div>
+    <aside
+      class="lessons-panel"
+      aria-labelledby="lessons-title"
+      app-lesson-list
+      [videos]="currentCourse.videos"
+      [activeIndex]="activeIndex()"
+      [completedCount]="progress()?.completedVideos ?? 0"
+      (lessonSelected)="selectVideo($event)"
+    ></aside>
   </section>
 
   <section

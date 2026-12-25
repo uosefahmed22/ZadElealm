@@ -16,6 +16,7 @@ import { CourseDetailsComponent } from './course-details.component';
 import { CourseFeedbackFormsComponent } from './feedback/course-feedback-forms.component';
 import { CourseFeedbackStateService } from './feedback/course-feedback-state.service';
 import { ReviewRepliesStateService } from './feedback/review-replies-state.service';
+import { CoursePlaybackService } from './lessons/course-playback.service';
 
 describe('CourseDetailsComponent', () => {
   let learningApi: {
@@ -98,6 +99,10 @@ describe('CourseDetailsComponent', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  function playbackOf(fixture: ComponentFixture<CourseDetailsComponent>): CoursePlaybackService {
+    return fixture.debugElement.injector.get(CoursePlaybackService);
+  }
+
   function feedbackOf(fixture: ComponentFixture<CourseDetailsComponent>) {
     return {
       feedback: fixture.debugElement.injector.get(CourseFeedbackStateService),
@@ -147,7 +152,7 @@ describe('CourseDetailsComponent', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
-    (component as unknown as { initializePlayer(): void }).initializePlayer();
+    (playbackOf(fixture) as unknown as { initializePlayer(): void }).initializePlayer();
 
     component.selectVideo(2);
 
@@ -210,10 +215,10 @@ describe('CourseDetailsComponent', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
-    (component as unknown as { initializePlayer(): void }).initializePlayer();
+    (playbackOf(fixture) as unknown as { initializePlayer(): void }).initializePlayer();
     currentTime = 85;
 
-    (component as unknown as { startTracking(): void }).startTracking();
+    (playbackOf(fixture) as unknown as { startTracking(): void }).startTracking();
     vi.advanceTimersByTime(5_000);
 
     expect(learningApi.updateProgress).toHaveBeenCalledWith(5, 85);
@@ -236,10 +241,10 @@ describe('CourseDetailsComponent', () => {
     const fixture = TestBed.createComponent(CourseDetailsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
-    (component as unknown as { initializePlayer(): void }).initializePlayer();
+    (playbackOf(fixture) as unknown as { initializePlayer(): void }).initializePlayer();
     currentTime = 85;
 
-    (component as unknown as { flushProgress(): void }).flushProgress();
+    (playbackOf(fixture) as unknown as { flushProgress(): void }).flushProgress();
 
     expect(component.course()?.videos[4].isCompleted).toBe(false);
     expect(component.trackingMessage()).toBe('تعذر حفظ التقدم الآن');
