@@ -1,26 +1,23 @@
-using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using ZadElealm.Core.Errors;
+using ZadElealm.Apis.Commands.AchievementCommands;
+using ZadElealm.Apis.Quaries.AchievementQueries;
 using ZadElealm.Apis.Security;
-using ZadElealm.Core.Service;
-using ZadElealm.Core.ServiceDto;
+using ZadElealm.Core.Errors;
 
 namespace ZadElealm.Apis.Controllers;
 
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
 public sealed class AchievementsController : ApiBaseController
 {
-    private readonly IAchievementService _achievementService;
+    private readonly IMediator _mediator;
     private readonly CurrentUserProvider _currentUser;
 
-    public AchievementsController(
-        IAchievementService achievementService,
-        CurrentUserProvider currentUser)
+    public AchievementsController(IMediator mediator, CurrentUserProvider currentUser)
     {
-        _achievementService = achievementService;
+        _mediator = mediator;
         _currentUser = currentUser;
     }
 
@@ -33,8 +30,10 @@ public sealed class AchievementsController : ApiBaseController
         if (user == null)
             return UserNotFound();
 
-        var dashboard = await _achievementService.GetMineAsync(user.Id, cancellationToken);
-        return Ok(new ApiDataResponse(200, dashboard));
+        var query = new GetMyAchievementsQuery(user.Id);
+        var response = await _mediator.Send(query, cancellationToken);
+
+        return Respond(response);
     }
 
     [HttpPost("check-in")]
@@ -46,7 +45,9 @@ public sealed class AchievementsController : ApiBaseController
         if (user == null)
             return UserNotFound();
 
-        var dashboard = await _achievementService.CheckInAsync(user.Id, cancellationToken);
-        return Ok(new ApiDataResponse(200, dashboard));
+        var command = new CheckInCommand(user.Id);
+        var response = await _mediator.Send(command, cancellationToken);
+
+        return Respond(response);
     }
 }

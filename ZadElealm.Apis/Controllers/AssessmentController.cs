@@ -1,11 +1,11 @@
-using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using ZadElealm.Core.Errors;
+using ZadElealm.Apis.Commands.AssessmentCommands;
+using ZadElealm.Apis.Quaries.AssessmentQueries;
 using ZadElealm.Apis.Security;
-using ZadElealm.Core.Service;
+using ZadElealm.Core.Errors;
 using ZadElealm.Core.ServiceDto;
 
 namespace ZadElealm.Apis.Controllers;
@@ -13,14 +13,12 @@ namespace ZadElealm.Apis.Controllers;
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
 public sealed class AssessmentController : ApiBaseController
 {
-    private readonly IAssessmentService _assessmentService;
+    private readonly IMediator _mediator;
     private readonly CurrentUserProvider _currentUser;
 
-    public AssessmentController(
-        IAssessmentService assessmentService,
-        CurrentUserProvider currentUser)
+    public AssessmentController(IMediator mediator, CurrentUserProvider currentUser)
     {
-        _assessmentService = assessmentService;
+        _mediator = mediator;
         _currentUser = currentUser;
     }
 
@@ -31,7 +29,9 @@ public sealed class AssessmentController : ApiBaseController
         if (user == null)
             return UserNotFound();
 
-        var response = await _assessmentService.GetAvailableAssessmentsAsync(user.Id);
+        var query = new GetAvailableAssessmentsQuery(user.Id);
+        var response = await _mediator.Send(query);
+
         return Respond(response);
     }
 
@@ -42,7 +42,9 @@ public sealed class AssessmentController : ApiBaseController
         if (user == null)
             return UserNotFound();
 
-        var response = await _assessmentService.GetAssessmentAsync(user.Id, assessmentId);
+        var query = new GetAssessmentQuery(user.Id, assessmentId);
+        var response = await _mediator.Send(query);
+
         return Respond(response);
     }
 
@@ -55,8 +57,9 @@ public sealed class AssessmentController : ApiBaseController
         if (user == null)
             return UserNotFound();
 
-        var response = await _assessmentService
-            .SubmitAssessmentAsync(user.Id, assessmentId, submission);
+        var command = new SubmitAssessmentCommand(user.Id, assessmentId, submission);
+        var response = await _mediator.Send(command);
+
         return Respond(response);
     }
 }

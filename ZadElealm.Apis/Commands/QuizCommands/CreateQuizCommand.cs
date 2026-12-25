@@ -1,12 +1,11 @@
-﻿using MediatR;
-using ZadElealm.Core.Errors;
+﻿using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Core.ServiceDto;
 
 namespace ZadElealm.Apis.Commands.QuizCommands
 {
-    public record CreateQuizCommand : IRequest<ApiResponse>
+    public class CreateQuizCommand : BaseCommand<ApiResponse>
     {
         public CreateQuizDto QuizDto { get; init; }
 

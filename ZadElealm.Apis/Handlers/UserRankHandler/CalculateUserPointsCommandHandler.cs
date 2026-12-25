@@ -1,11 +1,10 @@
-﻿using MediatR;
-using ZadElealm.Apis.Commands.UserRankCommand;
+﻿using ZadElealm.Apis.Commands.UserRankCommand;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Service;
 
 namespace ZadElealm.Apis.Handlers.UserRankHandler
 {
-    public class CalculateUserPointsCommandHandler : IRequestHandler<CalculateUserPointsCommand, ApiDataResponse>
+    public class CalculateUserPointsCommandHandler : BaseCommandHandler<CalculateUserPointsCommand, ApiDataResponse>
     {
         private readonly IUserRankCalculator _rankCalculator;
 
@@ -14,7 +13,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
             _rankCalculator = rankCalculator;
         }
 
-        public async Task<ApiDataResponse> Handle(CalculateUserPointsCommand request, CancellationToken cancellationToken)
+        public override async Task<ApiDataResponse> Handle(CalculateUserPointsCommand request, CancellationToken cancellationToken)
         {
             var points = await _rankCalculator.CalculatePoints(request.UserId);
 
