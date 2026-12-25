@@ -1,6 +1,6 @@
 import { DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 import { normalizeApiError } from '../api/api-error.utils';
 
@@ -19,10 +19,10 @@ export class LoadState {
     request: Observable<T>,
     onLoaded: (value: T) => void,
     options: { silent?: boolean } = {},
-  ): void {
+  ): Subscription {
     if (!options.silent) this.isLoading.set(true);
     this.errorMessage.set('');
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    return request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (value) => {
         onLoaded(value);
         this.isLoading.set(false);

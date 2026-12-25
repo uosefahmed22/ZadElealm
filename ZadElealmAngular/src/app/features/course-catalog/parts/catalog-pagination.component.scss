@@ -1,0 +1,36 @@
+:host {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 2rem;
+}
+
+button {
+  min-width: 2.7rem;
+  min-height: 2.7rem;
+  padding-inline: 0.75rem;
+  color: var(--color-primary-dark);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.65rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover:not(:disabled),
+button.current {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 34rem) {
+  :host {
+    flex-wrap: wrap;
+  }
+}
