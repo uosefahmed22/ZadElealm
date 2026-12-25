@@ -1,12 +1,10 @@
-﻿using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Caching.Memory;
+﻿using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
-using System.Text.Json;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Helpers;
 
-namespace ZadElealm.Apis.Middlwares
+namespace ZadElealm.Apis.Middlewares
 {
     public class RateLimitingMiddleware
     {

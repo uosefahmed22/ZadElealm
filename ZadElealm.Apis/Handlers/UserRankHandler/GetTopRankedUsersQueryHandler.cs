@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ZadElealm.Apis.Dtos;
 using ZadElealm.Apis.Quaries.UserRankquery;
 using ZadElealm.Core.Models;

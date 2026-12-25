@@ -1,4 +1,3 @@
-using ZadElealm.Apis.Dtos;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.UserRankquery;
 using ZadElealm.Core.Models;

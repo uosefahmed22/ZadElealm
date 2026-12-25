@@ -1,13 +1,9 @@
-using CloudinaryDotNet;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 using System.ComponentModel.DataAnnotations;
-using ZadElealm.Apis.Commands.UserRankCommand;
+using ZadElealm.Apis.Commands.UserRankCommands;
 using ZadElealm.Apis.Dtos;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.UserRankquery;

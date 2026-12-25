@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using ZadElealm.Apis.Commands.Auth;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
 

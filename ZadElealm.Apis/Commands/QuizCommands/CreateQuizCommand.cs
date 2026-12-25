@@ -1,6 +1,4 @@
 ﻿using ZadElealm.Core.Errors;
-using ZadElealm.Core.Models;
-using ZadElealm.Core.Repositories;
 using ZadElealm.Core.ServiceDto;
 
 namespace ZadElealm.Apis.Commands.QuizCommands

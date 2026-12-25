@@ -1,16 +1,12 @@
-using Microsoft.Extensions.Caching.Memory;
 using ZadElealm.Apis.Commands.EnrollmentCommands;
-using ZadElealm.Apis.Dtos;
 using ZadElealm.Core.Errors;
-using ZadElealm.Apis.Quaries.EnrollmentQuery;
 using ZadElealm.Core.Enums;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.ServiceDto;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Core.Service;
-using ZadElealm.Core.Specifications;
 
-namespace ZadElealm.Apis.Handlers.EnrollentHandler
+namespace ZadElealm.Apis.Handlers.EnrollmentHandler
 {
     public class EnrollCourseCommandHandler : BaseCommandHandler<EnrollCourseCommand, ApiResponse>
     {

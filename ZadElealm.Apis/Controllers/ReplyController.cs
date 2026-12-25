@@ -1,16 +1,12 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
-using ZadElealm.Apis.Commands.ReplyCommand;
-using ZadElealm.Apis.Commands.Review;
+using ZadElealm.Apis.Commands.ReplyCommands;
+using ZadElealm.Apis.Commands.ReviewCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Review;
 using ZadElealm.Apis.Security;
-using ZadElealm.Core.Repositories;
 using ZadElealm.Apis.Dtos;
 
 namespace ZadElealm.Apis.Controllers

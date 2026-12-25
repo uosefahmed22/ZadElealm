@@ -1,7 +1,7 @@
 using Moq;
 using Xunit;
 using ZadElealm.Apis.Dtos;
-using ZadElealm.Apis.Handlers.Notification;
+using ZadElealm.Apis.Handlers.NotificationHandler;
 using ZadElealm.Apis.Quaries.Notification;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models;

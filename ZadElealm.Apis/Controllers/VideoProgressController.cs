@@ -1,9 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 using ZadElealm.Apis.Commands.VideoProgressCommands;
 using ZadElealm.Apis.Dtos;
 using ZadElealm.Apis.Dtos.Auth;

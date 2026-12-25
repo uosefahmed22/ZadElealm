@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Moq;
 using Xunit;
-using ZadElealm.Apis.Commands.Auth;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Apis.Handlers.AuthHandler;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;

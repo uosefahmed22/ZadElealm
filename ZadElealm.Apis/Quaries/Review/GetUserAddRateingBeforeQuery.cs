@@ -1,6 +1,4 @@
-﻿using ZadElealm.Core.Errors;
-
-namespace ZadElealm.Apis.Quaries.Review
+﻿namespace ZadElealm.Apis.Quaries.Review
 {
     public class GetUserAddRateingBeforeQuery : BaseQuery<bool>
     {

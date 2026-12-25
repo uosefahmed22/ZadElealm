@@ -1,9 +1,8 @@
 ﻿using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection;
-using System.Text;
 
-namespace ZadElealm.Apis.Extentions
+namespace ZadElealm.Apis.Extensions
 {
     public static class SwaggerServiceExtension
     {

@@ -1,14 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
-using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Course;
 using ZadElealm.Apis.Security;
-using ZadElealm.Core.Service;
 
 namespace ZadElealm.Apis.Controllers
 {

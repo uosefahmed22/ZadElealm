@@ -1,14 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using System.Net;
-using System.Text;
 using ZadElealm.Apis.Accounts;
-using ZadElealm.Apis.Commands.Auth;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Service;
 
-namespace ZadElealm.Apis.Handlers.Auth
+namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class ResendConfirmationEmailCommandHandler : BaseCommandHandler<ResendConfirmationEmailCommand, ApiResponse>
     {

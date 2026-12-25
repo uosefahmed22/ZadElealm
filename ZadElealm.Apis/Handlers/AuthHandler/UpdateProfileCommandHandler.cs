@@ -1,22 +1,17 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using ZadElealm.Apis.Commands.Auth;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Service;
 
 namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class UpdateProfileCommandHandler : BaseCommandHandler<UpdateProfileCommand, ApiResponse>
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly ISendEmailService _sendEmailService;
 
-        public UpdateProfileCommandHandler(UserManager<AppUser> userManager,
-            IOtpService otpService,
-            ISendEmailService sendEmailService)
+        public UpdateProfileCommandHandler(UserManager<AppUser> userManager)
         {
             _userManager = userManager;
-            _sendEmailService = sendEmailService;
         }
         public override async Task<ApiResponse> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
         {

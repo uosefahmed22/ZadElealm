@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-
 namespace ZadElealm.Core.Specifications.Assessment;
 
 public sealed class ActiveAssessmentsSpecification : BaseSpecification<Models.Assessment>

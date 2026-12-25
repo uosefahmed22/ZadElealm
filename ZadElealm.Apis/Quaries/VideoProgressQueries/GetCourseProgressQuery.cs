@@ -1,6 +1,4 @@
-﻿using ZadElealm.Apis.Dtos.DtosCourse;
-
-namespace ZadElealm.Apis.Quaries.VideoProgressQueries
+﻿namespace ZadElealm.Apis.Quaries.VideoProgressQueries
 {
     public class GetCourseProgressQuery : BaseQuery<ZadElealm.Core.Errors.ApiDataResponse>
     {

@@ -1,4 +1,4 @@
-﻿using ZadElealm.Apis.Commands.UserRankCommand;
+﻿using ZadElealm.Apis.Commands.UserRankCommands;
 using ZadElealm.Core.Service;
 
 namespace ZadElealm.Apis.Handlers.UserRankHandler

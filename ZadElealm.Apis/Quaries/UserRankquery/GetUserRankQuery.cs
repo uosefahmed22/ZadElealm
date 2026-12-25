@@ -1,5 +1,4 @@
-﻿using ZadElealm.Apis.Dtos;
-using ZadElealm.Core.Errors;
+﻿using ZadElealm.Core.Errors;
 
 namespace ZadElealm.Apis.Quaries.UserRankquery
 {

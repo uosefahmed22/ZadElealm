@@ -1,13 +1,11 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using ZadElealm.Apis.Caching;
-using ZadElealm.Apis.Dtos.DtosCategory;
 using ZadElealm.Apis.Mappers;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Category;
-using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 
-namespace ZadElealm.Apis.Handlers.Category
+namespace ZadElealm.Apis.Handlers.CategoryHandler
 {
     public class GetCategoriesQueryHandler : BaseQueryHandler<GetCategoriesQuery, ApiResponse>
     {

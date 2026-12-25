@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using System.Text;
 using Microsoft.Extensions.Options;
 using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Helpers;
@@ -8,7 +7,7 @@ using ZadElealm.Apis.Quaries.Auth;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Options;
 
-namespace ZadElealm.Apis.Handlers.Auth
+namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class ConfirmEmailQueryHandler : BaseQueryHandler<ConfirmEmailQuery, ApiResponse>
     {

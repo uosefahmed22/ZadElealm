@@ -9,7 +9,7 @@ using ZadElealm.Core.Repositories;
 using ZadElealm.Core.Specifications;
 using ZadElealm.Core.Specifications.Course;
 
-namespace ZadElealm.Apis.Handlers.Category
+namespace ZadElealm.Apis.Handlers.CategoryHandler
 {
     public class GetCategoryWithCoursesQueryHandler : BaseQueryHandler<GetCategoryWithCoursesQuery, ApiResponse>
     {

@@ -1,5 +1,4 @@
-﻿using ZadElealm.Apis.Commands;
-using ZadElealm.Core.Errors;
+﻿using ZadElealm.Core.Errors;
 
 namespace ZadElealm.Apis.Quaries.Favorite
 {

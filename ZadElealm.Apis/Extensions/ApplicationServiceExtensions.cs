@@ -3,19 +3,16 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Hybrid;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using QuestPDF.Infrastructure;
 using System.Collections.Concurrent;
-using System.Security.Principal;
 using System.Text;
 using System.Text.Json.Serialization;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Accounts;
 using ZadElealm.Apis.Helpers;
-using ZadElealm.Apis.Middlwares;
+using ZadElealm.Apis.Middlewares;
 using ZadElealm.Apis.Security;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Options;
@@ -27,7 +24,7 @@ using ZadElealm.Service.AppServices;
 using ZadElealm.Service.IdentityService;
 using ZadElealm.Service.Documents;
 
-namespace ZadElealm.Apis.Extentions
+namespace ZadElealm.Apis.Extensions
 {
     public static class ApplicationServiceExtensions
     {

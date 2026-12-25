@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Antiforgery;
-using System.IdentityModel.Tokens.Jwt;
+﻿using System.IdentityModel.Tokens.Jwt;
 
-namespace ZadElealm.Apis.Middlwares
+namespace ZadElealm.Apis.Middlewares
 {
     public class CsrfJwtMiddleware
     {
