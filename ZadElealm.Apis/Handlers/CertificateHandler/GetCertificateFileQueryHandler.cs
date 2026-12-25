@@ -30,7 +30,7 @@ public sealed class GetCertificateFileQueryHandler
             request.CertificateId,
             request.UserId);
         var certificate = await _unitOfWork.Repository<Certificate>()
-            .GetEntityWithSpecNoTrackingAsync(specification);
+            .GetEntityWithSpecNoTrackingAsync(specification, cancellationToken);
 
         if (certificate is null)
             return new ApiDataResponse(404, message: "الشهادة غير موجودة");

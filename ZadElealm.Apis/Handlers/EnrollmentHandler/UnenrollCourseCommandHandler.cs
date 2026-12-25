@@ -1,11 +1,10 @@
-﻿using Microsoft.Extensions.Caching.Memory;
-using ZadElealm.Apis.Commands.EnrollmentCommands;
+﻿using ZadElealm.Apis.Commands.EnrollmentCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Core.Specifications;
 
-namespace ZadElealm.Apis.Handlers.EnrollentHandler
+namespace ZadElealm.Apis.Handlers.EnrollmentHandler
 {
     public class UnenrollCourseCommandHandler : BaseCommandHandler<UnenrollCourseCommand, ApiResponse>
     {

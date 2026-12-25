@@ -1,43 +1,39 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 using ZadElealm.Core.Models.Identity;
+using ZadElealm.Core.Options;
+using ZadElealm.Core.Repositories;
 using ZadElealm.Core.Service;
-using ZadElealm.Repository.Data.Datbases;
 
 namespace ZadElealm.Service.IdentityService
 {
     public class TokenService : ITokenService
     {
-        private readonly IConfiguration _configuration;
+        private readonly JwtOptions _jwtOptions;
         private readonly UserManager<AppUser> _userManager;
         private readonly TokenValidationParameters _tokenValidationParameters;
-        private readonly AppDbContext _dbContext;
+        private readonly IRefreshTokenRepository _refreshTokens;
 
-        public TokenService(IConfiguration configuration,
+        public TokenService(IOptions<JwtOptions> jwtOptions,
             UserManager<AppUser> userManager,
             TokenValidationParameters tokenValidationParameters,
-            AppDbContext dbContext)
+            IRefreshTokenRepository refreshTokens)
         {
-            _configuration = configuration;
+            _jwtOptions = jwtOptions.Value;
             _userManager = userManager;
             _tokenValidationParameters = tokenValidationParameters;
-            _dbContext = dbContext;
+            _refreshTokens = refreshTokens;
         }
 
         public async Task<UserDTO> CreateToken(AppUser user)
         {
             var jwtTokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
+            var key = Encoding.ASCII.GetBytes(_jwtOptions.Key);
 
             var roles = await _userManager.GetRolesAsync(user);
 
@@ -58,9 +54,9 @@ namespace ZadElealm.Service.IdentityService
             {
                 Subject = new ClaimsIdentity(claims),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature),
-                Expires = DateTime.UtcNow.AddMinutes(double.Parse(_configuration["Jwt:AccessTokenExpirationInMinutes"])),
-                Issuer = _configuration["Jwt:Issuer"],
-                Audience = _configuration["Jwt:Audience"]
+                Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.AccessTokenExpirationInMinutes),
+                Issuer = _jwtOptions.Issuer,
+                Audience = _jwtOptions.Audience
             };
 
             var token = jwtTokenHandler.CreateToken(tokenDescriptor);
@@ -75,8 +71,7 @@ namespace ZadElealm.Service.IdentityService
                 Token = GenerateRefreshToken()
             };
 
-            await _dbContext.RefreshTokens.AddAsync(refreshToken);
-            await _dbContext.SaveChangesAsync();
+            await _refreshTokens.AddAsync(refreshToken);
 
             return new UserDTO
             {
@@ -120,9 +115,7 @@ namespace ZadElealm.Service.IdentityService
                 }
 
                 var now = DateTime.UtcNow;
-                var storedToken = await _dbContext.RefreshTokens
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(x => x.Token == RefreshToken);
+                var storedToken = await _refreshTokens.FindAsync(RefreshToken);
 
                 if (storedToken == null ||
                     storedToken.Used ||
@@ -143,26 +136,11 @@ namespace ZadElealm.Service.IdentityService
                     return new AuthResult { Result = false, message = "رمز غير صالح." };
                 }
 
-                await using var transaction = await _dbContext.Database.BeginTransactionAsync();
-
-                var redeemedTokens = await _dbContext.RefreshTokens
-                    .Where(x => x.Id == storedToken.Id &&
-                                !x.Used &&
-                                !x.IsRevoked &&
-                                !x.Invalidated &&
-                                x.ExpiryDate >= now)
-                    .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(x => x.Used, true)
-                        .SetProperty(x => x.IsRevoked, true));
-
-                if (redeemedTokens != 1)
+                var newToken = await _refreshTokens.RedeemAsync(storedToken.Id, now, () => CreateToken(user));
+                if (newToken == null)
                 {
-                    await transaction.RollbackAsync();
                     return new AuthResult { Result = false, message = "رمز تحديث غير صالح." };
                 }
-
-                var newToken = await CreateToken(user);
-                await transaction.CommitAsync();
 
                 return new AuthResult { Result = true, message = "تم تحديث الرمز.", UserData = newToken };
 
@@ -177,7 +155,7 @@ namespace ZadElealm.Service.IdentityService
         {
             try
             {
-                var storedToken = await _dbContext.RefreshTokens.FirstOrDefaultAsync(x => x.Token == RefreshToken);
+                var storedToken = await _refreshTokens.FindAsync(RefreshToken);
                 if (storedToken == null)
                 {
                     return new AuthResult
@@ -196,9 +174,7 @@ namespace ZadElealm.Service.IdentityService
                     };
                 }
 
-                storedToken.IsRevoked = true;
-                _dbContext.RefreshTokens.Update(storedToken);
-                await _dbContext.SaveChangesAsync();
+                await _refreshTokens.RevokeAsync(storedToken);
 
                 return new AuthResult
                 {

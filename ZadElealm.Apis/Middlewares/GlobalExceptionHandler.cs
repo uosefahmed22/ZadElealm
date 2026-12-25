@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ZadElealm.Apis.Middlwares
+namespace ZadElealm.Apis.Middlewares
 {
     public sealed class GlobalExceptionHandler : IExceptionHandler
     {

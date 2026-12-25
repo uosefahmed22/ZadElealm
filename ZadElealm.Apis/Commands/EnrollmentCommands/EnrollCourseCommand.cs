@@ -1,5 +1,4 @@
 ﻿using ZadElealm.Core.Errors;
-using ZadElealm.Apis.Quaries;
 
 namespace ZadElealm.Apis.Commands.EnrollmentCommands
 {

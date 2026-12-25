@@ -34,7 +34,7 @@ public class VideoProgressServiceTests
             .UpdateProgressAsync("user-1", 1, TimeSpan.Zero);
 
         Assert.Equal(400, result.StatusCode);
-        _unitOfWork.Verify(u => u.Complete(), Times.Never);
+        _unitOfWork.Verify(u => u.Complete(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class VideoProgressServiceTests
         var progress = Assert.IsType<CourseProgress>(result.Data);
         Assert.Equal(3, progress.CompletedVideos);
         Assert.Equal(100, progress.VideoProgress);
-        _progressRepository.Verify(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<VideoProgress>>()), Times.Never);
+        _progressRepository.Verify(r => r.GetAllWithSpecNoTrackingAsync(It.IsAny<ISpecification<VideoProgress>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private VideoProgressService CreateService()

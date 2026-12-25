@@ -1,13 +1,11 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using ZadElealm.Apis.Caching;
-using ZadElealm.Apis.Dtos.DtosCategory;
 using ZadElealm.Apis.Mappers;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Category;
-using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 
-namespace ZadElealm.Apis.Handlers.Category
+namespace ZadElealm.Apis.Handlers.CategoryHandler
 {
     public class GetCategoriesQueryHandler : BaseQueryHandler<GetCategoriesQuery, ApiResponse>
     {
@@ -24,10 +22,10 @@ namespace ZadElealm.Apis.Handlers.Category
         {
             var mappedCategories = await _cache.GetOrCreateAsync(
                 CatalogCache.CategoriesKey,
-                async _ =>
+                async token =>
                 {
                     var categories = await _unitOfWork.Repository<ZadElealm.Core.Models.Category>()
-                        .GetAllWithNoTrackingAsync();
+                        .GetAllWithNoTrackingAsync(token);
                     return categories.ToDtos();
                 },
                 CatalogCache.CategoriesOptions,

@@ -1,7 +1,7 @@
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
-using ZadElealm.Apis.Extentions;
+using ZadElealm.Apis.Extensions;
 
 public class Program
 {

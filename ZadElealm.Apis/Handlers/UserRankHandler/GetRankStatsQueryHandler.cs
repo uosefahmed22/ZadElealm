@@ -1,11 +1,10 @@
-using MediatR;
 using ZadElealm.Apis.Quaries.UserRankquery;
 using ZadElealm.Core.Enums;
 using ZadElealm.Core.Repositories;
 
 namespace ZadElealm.Apis.Handlers.UserRankHandler
 {
-    public class GetRankStatsQueryHandler : IRequestHandler<GetRankStatsQuery, Dictionary<UserRankEnum, int>>
+    public class GetRankStatsQueryHandler : BaseQueryHandler<GetRankStatsQuery, Dictionary<UserRankEnum, int>>
     {
         private readonly IUserRankReadRepository _userRankReadRepository;
 
@@ -14,7 +13,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
             _userRankReadRepository = userRankReadRepository;
         }
 
-        public async Task<Dictionary<UserRankEnum, int>> Handle(
+        public override async Task<Dictionary<UserRankEnum, int>> Handle(
             GetRankStatsQuery request,
             CancellationToken cancellationToken)
         {

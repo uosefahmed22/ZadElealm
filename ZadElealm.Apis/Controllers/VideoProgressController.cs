@@ -1,35 +1,32 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 using ZadElealm.Apis.Commands.VideoProgressCommands;
 using ZadElealm.Apis.Dtos;
 using ZadElealm.Apis.Dtos.Auth;
 using ZadElealm.Apis.Dtos.DtosCourse;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.VideoProgressQueries;
-using ZadElealm.Core.Models.Identity;
+using ZadElealm.Apis.Security;
 
 namespace ZadElealm.Apis.Controllers
 {
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
     public class VideoProgressController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
 
-        public VideoProgressController(IMediator mediator,UserManager<AppUser> userManager)
+        public VideoProgressController(IMediator mediator,CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("update")]
         public async Task<ActionResult<VideoProgressDto>> UpdateProgress([FromBody] UpdateProgressRequest request)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null) {
                 return BadRequest(new ApiResponse(400, "User not found"));
             }
@@ -42,15 +39,13 @@ namespace ZadElealm.Apis.Controllers
             };
 
             var result = await _mediator.Send(command);
-            return StatusCode(result.StatusCode, result);
+            return Respond(result);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("course/{courseId}")]
-        public async Task<ActionResult<CourseProgressDto>> GetCourseProgress(int courseId)
+        public async Task<ActionResult<CourseProgressDto>> GetCourseProgress(int courseId, CancellationToken cancellationToken)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
             {
                 return BadRequest(new ApiResponse(400, "User not found"));
@@ -62,18 +57,16 @@ namespace ZadElealm.Apis.Controllers
                 CourseId = courseId
             };
 
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
             return result.StatusCode == StatusCodes.Status200OK
                 ? Ok(result.Data)
-                : StatusCode(result.StatusCode, result);
+                : Respond(result);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("check-eligibility/{courseId}")]
-        public async Task<ActionResult<EligibilityResponse>> CheckQuizEligibility(int courseId)
+        public async Task<ActionResult<EligibilityResponse>> CheckQuizEligibility(int courseId, CancellationToken cancellationToken)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
             {
                 return BadRequest(new ApiResponse(400, "User not found"));
@@ -85,18 +78,16 @@ namespace ZadElealm.Apis.Controllers
                 CourseId = courseId
             };
 
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
             return result.StatusCode == StatusCodes.Status200OK
                 ? Ok(result.Data)
-                : StatusCode(result.StatusCode, result);
+                : Respond(result);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("video/{videoId}")]
-        public async Task<ActionResult<VideoProgressDto>> GetVideoProgress(int videoId)
+        public async Task<ActionResult<VideoProgressDto>> GetVideoProgress(int videoId, CancellationToken cancellationToken)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
             {
                 return BadRequest(new ApiResponse(400, "User not found"));
@@ -108,11 +99,11 @@ namespace ZadElealm.Apis.Controllers
                 VideoId = videoId
             };
 
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
 
             return result.StatusCode == StatusCodes.Status200OK
                 ? Ok(result.Data)
-                : StatusCode(result.StatusCode, result);
+                : Respond(result);
         }
     }
 }

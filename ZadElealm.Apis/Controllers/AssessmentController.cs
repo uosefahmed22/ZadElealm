@@ -1,11 +1,11 @@
-using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using ZadElealm.Apis.Commands.AssessmentCommands;
+using ZadElealm.Apis.Quaries.AssessmentQueries;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Errors;
-using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Service;
 using ZadElealm.Core.ServiceDto;
 
 namespace ZadElealm.Apis.Controllers;
@@ -13,37 +13,39 @@ namespace ZadElealm.Apis.Controllers;
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
 public sealed class AssessmentController : ApiBaseController
 {
-    private readonly IAssessmentService _assessmentService;
-    private readonly UserManager<AppUser> _userManager;
+    private readonly IMediator _mediator;
+    private readonly CurrentUserProvider _currentUser;
 
-    public AssessmentController(
-        IAssessmentService assessmentService,
-        UserManager<AppUser> userManager)
+    public AssessmentController(IMediator mediator, CurrentUserProvider currentUser)
     {
-        _assessmentService = assessmentService;
-        _userManager = userManager;
+        _mediator = mediator;
+        _currentUser = currentUser;
     }
 
     [HttpGet]
-    public async Task<ActionResult<ApiResponse>> GetAvailable()
+    public async Task<ActionResult<ApiResponse>> GetAvailable(CancellationToken cancellationToken)
     {
-        var user = await GetCurrentUserAsync();
+        var user = await _currentUser.FindAsync(User);
         if (user == null)
-            return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            return UserNotFound();
 
-        var response = await _assessmentService.GetAvailableAssessmentsAsync(user.Id);
-        return StatusCode(response.StatusCode, response);
+        var query = new GetAvailableAssessmentsQuery(user.Id);
+        var response = await _mediator.Send(query, cancellationToken);
+
+        return Respond(response);
     }
 
     [HttpGet("{assessmentId:int}")]
     public async Task<ActionResult<ApiResponse>> GetAssessment(int assessmentId)
     {
-        var user = await GetCurrentUserAsync();
+        var user = await _currentUser.FindAsync(User);
         if (user == null)
-            return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            return UserNotFound();
 
-        var response = await _assessmentService.GetAssessmentAsync(user.Id, assessmentId);
-        return StatusCode(response.StatusCode, response);
+        var query = new GetAssessmentQuery(user.Id, assessmentId);
+        var response = await _mediator.Send(query);
+
+        return Respond(response);
     }
 
     [HttpPost("{assessmentId:int}/submit")]
@@ -51,18 +53,13 @@ public sealed class AssessmentController : ApiBaseController
         int assessmentId,
         [FromBody] AssessmentSubmissionDto submission)
     {
-        var user = await GetCurrentUserAsync();
+        var user = await _currentUser.FindAsync(User);
         if (user == null)
-            return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            return UserNotFound();
 
-        var response = await _assessmentService
-            .SubmitAssessmentAsync(user.Id, assessmentId, submission);
-        return StatusCode(response.StatusCode, response);
-    }
+        var command = new SubmitAssessmentCommand(user.Id, assessmentId, submission);
+        var response = await _mediator.Send(command);
 
-    private async Task<AppUser?> GetCurrentUserAsync()
-    {
-        var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-        return string.IsNullOrWhiteSpace(email) ? null : await _userManager.FindByEmailAsync(email);
+        return Respond(response);
     }
 }

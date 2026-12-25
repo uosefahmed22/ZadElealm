@@ -1,30 +1,25 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using System.Net;
-using System.Text;
-using ZadElealm.Apis.Commands.Auth;
+using ZadElealm.Apis.Accounts;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Service;
 
-namespace ZadElealm.Apis.Handlers.Auth
+namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class ResendConfirmationEmailCommandHandler : BaseCommandHandler<ResendConfirmationEmailCommand, ApiResponse>
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly ISendEmailService _sendEmailService;
+        private readonly ConfirmationEmailSender _confirmationEmail;
         private readonly EmailRateLimiter _rateLimiter;
-        private readonly IConfiguration _configuration;
 
         public ResendConfirmationEmailCommandHandler(
             UserManager<AppUser> userManager,
-            ISendEmailService sendEmailService,
-            IConfiguration configuration)
+            ConfirmationEmailSender confirmationEmail)
         {
             _userManager = userManager;
-            _sendEmailService = sendEmailService;
+            _confirmationEmail = confirmationEmail;
             _rateLimiter = new EmailRateLimiter();
-            _configuration = configuration;
         }
 
         public override async Task<ApiResponse> Handle(ResendConfirmationEmailCommand request, CancellationToken cancellationToken)
@@ -54,17 +49,11 @@ namespace ZadElealm.Apis.Handlers.Auth
                 return new ApiResponse(429, waitMessage);
             }
 
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var callbackUrl = GenerateCallBackUrl(token, user.Id);
-
-            var emailResult = await _sendEmailService.SendEmailAsync(new EmailMessage
-            {
-                To = user.Email,
-                Subject = "تأكيد البريد الإلكتروني",
-                Body = AccountEmailTemplates.ConfirmationReminder(user.DisplayName, callbackUrl)
-            }, cancellationToken);
-
-            if (emailResult.StatusCode != 200)
+            var emailSent = await _confirmationEmail.SendAsync(
+                user,
+                AccountEmailTemplates.ConfirmationReminder,
+                cancellationToken);
+            if (!emailSent)
             {
                 return new ApiResponse(503, "تعذر إرسال رسالة التأكيد حاليًا، حاول مرة أخرى لاحقًا");
             }
@@ -72,20 +61,6 @@ namespace ZadElealm.Apis.Handlers.Auth
             _rateLimiter.RecordAttempt(request.Email);
 
             return new ApiResponse(200, "تم إرسال رسالة التأكيد بنجاح");
-        }
-
-        private string GenerateCallBackUrl(string token, string userId)
-        {
-            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(userId))
-            {
-                return string.Empty;
-            }
-
-            var encodedToken = Convert.ToBase64String(Encoding.UTF8.GetBytes(token));
-            var encodedUserId = WebUtility.UrlEncode(userId);
-
-            var apiBaseUrl = _configuration["BaseUrl"] ?? "https://zadelealm.runasp.net";
-            return AuthUrlBuilder.BuildConfirmEmailUrl(apiBaseUrl, encodedUserId, encodedToken);
         }
     }
 }

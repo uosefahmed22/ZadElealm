@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
-using ZadElealm.Apis.Middlwares;
+using ZadElealm.Apis.Middlewares;
 
 namespace ZadElealm.UnitTests.Middleware;
 

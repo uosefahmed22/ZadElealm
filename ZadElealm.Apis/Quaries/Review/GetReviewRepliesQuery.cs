@@ -1,5 +1,4 @@
-﻿using MediatR;
-using ZadElealm.Core.Errors;
+﻿using ZadElealm.Core.Errors;
 
 namespace ZadElealm.Apis.Quaries.Review
 {

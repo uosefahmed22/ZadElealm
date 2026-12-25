@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ZadElealm.Core.Specifications.Quiz
+﻿namespace ZadElealm.Core.Specifications.Quiz
 {
     public class QuizWithCourseSpecification : BaseSpecification<Core.Models.Quiz>
     {

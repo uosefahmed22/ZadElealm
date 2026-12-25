@@ -1,19 +1,16 @@
-using System.Security.Cryptography;
-using System.Text;
 using ZadElealm.Core.Enums;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Models;
-using ZadElealm.Core.Policies;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Core.Service;
 using ZadElealm.Core.ServiceDto;
 using ZadElealm.Core.Specifications.Assessment;
+using ZadElealm.Service.Assessments;
 
 namespace ZadElealm.Service.AppServices;
 
 public sealed class AssessmentService : IAssessmentService
 {
-    private static readonly TimeSpan SubmissionGracePeriod = TimeSpan.FromSeconds(30);
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEnrollmentReadRepository _enrollmentReadRepository;
     private readonly ICertificateService _certificateService;
@@ -34,16 +31,18 @@ public sealed class AssessmentService : IAssessmentService
         _certificateFileStorage = certificateFileStorage;
     }
 
-    public async Task<ApiDataResponse> GetAvailableAssessmentsAsync(string userId)
+    public async Task<ApiDataResponse> GetAvailableAssessmentsAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(userId))
             return new ApiDataResponse(400, null, "بيانات المستخدم غير صالحة");
 
         var assessments = await _unitOfWork.Repository<Assessment>()
-            .GetAllWithSpecNoTrackingAsync(new ActiveAssessmentsSpecification());
+            .GetAllWithSpecNoTrackingAsync(new ActiveAssessmentsSpecification(), cancellationToken);
         var progresses = await _unitOfWork.Repository<AssessmentProgress>()
-            .GetAllWithSpecNoTrackingAsync(new AssessmentProgressSpecification(userId));
-        var eligibleCategoryIds = await GetEligibleCategoryIdsAsync(userId);
+            .GetAllWithSpecNoTrackingAsync(new AssessmentProgressSpecification(userId), cancellationToken);
+        var eligibleCategoryIds = await GetEligibleCategoryIdsAsync(userId, cancellationToken);
         var progressByAssessment = progresses.ToDictionary(x => x.AssessmentId);
 
         var result = assessments.Select(assessment =>
@@ -75,42 +74,119 @@ public sealed class AssessmentService : IAssessmentService
         if (progress?.IsCompleted == true)
             return new ApiDataResponse(409, null, "تم اجتياز الاختبار مسبقًا");
 
-        var form = SelectForm(assessment!, userId, progress?.AssessmentFormId);
+        var form = AssessmentFormSelector.Select(assessment!, userId, progress?.AssessmentFormId);
         if (form == null)
             return new ApiDataResponse(409, null, "لا يوجد نموذج متاح للاختبار حاليًا");
 
+        progress = await OpenAttemptAsync(progress, assessment!, form, userId);
+
+        return new ApiDataResponse(200, BuildStudentView(assessment!, form, progress));
+    }
+
+    public async Task<ApiDataResponse> SubmitAssessmentAsync(
+        string userId,
+        int assessmentId,
+        AssessmentSubmissionDto submission)
+    {
+        if (submission?.StudentAnswers == null)
+            return new ApiDataResponse(400, null, "إجابات الاختبار مطلوبة");
+
+        var (assessment, error) = await LoadEligibleAssessmentAsync(userId, assessmentId);
+        if (error != null)
+            return error;
+
+        var existingProgress = await GetProgressAsync(userId, assessmentId);
+        var attemptError = AssessmentAttemptRules.ValidateSubmission(existingProgress, DateTime.UtcNow);
+        if (attemptError != null)
+            return attemptError;
+
+        var form = AssessmentFormSelector.Select(assessment!, userId, existingProgress!.AssessmentFormId);
+        if (form == null)
+            return new ApiDataResponse(409, null, "لا يوجد نموذج متاح للاختبار حاليًا");
+
+        var validationError = AssessmentGrader.ValidateAnswers(form, submission.StudentAnswers);
+        if (validationError != null)
+            return validationError;
+
+        var grade = AssessmentGrader.Grade(
+            form,
+            submission.StudentAnswers,
+            assessment!.PassingScore);
+
+        await _unitOfWork.BeginTransactionAsync();
+        string? generatedCertificateFile = null;
+        try
+        {
+            await SaveSubmissionAsync(existingProgress, form.Id, grade);
+
+            if (grade.IsCompleted)
+            {
+                var artifacts = await CreateCompletionArtifactsAsync(
+                    userId,
+                    assessmentId,
+                    assessment.Name);
+                generatedCertificateFile = artifacts.CertificateFileName;
+                if (artifacts.Error != null)
+                {
+                    _certificateFileStorage.DeletePrivateFileIfExists(generatedCertificateFile);
+                    return await RollbackAsync(artifacts.Error);
+                }
+            }
+
+            await _unitOfWork.CommitTransactionAsync();
+            return BuildSubmissionResponse(assessment.Name, existingProgress, grade);
+        }
+        catch
+        {
+            _certificateFileStorage.DeletePrivateFileIfExists(generatedCertificateFile);
+            await _unitOfWork.RollbackTransactionAsync();
+            return new ApiDataResponse(500, null, "حدث خطأ أثناء حفظ نتيجة الاختبار");
+        }
+    }
+
+    // Resumes the open attempt, or starts one when there is none or the last one is over.
+    private async Task<AssessmentProgress> OpenAttemptAsync(
+        AssessmentProgress? progress,
+        Assessment assessment,
+        AssessmentForm form,
+        string userId)
+    {
         var now = DateTime.UtcNow;
         if (progress == null)
         {
             progress = new AssessmentProgress
             {
                 AppUserId = userId,
-                AssessmentId = assessmentId,
+                AssessmentId = assessment.Id,
                 AssessmentFormId = form.Id,
                 Score = 0,
                 AttemptStartedAtUtc = now,
-                AttemptExpiresAtUtc = now.AddMinutes(assessment!.DurationMinutes),
+                AttemptExpiresAtUtc = now.AddMinutes(assessment.DurationMinutes),
                 CreatedAt = now
             };
             await _unitOfWork.Repository<AssessmentProgress>().AddAsync(progress);
             await _unitOfWork.Complete();
         }
-        else if (progress.AttemptStartedAtUtc == null ||
-                 progress.AttemptExpiresAtUtc == null ||
-                 progress.AttemptSubmittedAtUtc != null ||
-                 progress.AttemptExpiresAtUtc <= now)
+        else if (AssessmentAttemptRules.NeedsRestart(progress, now))
         {
             progress.AssessmentFormId = form.Id;
             progress.AttemptStartedAtUtc = now;
-            progress.AttemptExpiresAtUtc = now.AddMinutes(assessment!.DurationMinutes);
+            progress.AttemptExpiresAtUtc = now.AddMinutes(assessment.DurationMinutes);
             progress.AttemptSubmittedAtUtc = null;
             _unitOfWork.Repository<AssessmentProgress>().Update(progress);
             await _unitOfWork.Complete();
         }
 
-        var dto = new AssessmentDto
+        return progress;
+    }
+
+    private static AssessmentDto BuildStudentView(
+        Assessment assessment,
+        AssessmentForm form,
+        AssessmentProgress progress)
+        => new()
         {
-            Id = assessment!.Id,
+            Id = assessment.Id,
             Name = assessment.Name,
             Description = assessment.Description,
             PassingScore = assessment.PassingScore,
@@ -133,112 +209,14 @@ public sealed class AssessmentService : IAssessmentService
                 }).ToList()
         };
 
-        return new ApiDataResponse(200, dto);
-    }
-
-    public async Task<ApiDataResponse> SubmitAssessmentAsync(
-        string userId,
-        int assessmentId,
-        AssessmentSubmissionDto submission)
-    {
-        if (submission?.StudentAnswers == null)
-            return new ApiDataResponse(400, null, "إجابات الاختبار مطلوبة");
-
-        var (assessment, error) = await LoadEligibleAssessmentAsync(userId, assessmentId);
-        if (error != null)
-            return error;
-
-        var existingProgress = await GetProgressAsync(userId, assessmentId);
-        var attemptError = ValidateAttempt(existingProgress, DateTime.UtcNow);
-        if (attemptError != null)
-            return attemptError;
-
-        var form = SelectForm(assessment!, userId, existingProgress!.AssessmentFormId);
-        if (form == null)
-            return new ApiDataResponse(409, null, "لا يوجد نموذج متاح للاختبار حاليًا");
-
-        var validationError = ValidateAnswers(form, submission.StudentAnswers);
-        if (validationError != null)
-            return validationError;
-
-        var calculation = CalculateResult(
-            form,
-            submission.StudentAnswers,
-            assessment!.PassingScore);
-
-        await _unitOfWork.BeginTransactionAsync();
-        string? generatedCertificateFile = null;
-        try
-        {
-            await SaveSubmissionAsync(existingProgress, form.Id, calculation);
-
-            if (calculation.IsCompleted)
-            {
-                var artifacts = await CreateCompletionArtifactsAsync(
-                    userId,
-                    assessmentId,
-                    assessment.Name);
-                generatedCertificateFile = artifacts.CertificateFileName;
-                if (artifacts.Error != null)
-                {
-                    _certificateFileStorage.DeletePrivateFileIfExists(generatedCertificateFile);
-                    return await RollbackAsync(artifacts.Error);
-                }
-            }
-
-            await _unitOfWork.CommitTransactionAsync();
-            return BuildSubmissionResponse(assessment.Name, existingProgress, calculation);
-        }
-        catch
-        {
-            _certificateFileStorage.DeletePrivateFileIfExists(generatedCertificateFile);
-            await _unitOfWork.RollbackTransactionAsync();
-            return new ApiDataResponse(500, null, "حدث خطأ أثناء حفظ نتيجة الاختبار");
-        }
-    }
-
-    private static ApiDataResponse? ValidateAttempt(
-        AssessmentProgress? progress,
-        DateTime nowUtc)
-    {
-        if (progress?.IsCompleted == true)
-            return new ApiDataResponse(409, null, "تم اجتياز الاختبار مسبقًا");
-        if (progress?.AttemptStartedAtUtc == null || progress.AttemptExpiresAtUtc == null)
-            return new ApiDataResponse(409, null, "ابدأ الاختبار أولًا قبل إرسال الإجابات");
-        if (progress.AttemptSubmittedAtUtc != null)
-            return new ApiDataResponse(409, null, "تم تسليم هذه المحاولة بالفعل");
-        if (nowUtc > progress.AttemptExpiresAtUtc.Value.Add(SubmissionGracePeriod))
-            return new ApiDataResponse(409, null, "انتهى وقت المحاولة. افتح الاختبار لبدء محاولة جديدة");
-
-        return null;
-    }
-
-    private static AssessmentCalculation CalculateResult(
-        AssessmentForm form,
-        IReadOnlyList<StudentAnswerDto> answers,
-        int passingScore)
-    {
-        var answersByQuestion = answers.ToDictionary(answer => answer.QuestionId);
-        var correctAnswers = form.Questions.Count(question =>
-            answersByQuestion.TryGetValue(question.Id, out var answer) &&
-            question.Choices.Any(choice => choice.Id == answer.ChoiceId && choice.IsCorrect));
-        var score = (correctAnswers * 100) / form.Questions.Count;
-
-        return new AssessmentCalculation(
-            score,
-            score >= passingScore,
-            form.Questions.Count,
-            correctAnswers);
-    }
-
     private async Task SaveSubmissionAsync(
         AssessmentProgress progress,
         int formId,
-        AssessmentCalculation calculation)
+        AssessmentGrade grade)
     {
         progress.AssessmentFormId = formId;
-        progress.Score = Math.Max(progress.Score, calculation.Score);
-        progress.IsCompleted = progress.IsCompleted || calculation.IsCompleted;
+        progress.Score = Math.Max(progress.Score, grade.Score);
+        progress.IsCompleted = progress.IsCompleted || grade.IsCompleted;
         progress.AttemptSubmittedAtUtc = DateTime.UtcNow;
         _unitOfWork.Repository<AssessmentProgress>().Update(progress);
         await _unitOfWork.Complete();
@@ -298,16 +276,16 @@ public sealed class AssessmentService : IAssessmentService
     private static ApiDataResponse BuildSubmissionResponse(
         string assessmentName,
         AssessmentProgress progress,
-        AssessmentCalculation calculation)
+        AssessmentGrade grade)
         => new(200, new AssessmentResultDto
         {
             AssessmentName = assessmentName,
-            Score = calculation.Score,
-            IsCompleted = calculation.IsCompleted,
-            TotalQuestions = calculation.TotalQuestions,
-            CorrectAnswers = calculation.CorrectAnswers,
+            Score = grade.Score,
+            IsCompleted = grade.IsCompleted,
+            TotalQuestions = grade.TotalQuestions,
+            CorrectAnswers = grade.CorrectAnswers,
             Date = progress.AttemptSubmittedAtUtc!.Value
-        }, calculation.IsCompleted
+        }, grade.IsCompleted
             ? "تهانينا! لقد اجتزت الاختبار بنجاح"
             : "تم تسليم الاختبار");
 
@@ -329,72 +307,18 @@ public sealed class AssessmentService : IAssessmentService
             : (assessment, null);
     }
 
-    private async Task<HashSet<int>> GetEligibleCategoryIdsAsync(string userId)
+    private async Task<HashSet<int>> GetEligibleCategoryIdsAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
     {
         var categoryIds = await _enrollmentReadRepository
-            .GetCompletedCourseCategoryIdsAsync(userId);
+            .GetCompletedCourseCategoryIdsAsync(userId, cancellationToken);
         return categoryIds.ToHashSet();
     }
 
     private async Task<AssessmentProgress?> GetProgressAsync(string userId, int assessmentId)
         => await _unitOfWork.Repository<AssessmentProgress>()
             .GetEntityWithSpecAsync(new AssessmentProgressSpecification(userId, assessmentId));
-
-    private static AssessmentForm? SelectForm(
-        Assessment assessment,
-        string userId,
-        int? preferredFormId = null)
-    {
-        var forms = assessment.Forms
-            .Where(form => form.IsActive &&
-                form.Questions.Count > 0 &&
-                form.Questions.All(question =>
-                    question.Choices.Count >= 2 && question.Choices.Count(choice => choice.IsCorrect) == 1))
-            .OrderBy(form => form.Id)
-            .ToList();
-        if (forms.Count == 0)
-            return null;
-
-        var preferredForm = preferredFormId.HasValue
-            ? forms.FirstOrDefault(form => form.Id == preferredFormId.Value)
-            : null;
-        if (preferredForm != null)
-            return preferredForm;
-
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{assessment.Id}:{userId}"));
-        var index = (int)(BitConverter.ToUInt32(hash, 0) % (uint)forms.Count);
-        return forms[index];
-    }
-
-    private static ApiDataResponse? ValidateAnswers(
-        AssessmentForm form,
-        IReadOnlyList<StudentAnswerDto> answers)
-    {
-        if (answers.Count > form.Questions.Count ||
-            answers.Any(answer => answer.QuestionId <= 0 || answer.ChoiceId <= 0) ||
-            answers.Select(answer => answer.QuestionId).Distinct().Count() != answers.Count)
-        {
-            return new ApiDataResponse(400, null, "إجابات الاختبار غير صالحة");
-        }
-
-        var questions = form.Questions.ToDictionary(question => question.Id);
-        foreach (var answer in answers)
-        {
-            if (!questions.TryGetValue(answer.QuestionId, out var question) ||
-                question.Choices.All(choice => choice.Id != answer.ChoiceId))
-            {
-                return new ApiDataResponse(400, null, "إحدى الإجابات لا تنتمي إلى هذا الاختبار");
-            }
-        }
-
-        return null;
-    }
-
-    private sealed record AssessmentCalculation(
-        int Score,
-        bool IsCompleted,
-        int TotalQuestions,
-        int CorrectAnswers);
 
     private sealed record CompletionArtifactsResult(
         ApiDataResponse? Error,

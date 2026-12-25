@@ -3,7 +3,6 @@ using Xunit;
 using ZadElealm.Apis.Handlers.UserRankHandler;
 using ZadElealm.Apis.Quaries.UserRankquery;
 using ZadElealm.Core.Enums;
-using ZadElealm.Core.Models;
 using ZadElealm.Core.Repositories;
 
 namespace ZadElealm.UnitTests.Handlers;

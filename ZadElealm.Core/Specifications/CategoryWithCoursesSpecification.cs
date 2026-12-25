@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using ZadElealm.Core.Models;
-using ZadElealm.Core.Specifications.Course;
+﻿using ZadElealm.Core.Specifications.Course;
 
 namespace ZadElealm.Core.Specifications
 {

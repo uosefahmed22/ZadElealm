@@ -4,7 +4,7 @@ using ZadElealm.Apis.Quaries.Auth;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Service;
 
-namespace ZadElealm.Apis.Handlers.Auth
+namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class GetCurrentUserQueryHandler : BaseQueryHandler<GetCurrentUserQuery, ApiResponse>
     {

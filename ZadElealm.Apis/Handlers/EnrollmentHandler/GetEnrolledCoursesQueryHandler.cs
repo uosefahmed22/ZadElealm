@@ -1,4 +1,3 @@
-using ZadElealm.Apis.Dtos;
 using ZadElealm.Apis.Dtos.DtosCategory;
 using ZadElealm.Apis.Dtos.DtosCourse;
 using ZadElealm.Core.Errors;
@@ -7,7 +6,7 @@ using ZadElealm.Apis.Quaries.EnrollmentQuery;
 using ZadElealm.Core.Repositories;
 using ZadElealm.Core.ServiceDto;
 
-namespace ZadElealm.Apis.Handlers.EnrollentHandler
+namespace ZadElealm.Apis.Handlers.EnrollmentHandler
 {
     public class GetEnrolledCoursesQueryHandler : BaseQueryHandler<GetEnrolledCoursesQuery, ApiResponse>
     {

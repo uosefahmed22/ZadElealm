@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace ZadElealm.Apis.Middlwares
+namespace ZadElealm.Apis.Middlewares
 {
     public class SwaggerBasicAuthMiddleware
     {

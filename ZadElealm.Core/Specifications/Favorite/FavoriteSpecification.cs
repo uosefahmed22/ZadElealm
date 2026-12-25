@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using ZadElealm.Core.Models;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace ZadElealm.Core.Specifications.Favorite
 {

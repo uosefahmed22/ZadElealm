@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using ZadElealm.Apis.Dtos;
-using ZadElealm.Apis.Dtos.DtosCategory;
 using ZadElealm.Apis.Dtos.DtosCourse;
 using ZadElealm.Core.Models;
 

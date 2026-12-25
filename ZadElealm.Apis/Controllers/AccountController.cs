@@ -1,34 +1,26 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Components.Forms;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
-using ZadElealm.Apis.Commands.Auth;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Apis.Dtos.Auth;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Auth;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Service;
 
 namespace ZadElealm.Apis.Controllers
 {
     public class AccountController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
-        private readonly IImageService _imageService;
+        private readonly CurrentUserProvider _currentUser;
 
-        public AccountController(IMediator mediator, UserManager<AppUser> userManager, IImageService imageService)
+        public AccountController(IMediator mediator, CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
-            _imageService = imageService;
+            _currentUser = currentUser;
         }
         [HttpPost("login")]
         public async Task<ActionResult<UserDTO>> Login(LoginDTO loginDTO)
@@ -36,7 +28,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new LoginCommand(loginDTO);
             var result = await _mediator.Send(command);
 
-            return StatusCode(result.StatusCode, result);
+            return Respond(result);
         }
 
         [HttpPost("register")]
@@ -45,110 +37,103 @@ namespace ZadElealm.Apis.Controllers
             var command = new RegisterCommand(registerDTO);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpGet("current-user")]
         public async Task<ActionResult<ApiResponse>> GetCurrentUser()
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetCurrentUserQuery(user.Id);
             var response = await _mediator.Send(query);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpPost("change-password")]
         public async Task<ActionResult<ApiResponse>> ChangePassword(ChangePasswordDTO changePasswordDTO)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            if (string.IsNullOrEmpty(email))
-                 return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            if (string.IsNullOrEmpty(CurrentUserEmail))
+                return UserNotFound();
 
-            var command = new ChangePasswordCommand(email, changePasswordDTO);
+            var command = new ChangePasswordCommand(CurrentUserEmail, changePasswordDTO);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpPost("update-profile-image")]
         public async Task<ActionResult<ApiResponse>> UpdateProfileImage(IFormFile? file)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new UpdateProfileImageCommand(user.Id, file);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("get-User-Profile")]
         public async Task<ActionResult<ApiResponse>> GetProfile()
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetUserProfileQuery(user.Id);
             var response = await _mediator.Send(query);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("send-email-otp")]
         public async Task<ActionResult<ApiResponse>> SendEmailOtp([FromBody] SendChangeEmailOtpDto sendChangeEmailOtpDto)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
-            var command = new SendChangeEmailOtpCommand(email, sendChangeEmailOtpDto.Password, sendChangeEmailOtpDto.NewEmail);
+            var command = new SendChangeEmailOtpCommand(CurrentUserEmail, sendChangeEmailOtpDto.Password, sendChangeEmailOtpDto.NewEmail);
             var response = await _mediator.Send(command);
            
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("update-email")]
         public async Task<ActionResult<ApiResponse>> UpdateEmail([FromBody] UpdateEmailDto request)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new UpdateEmailCommand(user.Id, request.NewEmail, request.Token);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
        
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("update-profile")]
         public async Task<ActionResult<ApiResponse>> UpdateProfile([FromBody] UpdateProfileDto request)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            if (string.IsNullOrEmpty(email))
-                 return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            if (string.IsNullOrEmpty(CurrentUserEmail))
+                return UserNotFound();
 
-            var command = new UpdateProfileCommand(request.DisplayName, request.PhoneNumber, email);
+            var command = new UpdateProfileCommand(request.DisplayName, request.PhoneNumber, CurrentUserEmail);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [HttpPost("forget-password")]
@@ -157,21 +142,20 @@ namespace ZadElealm.Apis.Controllers
             var command = new ForgetPasswordCommand(email);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpDelete("delete-account")]
         public async Task<ActionResult<ApiResponse>> DeleteAccount([FromBody] DeleteAccountDto request)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            if (string.IsNullOrEmpty(email))
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            if (string.IsNullOrEmpty(CurrentUserEmail))
+                return UserNotFound();
 
-            var command = new DeleteAccountCommand(email, request.Password);
+            var command = new DeleteAccountCommand(CurrentUserEmail, request.Password);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [HttpPost("verify-otp")]
@@ -180,7 +164,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new VerifyOtpCommand(email, otp);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [HttpPost("reset-password")]
@@ -189,7 +173,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new ResetPasswordCommand(resetPasswordDTO);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [HttpPost("resend-confirmation-email")]
@@ -198,7 +182,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new ResendConfirmationEmailCommand(email);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [HttpPost("refresh-token")]
@@ -207,7 +191,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new RefreshTokenCommand(tokenRequest);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
         [HttpPost("revoke-token")]
@@ -216,7 +200,7 @@ namespace ZadElealm.Apis.Controllers
             var command = new RevokeTokenCommand(tokenRequest);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
        
         [HttpGet("confirm-email")]
@@ -228,7 +212,7 @@ namespace ZadElealm.Apis.Controllers
             if (response.StatusCode == 200 && response.Message != null)
                 return Redirect(response.Message);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
     }
 }

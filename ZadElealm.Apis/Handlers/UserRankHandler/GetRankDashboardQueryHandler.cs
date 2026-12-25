@@ -1,4 +1,3 @@
-using MediatR;
 using ZadElealm.Apis.Dtos;
 using ZadElealm.Apis.Quaries.UserRankquery;
 using ZadElealm.Core.Errors;
@@ -11,7 +10,7 @@ using ZadElealm.Core.Specifications.UserRank;
 namespace ZadElealm.Apis.Handlers.UserRankHandler
 {
     public sealed class GetRankDashboardQueryHandler
-        : IRequestHandler<GetRankDashboardQuery, ApiDataResponse>
+        : BaseQueryHandler<GetRankDashboardQuery, ApiDataResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserRankCalculator _rankCalculator;
@@ -24,7 +23,7 @@ namespace ZadElealm.Apis.Handlers.UserRankHandler
             _rankCalculator = rankCalculator;
         }
 
-        public async Task<ApiDataResponse> Handle(
+        public override async Task<ApiDataResponse> Handle(
             GetRankDashboardQuery request,
             CancellationToken cancellationToken)
         {

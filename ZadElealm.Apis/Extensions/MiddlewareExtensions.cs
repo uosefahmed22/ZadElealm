@@ -1,8 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using ZadElealm.Apis.Middlwares;
-using ZadElealm.Core.Models.Identity;
+﻿using Microsoft.EntityFrameworkCore;
+using ZadElealm.Apis.Middlewares;
 using ZadElealm.Repository.Data.Datbases;
 using ZadElealm.Repository.Data.SeedData;
 using Serilog;

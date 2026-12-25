@@ -1,8 +1,4 @@
 using ZadElealm.Core.Errors;
-using ZadElealm.Apis.Handlers;
-using ZadElealm.Core.ServiceDto;
-using ZadElealm.Core.Repositories;
-using ZadElealm.Core.Specifications;
 
 namespace ZadElealm.Apis.Quaries.Certificate
 {

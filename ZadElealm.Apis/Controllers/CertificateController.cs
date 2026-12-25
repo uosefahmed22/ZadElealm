@@ -1,67 +1,52 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Dtos;
 using ZadElealm.Apis.Quaries.Certificate;
-using ZadElealm.Core.Models;
-using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.ServiceDto;
-using ZadElealm.Core.Repositories;
-using ZadElealm.Core.Service;
-using ZadElealm.Core.Specifications;
-using ZadElealm.Service.AppServices;
+using ZadElealm.Apis.Security;
 
 namespace ZadElealm.Apis.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
     public class CertificateController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
 
-        public CertificateController(IMediator mediator, UserManager<AppUser> userManager)
+        public CertificateController(IMediator mediator, CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("user")]
-        public async Task<ActionResult<ApiResponse>> GetUserCertificates()
+        public async Task<ActionResult<ApiResponse>> GetUserCertificates(CancellationToken cancellationToken)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return Unauthorized(new ApiResponse(401));
 
             var query = new GetUserCertificatesQuery(user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet("{certificateId:int}/file")]
         public async Task<IActionResult> GetCertificateFile(
             int certificateId,
             CancellationToken cancellationToken)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
                 return Unauthorized(new ApiResponse(401));
 
             var query = new GetCertificateFileQuery(certificateId, user.Id);
             var response = await _mediator.Send(query, cancellationToken);
             if (response.StatusCode != StatusCodes.Status200OK)
-                return StatusCode(response.StatusCode, response);
+                return Respond(response);
 
             if (response is not ApiDataResponse { Data: CertificateFileDownloadDto file })
                 return StatusCode(

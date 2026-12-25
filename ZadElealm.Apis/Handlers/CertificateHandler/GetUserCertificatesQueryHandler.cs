@@ -2,8 +2,6 @@ using ZadElealm.Apis.Mappers;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Certificate;
 using ZadElealm.Core.Repositories;
-using ZadElealm.Core.ServiceDto;
-using ZadElealm.Core.Specifications;
 using ZadElealm.Core.Specifications.Certificate;
 
 namespace ZadElealm.Apis.Handlers.CertificateHandler
@@ -21,7 +19,7 @@ namespace ZadElealm.Apis.Handlers.CertificateHandler
         {
             var spec = new CertificateByUserAndQuizSpecification(request.UserId);
             var certificates = await _unitOfWork.Repository<Core.Models.Certificate>()
-                .GetAllWithSpecNoTrackingAsync(spec);
+                .GetAllWithSpecNoTrackingAsync(spec, cancellationToken);
 
             var certificateDtos = certificates.ToDtos();
 

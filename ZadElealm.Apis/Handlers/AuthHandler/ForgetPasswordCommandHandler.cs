@@ -1,11 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using ZadElealm.Apis.Commands.Auth;
+using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Helpers;
 using ZadElealm.Core.Models.Identity;
 using ZadElealm.Core.Service;
 
-namespace ZadElealm.Apis.Handlers.Auth
+namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class ForgetPasswordCommandHandler : BaseCommandHandler<ForgetPasswordCommand, ApiResponse>
     {

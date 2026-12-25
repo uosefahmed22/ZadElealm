@@ -1,27 +1,24 @@
-using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using ZadElealm.Apis.Commands.AchievementCommands;
+using ZadElealm.Apis.Quaries.AchievementQueries;
+using ZadElealm.Apis.Security;
 using ZadElealm.Core.Errors;
-using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Service;
-using ZadElealm.Core.ServiceDto;
 
 namespace ZadElealm.Apis.Controllers;
 
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
 public sealed class AchievementsController : ApiBaseController
 {
-    private readonly IAchievementService _achievementService;
-    private readonly UserManager<AppUser> _userManager;
+    private readonly IMediator _mediator;
+    private readonly CurrentUserProvider _currentUser;
 
-    public AchievementsController(
-        IAchievementService achievementService,
-        UserManager<AppUser> userManager)
+    public AchievementsController(IMediator mediator, CurrentUserProvider currentUser)
     {
-        _achievementService = achievementService;
-        _userManager = userManager;
+        _mediator = mediator;
+        _currentUser = currentUser;
     }
 
     [HttpGet("mine")]
@@ -29,12 +26,14 @@ public sealed class AchievementsController : ApiBaseController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiDataResponse>> GetMine(CancellationToken cancellationToken)
     {
-        var user = await GetCurrentUserAsync();
+        var user = await _currentUser.FindAsync(User);
         if (user == null)
-            return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            return UserNotFound();
 
-        var dashboard = await _achievementService.GetMineAsync(user.Id, cancellationToken);
-        return Ok(new ApiDataResponse(200, dashboard));
+        var query = new GetMyAchievementsQuery(user.Id);
+        var response = await _mediator.Send(query, cancellationToken);
+
+        return Respond(response);
     }
 
     [HttpPost("check-in")]
@@ -42,19 +41,13 @@ public sealed class AchievementsController : ApiBaseController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiDataResponse>> CheckIn(CancellationToken cancellationToken)
     {
-        var user = await GetCurrentUserAsync();
+        var user = await _currentUser.FindAsync(User);
         if (user == null)
-            return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+            return UserNotFound();
 
-        var dashboard = await _achievementService.CheckInAsync(user.Id, cancellationToken);
-        return Ok(new ApiDataResponse(200, dashboard));
-    }
+        var command = new CheckInCommand(user.Id);
+        var response = await _mediator.Send(command, cancellationToken);
 
-    private async Task<AppUser?> GetCurrentUserAsync()
-    {
-        var email = User.FindFirstValue(ClaimTypes.Email);
-        return string.IsNullOrWhiteSpace(email)
-            ? null
-            : await _userManager.FindByEmailAsync(email);
+        return Respond(response);
     }
 }

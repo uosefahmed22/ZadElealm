@@ -1,8 +1,8 @@
-﻿using ZadElealm.Apis.Commands.Auth;
+﻿using ZadElealm.Apis.Commands.AuthCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Core.Service;
 
-namespace ZadElealm.Apis.Handlers.Auth
+namespace ZadElealm.Apis.Handlers.AuthHandler
 {
     public class RefreshTokenCommandHandler : BaseCommandHandler<RefreshTokenCommand, ApiResponse>
     {

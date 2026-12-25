@@ -1,84 +1,66 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
-using ZadElealm.Apis.Commands.FavoriteCommand;
-using ZadElealm.Apis.Dtos;
+using ZadElealm.Apis.Commands.FavoriteCommands;
 using ZadElealm.Core.Errors;
 using ZadElealm.Apis.Quaries.Favorite;
-using ZadElealm.Core.Models;
-using ZadElealm.Core.Models.Identity;
-using ZadElealm.Core.Repositories;
-using ZadElealm.Repository.Repositories;
+using ZadElealm.Apis.Security;
 
 namespace ZadElealm.Apis.Controllers
 {
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
     public class FavoriteController : ApiBaseController
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly CurrentUserProvider _currentUser;
 
-        public FavoriteController(IMediator mediator,UserManager<AppUser> userManager)
+        public FavoriteController(IMediator mediator,CurrentUserProvider currentUser)
         {
             _mediator = mediator;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpGet]
-        public async Task<ActionResult<ApiResponse>> GetFavorites()
+        public async Task<ActionResult<ApiResponse>> GetFavorites(CancellationToken cancellationToken)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(email))
+            if (string.IsNullOrWhiteSpace(CurrentUserEmail))
                 return Unauthorized(new ApiResponse(401, "المستخد غير موجود"));
 
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var query = new GetFavoriteCoursesQuery(user.Id);
-            var response = await _mediator.Send(query);
+            var response = await _mediator.Send(query, cancellationToken);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpPost("{courseId}")]
         public async Task<ActionResult<ApiResponse>> AddToFavorites(int courseId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(email))
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
-
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new AddFavoriteCourseCommand(user.Id, courseId);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "User")]
         [HttpDelete("{courseId}")]
         public async Task<ActionResult<ApiResponse>> RemoveFromFavorites(int courseId)
         {
-            var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(email))
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
-
-            var user = await _userManager.FindByEmailAsync(email);
+            var user = await _currentUser.FindAsync(User);
             if (user == null)
-                return Unauthorized(new ApiResponse(401, "المستخدم غير موجود"));
+                return UserNotFound();
 
             var command = new RemoveFavoriteCourseCommand(user.Id, courseId);
             var response = await _mediator.Send(command);
 
-            return StatusCode(response.StatusCode, response);
+            return Respond(response);
         }
     }
 }
