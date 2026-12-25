@@ -143,7 +143,7 @@
 
   .header-shell {
     display: grid;
-    grid-template-columns: minmax(15rem, 1fr) auto minmax(15rem, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   }
 
   .brand-link {
@@ -178,6 +178,11 @@
     justify-self: end;
     padding-block-start: 0;
     border-block-start: 0;
+  }
+
+  .nav-actions .zad-btn {
+    padding-inline: var(--space-4);
+    white-space: nowrap;
   }
 
   .brand-link {
