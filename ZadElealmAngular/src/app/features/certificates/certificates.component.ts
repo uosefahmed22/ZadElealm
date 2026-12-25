@@ -1,42 +1,33 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { normalizeApiError } from '../../core/api/api-error.utils';
-import { AssessmentApiService } from '../../core/assessments/assessment-api.service';
 import { CertificateDto } from '../../core/assessments/assessment.models';
 import { formatArabicDate } from '../../core/i18n/arabic-number-format.util';
+import { CertificatesStateService } from './certificates-state.service';
 
 @Component({
   selector: 'app-certificates',
   imports: [RouterLink],
+  providers: [CertificatesStateService],
   templateUrl: './certificates.component.html',
   styleUrl: './certificates.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CertificatesComponent implements OnInit {
-  private readonly api = inject(AssessmentApiService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly state = inject(CertificatesStateService);
 
-  readonly certificates = signal<readonly CertificateDto[]>([]);
-  readonly isLoading = signal(true);
-  readonly errorMessage = signal('');
-  readonly fileErrorMessage = signal('');
-  readonly pendingCertificateIds = signal<ReadonlySet<number>>(new Set());
+  readonly certificates = this.state.certificates;
+  readonly isLoading = this.state.loading.isLoading;
+  readonly errorMessage = this.state.loading.errorMessage;
+  readonly fileErrorMessage = this.state.fileErrorMessage;
+  readonly pendingCertificateIds = this.state.download.pendingKeys;
 
   ngOnInit(): void {
-    this.loadCertificates();
+    this.state.load();
   }
 
   retry(): void {
-    this.loadCertificates();
+    this.state.load();
   }
 
   formatArabicDate(value: string): string {
@@ -64,48 +55,13 @@ export class CertificatesComponent implements OnInit {
     }
 
     viewer.opener = null;
-    this.setCertificatePending(certificate.id, true);
-    this.fileErrorMessage.set('');
-
-    this.api
-      .downloadCertificate(certificate.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (pdf) => {
-          const objectUrl = URL.createObjectURL(pdf);
-          viewer.location.replace(objectUrl);
-          window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-          this.setCertificatePending(certificate.id, false);
-        },
-        error: (error: unknown) => {
-          viewer.close();
-          this.setCertificatePending(certificate.id, false);
-          this.fileErrorMessage.set(normalizeApiError(error).message);
-        },
-      });
-  }
-
-  private loadCertificates(): void {
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.api
-      .getCertificates()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          this.certificates.set(response.data);
-          this.isLoading.set(false);
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(normalizeApiError(error).message);
-          this.isLoading.set(false);
-        },
-      });
-  }
-
-  private setCertificatePending(certificateId: number, pending: boolean): void {
-    const nextIds = new Set(this.pendingCertificateIds());
-    pending ? nextIds.add(certificateId) : nextIds.delete(certificateId);
-    this.pendingCertificateIds.set(nextIds);
+    this.state.downloadFile(certificate.id, {
+      ready: (pdf) => {
+        const objectUrl = URL.createObjectURL(pdf);
+        viewer.location.replace(objectUrl);
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+      },
+      failed: () => viewer.close(),
+    });
   }
 }

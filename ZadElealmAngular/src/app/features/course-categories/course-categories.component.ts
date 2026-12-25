@@ -1,42 +1,33 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { normalizeApiError } from '../../core/api/api-error.utils';
-import { CatalogApiService } from '../../core/catalog/catalog-api.service';
 import { CategoryDto } from '../../core/catalog/catalog.models';
+import { CourseCategoriesStateService } from './course-categories-state.service';
 
 @Component({
   selector: 'app-course-categories',
   imports: [RouterLink],
+  providers: [CourseCategoriesStateService],
   templateUrl: './course-categories.component.html',
   styleUrl: './course-categories.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CourseCategoriesComponent implements OnInit {
-  private readonly catalogApi = inject(CatalogApiService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly state = inject(CourseCategoriesStateService);
 
-  readonly categories = signal<readonly CategoryDto[]>([]);
+  readonly categories = this.state.categories;
   readonly failedImageIds = signal<ReadonlySet<number>>(new Set());
-  readonly isLoading = signal(true);
-  readonly errorMessage = signal('');
+  readonly isLoading = this.state.loading.isLoading;
+  readonly errorMessage = this.state.loading.errorMessage;
   readonly skeletonCards = Array.from({ length: 6 });
   readonly fallbackImage = 'assets/brand/course-placeholder.svg';
 
   ngOnInit(): void {
-    this.loadCategories();
+    this.state.load();
   }
 
   retry(): void {
-    this.loadCategories();
+    this.state.load();
   }
 
   categoryImage(category: CategoryDto): string {
@@ -49,23 +40,5 @@ export class CourseCategoriesComponent implements OnInit {
 
   markImageFailed(categoryId: number): void {
     this.failedImageIds.update((ids) => new Set(ids).add(categoryId));
-  }
-
-  private loadCategories(): void {
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.catalogApi
-      .getCategories()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          this.categories.set(response.data);
-          this.isLoading.set(false);
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(normalizeApiError(error).message);
-          this.isLoading.set(false);
-        },
-      });
   }
 }

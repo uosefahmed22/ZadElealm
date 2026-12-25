@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
 
-import { normalizeApiError } from '../../core/api/api-error.utils';
+import { ActionState } from '../../core/requests/action-state';
 import { SupportApiService } from '../../core/support/support-api.service';
 import { ReportType, reportTypeOptions } from '../../core/support/support.models';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
@@ -18,10 +16,10 @@ import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 export class SupportComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly supportApi = inject(SupportApiService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly submission = new ActionState();
 
   readonly reportTypes = reportTypeOptions;
-  readonly isSubmitting = signal(false);
+  readonly isSubmitting = this.submission.isPending;
   readonly successMessage = signal('');
   readonly errorMessage = signal('');
 
@@ -37,29 +35,21 @@ export class SupportComponent {
       return;
     }
 
-    this.isSubmitting.set(true);
     this.successMessage.set('');
     this.errorMessage.set('');
     const value = this.form.getRawValue();
-    this.supportApi
-      .createReport({
-        reportType: value.reportType,
-        titleOfTheIssue: value.titleOfTheIssue.trim(),
-        description: value.description.trim(),
-      })
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.isSubmitting.set(false)),
-      )
-      .subscribe({
-        next: (response) => {
-          this.form.reset({ reportType: 'Technical', titleOfTheIssue: '', description: '' });
-          this.successMessage.set(response.message ?? 'تم إرسال البلاغ بنجاح.');
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(normalizeApiError(error).message);
-        },
-      });
+    const request = this.supportApi.createReport({
+      reportType: value.reportType,
+      titleOfTheIssue: value.titleOfTheIssue.trim(),
+      description: value.description.trim(),
+    });
+    this.submission.run('submit', request, {
+      success: (response) => {
+        this.form.reset({ reportType: 'Technical', titleOfTheIssue: '', description: '' });
+        this.successMessage.set(response.message ?? 'تم إرسال البلاغ بنجاح.');
+      },
+      failure: (error) => this.errorMessage.set(error.message),
+    });
   }
 
   titleError(): string {

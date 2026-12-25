@@ -10,27 +10,17 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
 
-import { normalizeApiError } from '../../core/api/api-error.utils';
 import { AchievementItem } from '../../core/achievements/achievement.models';
 import { AchievementStateService } from '../../core/achievements/achievement-state.service';
-import { AssessmentApiService } from '../../core/assessments/assessment-api.service';
-import { CertificateDto } from '../../core/assessments/assessment.models';
 import { AuthSessionService } from '../../core/auth/auth-session.service';
 import { CourseDto } from '../../core/catalog/catalog.models';
-import { EnrollmentApiService } from '../../core/enrollment/enrollment-api.service';
-import { FavoritesApiService } from '../../core/favorites/favorites-api.service';
-import { CourseProgressDto } from '../../core/learning/learning.models';
+import { EnrolledCourse } from '../../core/enrollment/enrollment.models';
 import { AchievementBadgeComponent } from '../../shared/components/achievement-badge/achievement-badge.component';
 import { CourseCardComponent } from '../../shared/components/course-card/course-card.component';
 import { ArabicNumberPipe } from '../../shared/pipes/arabic-number.pipe';
 import { ArabicDatePipe } from '../../shared/pipes/arabic-date.pipe';
-
-interface DashboardCourse {
-  course: CourseDto;
-  progress: CourseProgressDto | null;
-}
+import { StudentHomeStateService } from './student-home-state.service';
 
 @Component({
   selector: 'app-student-home',
@@ -42,30 +32,29 @@ interface DashboardCourse {
     ArabicNumberPipe,
     ArabicDatePipe,
   ],
+  providers: [StudentHomeStateService],
   templateUrl: './student-home.component.html',
   styleUrl: './student-home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentHomeComponent implements OnInit {
   readonly session = inject(AuthSessionService);
-  private readonly enrollmentApi = inject(EnrollmentApiService);
-  private readonly favoritesApi = inject(FavoritesApiService);
-  private readonly assessmentApi = inject(AssessmentApiService);
+  private readonly state = inject(StudentHomeStateService);
   readonly achievementState = inject(AchievementStateService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly enrolledCourses = signal<readonly DashboardCourse[]>([]);
+  readonly enrolledCourses = this.state.enrolledCourses;
   readonly visibleEnrolledCourses = computed(() => this.enrolledCourses().slice(0, 3));
-  readonly certificates = signal<readonly CertificateDto[]>([]);
-  readonly favoriteCourses = signal<readonly CourseDto[]>([]);
+  readonly certificates = this.state.certificates;
+  readonly favoriteCourses = this.state.favoriteCourses;
   readonly achievementDashboard = this.achievementState.dashboard;
   readonly achievementError = this.achievementState.errorMessage;
   readonly visibleAchievements = computed(() =>
     this.sortAchievements(this.achievementDashboard()?.achievements ?? []).slice(0, 6),
   );
   readonly failedCourseImages = signal<ReadonlySet<number>>(new Set());
-  readonly isLoading = signal(true);
-  readonly errorMessage = signal('');
+  readonly isLoading = this.state.loading.isLoading;
+  readonly errorMessage = this.state.loading.errorMessage;
   readonly ongoingCount = computed(
     () =>
       this.enrolledCourses().filter((item) => (item.progress?.overallProgress ?? 0) < 100).length,
@@ -80,7 +69,7 @@ export class StudentHomeComponent implements OnInit {
         const progress = item.progress?.overallProgress ?? 0;
         return progress > 0 && progress < 100;
       })
-      .reduce<DashboardCourse | null>((closest, item) => {
+      .reduce<EnrolledCourse | null>((closest, item) => {
         if (!closest) {
           return item;
         }
@@ -94,10 +83,10 @@ export class StudentHomeComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadDashboard();
+    this.state.load();
   }
   retry(): void {
-    this.loadDashboard();
+    this.state.load();
   }
 
   retryAchievements(): void {
@@ -123,39 +112,6 @@ export class StudentHomeComponent implements OnInit {
 
   markCourseImageFailed(courseId: number): void {
     this.failedCourseImages.update((ids) => new Set(ids).add(courseId));
-  }
-
-  private loadDashboard(): void {
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    forkJoin({
-      enrolled: this.enrollmentApi.getEnrolledCourses(),
-      certificates: this.assessmentApi.getCertificates(),
-      favorites: this.favoritesApi.getFavorites(),
-    })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ enrolled, certificates, favorites }) => {
-          const courses = enrolled.data.courses;
-          const progressByCourse = new Map(
-            (enrolled.data.progress ?? []).map((item) => [item.courseId, item]),
-          );
-
-          this.enrolledCourses.set(
-            courses.map((course) => ({
-              course,
-              progress: progressByCourse.get(course.id) ?? null,
-            })),
-          );
-          this.certificates.set(certificates.data);
-          this.favoriteCourses.set(favorites.data.courses.slice(0, 3));
-          this.isLoading.set(false);
-        },
-        error: (error: unknown) => {
-          this.isLoading.set(false);
-          this.errorMessage.set(normalizeApiError(error).message);
-        },
-      });
   }
 
   private sortAchievements(achievements: readonly AchievementItem[]): AchievementItem[] {
